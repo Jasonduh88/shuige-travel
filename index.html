@@ -199,6 +199,15 @@
     .latest-card .button {margin-top:auto}
     .latest-card p,.latest-card h3 {margin:0}
     @media(max-width:780px){.latest-grid{grid-template-columns:1fr}}
+  
+    /* V3.6.5｜水哥暖心分享・祈福系列入口（不影響原有卡片） */
+    .blessing-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+    .blessing-card{display:flex;align-items:center;gap:18px;background:#fff;border:1px solid var(--border);border-radius:20px;padding:18px;box-shadow:var(--shadow)}
+    .blessing-card img{width:132px;aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:12px;flex-shrink:0;background:#fff6ee}
+    .blessing-card .tag{margin-bottom:6px}.blessing-card h3{margin:0 0 6px}.blessing-card p{margin:0 0 12px;color:var(--muted);font-size:.93rem}
+    .blessing-card .button{font-size:.89rem}.blessing-placeholder{display:grid;place-items:center;width:132px;min-height:150px;background:linear-gradient(140deg,#fff2e6,#e8f3e9);border-radius:12px;font-size:3rem;flex-shrink:0}
+    @media(max-width:780px){.blessing-grid{grid-template-columns:1fr}.blessing-card img,.blessing-placeholder{width:110px}.blessing-card{gap:12px;padding:13px}}
+    @media(max-width:420px){.blessing-card{align-items:flex-start}.blessing-card img,.blessing-placeholder{width:95px}.blessing-card h3{font-size:1rem}}
   </style>
 </head>
 
@@ -238,6 +247,7 @@
       <a href="#christmas">2026 耶誕城</a>
       <a href="#hiking">捷運健行</a>
       <a href="guides/?category=民俗文化">民俗文化</a>
+       <a href="#blessings">🙏 祈福特輯</a>
       <a href="#vegetarian">素食順遊</a>
       <a href="#about">關於水哥</a>
     </div>
@@ -262,7 +272,29 @@
       <p><a href="guides/">🔎 搜尋全部旅遊攻略 →</a></p>
     </section>
 
-    <!-- ===== 新增：主題分類 ===== -->
+
+    <!-- V3.6.5：民俗祈福獨立系列入口；保留原本土地公攻略卡片 -->
+    <section id="blessings" aria-labelledby="blessings-title">
+      <h2 id="blessings-title">🙏 水哥暖心分享｜民俗祈福小旅行</h2>
+      <p class="section-lead">從土地公到媽祖，認識台灣的信仰文化與趣味諧音供品。每一份心意，都值得溫柔收藏。</p>
+      <div class="blessing-grid">
+        <article class="blessing-card">
+          <img src="images/temples/shuige-mazu-offerings.webp" alt="Q版水哥與媽祖娘娘的吉祥供品推薦海報" loading="lazy" width="1055" height="1491">
+          <div><span class="tag">NEW｜媽祖特輯 EP.01</span><h3>🌺 媽祖供品暖心指南</h3>
+          <p>平安水果、鮮花素果、趣味諧音與簡約參拜提醒。</p>
+          <a class="button" href="temples/mazu-offering-guide.html">閱讀媽祖完整攻略 →</a></div>
+        </article>
+        <article class="blessing-card">
+          <div class="blessing-placeholder" aria-hidden="true">🧧</div>
+          <div><span class="tag">已上線｜土地公祈福</span><h3>初一十五拜土地公</h3>
+          <p>布丁、柳橙汁、香蕉等趣味諧音供品，誠心祈求平安順利。</p>
+          <a class="button" href="guides/tudigong-worship-guide.html">閱讀土地公完整攻略 →</a></div>
+        </article>
+      </div>
+      <p class="hero-note">關聖帝君、觀世音菩薩、月老、文昌帝君與註生娘娘等系列文章，將依完成與驗收進度陸續上線。</p>
+    </section>
+
+        <!-- ===== 新增：主題分類 ===== -->
     <section id="explore" aria-labelledby="explore-title">
       <h2 id="explore-title">🧭 今天想去哪裡走走？</h2>
       <p class="section-lead">不用翻找文章，依照喜歡的旅行方式，快速找到下一站。</p>
@@ -273,7 +305,7 @@
         <a class="quick-card" href="guides/?category=季節活動"><span class="quick-icon" aria-hidden="true">✨</span><strong>季節限定</strong><small>節慶活動・特色景點</small></a>
         <a class="quick-card" href="guides/?category=城市藝術"><span class="quick-icon" aria-hidden="true">🎨</span><strong>城市藝術</strong><small>展覽・文化巡禮</small></a>
         <a class="quick-card" href="guides/?category=公車旅行"><span class="quick-icon" aria-hidden="true">🚌</span><strong>公車旅行</strong><small>公車直達・山林小旅行</small></a>
-        <a class="quick-card" href="guides/?category=民俗文化"><span class="quick-icon" aria-hidden="true">🧧</span><strong>民俗文化</strong><small>土地公・生活祈福</small></a>
+        <a class="quick-card" href="#blessings"><span class="quick-icon" aria-hidden="true">🧧</span><strong>民俗祈福</strong><small>土地公・媽祖與暖心祝福</small></a>
       </div>
     </section>
 
