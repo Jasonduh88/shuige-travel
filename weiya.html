@@ -149,12 +149,42 @@
   .final .stars{font-size:40px;letter-spacing:.2em;color:var(--gold)}
   .final p{font-size:22px;font-weight:700;margin:10px 0 24px}
 
-  /* ---------- lottery ---------- */
-  .lotto-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:start}
-  @media(max-width:820px){.lotto-grid{grid-template-columns:1fr}}
-  .wheel-box{position:relative;text-align:center}
-  .wheel-wrap{position:relative;width:min(88vw,520px);margin:0 auto}
-  body.projector .wheel-wrap{width:min(94vw,760px)}
+  /* ---------- lottery：獨立投影操作畫面（名單設定只在管理介面） ---------- */
+  body.lotto-stage .hero,body.lotto-stage .identity-bar,body.lotto-stage nav.tabs,body.lotto-stage footer{display:none!important}
+  body.lotto-stage .wrap{max-width:none;padding:0 16px calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+  #view-lotto{padding-top:10px;text-align:center}
+  .lotto-topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:1100px;margin:0 auto}
+  .lotto-topbar .back-home{margin-bottom:0}
+  .lotto-kicker{margin:0;color:var(--muted);font-weight:700;letter-spacing:.18em;font-size:16px}
+  .lotto-top-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .lotto-top-actions .ghost-btn{min-height:48px;padding:8px 16px;font-size:16.5px;background:rgba(255,250,240,.75)}
+  .lotto-title{font-size:clamp(40px,7vw,64px)!important;margin-top:6px!important;line-height:1.2}
+  .lotto-note{margin-bottom:8px!important;font-size:clamp(17px,2.6vw,22px)!important;font-weight:700}
+  .lotto-stage-box{max-width:900px;margin:0 auto;text-align:center}
+  .wheel-wrap{position:relative;width:min(94vw,56svh,660px);margin:0 auto}
+  body.projector .wheel-wrap,:fullscreen .wheel-wrap{width:min(96vw,62svh,760px)}
+  :fullscreen .lotto-note{display:none}
+  :fullscreen body{background:var(--paper)}
+  .lotto-remaining{display:inline-block;margin:12px auto 0;background:var(--green-soft);color:var(--ink2);border:1.5px solid #9db894;border-radius:999px;padding:5px 20px;font-weight:900;font-size:18px}
+  .lotto-remaining.empty{background:var(--red-soft);border-color:var(--red);color:#7c2318}
+  #spin-btn{max-width:560px;margin:0 auto;font-size:clamp(28px,5vw,38px);min-height:82px;border-radius:22px;letter-spacing:.14em}
+  .winners-stage{max-width:820px;margin:16px auto 0;background:rgba(255,250,240,.82);border:1.5px solid var(--line);border-radius:18px;padding:14px 18px 16px}
+  .winners-stage h3{margin:0 0 8px;font-size:19px;letter-spacing:.24em;text-indent:.24em;color:#8a6d24}
+  .winner-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0;padding:0;list-style:none}
+  .winner-chips li{background:linear-gradient(135deg,#fdf3d8,#f9e3c8);border:1.5px solid var(--gold);color:#7c2318;border-radius:999px;padding:5px 16px;font-weight:900;font-size:19px}
+  .winner-chips li b{color:#8a6d24;margin-right:6px}
+  @media(max-width:640px){
+    .lotto-kicker{display:none}
+    .lotto-topbar{align-items:flex-start}
+    .lotto-topbar .back-home{white-space:nowrap;flex:0 0 auto;padding:8px 14px;font-size:15px;min-height:44px}
+    .lotto-top-actions{flex:1}
+    .lotto-top-actions .ghost-btn{font-size:14.5px;padding:7px 12px;min-height:44px;white-space:nowrap}
+    .lotto-title{font-size:36px!important}
+    .wheel-wrap{width:min(94vw,54svh)}
+    #spin-btn{min-height:74px}
+    .winner-chips li{font-size:16.5px;padding:4px 13px}
+    .lotto-remaining{font-size:16px}
+  }
   canvas#wheel{width:100%;height:auto;display:block;filter:drop-shadow(0 14px 26px rgba(35,68,52,.28))}
   .pointer{
     position:absolute;top:-8px;left:50%;transform:translateX(-50%);z-index:3;
@@ -168,16 +198,24 @@
     font-family:"Noto Serif TC",serif;font-weight:900;color:var(--red);font-size:clamp(20px,5vw,30px);line-height:1.25;
   }
   .winner{
-    display:none;margin:20px auto 0;max-width:560px;background:linear-gradient(135deg,#fdf3d8,#f9e3c8);
-    border:3px solid var(--gold);border-radius:22px;padding:20px;text-align:center;
+    display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;
+    width:min(92%,580px);background:linear-gradient(135deg,#fdf3d8,#f9e3c8);
+    border:4px solid var(--gold);border-radius:26px;padding:24px 20px;text-align:center;
+    box-shadow:0 22px 50px rgba(35,68,52,.35), inset 0 0 0 3px rgba(255,250,240,.9);
+    pointer-events:none;
   }
-  .winner.show{display:block;animation:pop .5s ease}
+  .winner.show{display:block;animation:winner-pop .55s ease}
+  @keyframes winner-pop{0%{transform:translate(-50%,-50%) scale(.75);opacity:0}60%{transform:translate(-50%,-50%) scale(1.05);opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
   @keyframes pop{0%{transform:scale(.8);opacity:0}60%{transform:scale(1.05)}100%{transform:scale(1);opacity:1}}
-  @media (prefers-reduced-motion:reduce){.winner.show{animation:none}}
-  .winner .label{font-size:19px;font-weight:900;letter-spacing:.4em;text-indent:.4em;color:#8a6d24}
-  .winner .name{font-family:"Noto Serif TC",serif;font-size:clamp(48px,12vw,76px);font-weight:900;color:var(--red);line-height:1.25}
-  .winner .sub{color:var(--muted);font-size:17px}
-  .spin-row{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap}
+  .winner .clap{font-size:clamp(36px,7vw,54px);line-height:1.15}
+  .winner .clap span{display:inline-block;animation:clap .42s ease-in-out infinite alternate}
+  .winner .clap span:last-child{animation-delay:.21s}
+  @keyframes clap{from{transform:rotate(-9deg) scale(1)}to{transform:rotate(9deg) scale(1.22)}}
+  @media (prefers-reduced-motion:reduce){.winner.show,.winner .clap span{animation:none}}
+  .winner .label{font-size:clamp(19px,3.4vw,25px);font-weight:900;letter-spacing:.4em;text-indent:.4em;color:#8a6d24}
+  .winner .name{font-family:"Noto Serif TC",serif;font-size:clamp(52px,11vw,92px);font-weight:900;color:var(--red);line-height:1.25;overflow-wrap:anywhere}
+  .winner .sub{color:var(--ink2);font-size:clamp(17px,3vw,22px);font-weight:900}
+  .spin-row{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap;justify-content:center}
   .spin-row .big-btn{flex:1;min-width:200px}
   label.field{display:block;font-weight:900;margin:16px 0 8px;font-size:19px}
   textarea,input[type="text"]{
@@ -394,7 +432,6 @@
   .bless-admin-row{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:#fff;text-align:left}
   .bless-admin-row .txt{flex:1;min-width:0;overflow-wrap:anywhere}
   .bless-admin-row .txt small{color:var(--muted);display:block}
-  body:not(.is-admin) .lotto-grid{grid-template-columns:1fr;max-width:640px;margin:0 auto}
   body:not(.is-admin) #home-lotto-card{display:none!important}
   body:not(.is-admin) nav.tabs button[data-view="lotto"]{display:none!important}
   #lock-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));z-index:70;background:var(--ink2);color:#fffaf0;border:2px solid var(--gold);border-radius:18px;padding:16px 22px;font-size:18px;font-weight:900;text-align:center;box-shadow:var(--shadow);width:min(92vw,480px)}
@@ -553,8 +590,9 @@
     .ghost-btn{font-size:16px;padding:9px 16px;min-height:48px}
     .final .big-score{font-size:60px}
     .final p{font-size:19px}
-    .winner .name{font-size:44px}
-    .winner .label{font-size:16px}
+    .winner{padding:18px 14px}
+    .winner .name{font-size:48px}
+    .winner .label{font-size:17px}
     label.field{font-size:17px}
     textarea,input[type="text"]{font-size:17px;padding:12px 14px}
     textarea{min-height:140px}
@@ -686,54 +724,41 @@
     <div class="panel leader-box" id="quiz-leaderboard"></div>
   </section>
 
-  <!-- 抽獎 -->
+  <!-- 抽獎：獨立投影操作畫面（乾淨大畫面，名單設定只在管理介面） -->
   <section class="view" id="view-lotto">
-    <button class="back-home" data-goto="home">‹ 回首頁</button>
-    <h2 class="sec">抽獎轉盤</h2>
-    <p class="sec-note">主持人投影操作：確認名單後按「開始抽獎」，全場一起倒數！</p>
-    <div class="lotto-grid">
-      <div class="panel wheel-box">
-        <div class="wheel-wrap">
-          <div class="pointer" aria-hidden="true"></div>
-          <canvas id="wheel" width="720" height="720" aria-label="抽獎轉盤"></canvas>
-          <div class="hub" aria-hidden="true">好運<br>到</div>
-        </div>
+    <div class="lotto-topbar">
+      <button class="back-home" data-goto="home">‹ 回首頁</button>
+      <p class="lotto-kicker">丙午年年終尾牙餐會</p>
+      <div class="lotto-top-actions">
+        <button class="ghost-btn" data-goto="admin">名單設定（管理）</button>
+        <button class="ghost-btn" id="sound-btn" aria-pressed="true">🔊 音效開</button>
+        <button class="ghost-btn" id="projector-btn">全螢幕投影</button>
+      </div>
+    </div>
+    <h2 class="sec lotto-title">抽獎轉盤</h2>
+    <p class="sec-note lotto-note">全場一起倒數，好運落誰家？</p>
+    <div class="lotto-stage-box">
+      <div class="wheel-wrap">
+        <div class="pointer" aria-hidden="true"></div>
+        <canvas id="wheel" width="720" height="720" aria-label="抽獎轉盤"></canvas>
+        <div class="hub" aria-hidden="true">好運<br>到</div>
         <div class="winner" id="winner" aria-live="polite">
+          <div class="clap" aria-hidden="true"><span>👏</span><span>👏</span></div>
           <div class="label">恭喜中獎</div>
           <div class="name" id="winner-name"></div>
           <div class="sub">請上台領獎，全場掌聲鼓勵！</div>
         </div>
-        <p class="count-note" id="spin-guest-note" style="text-align:center">抽獎由主持人操作，請看大螢幕一起倒數！</p>
-        <div class="spin-row">
-          <button class="big-btn red" id="spin-btn">開始抽獎</button>
-        </div>
-        <div class="btn-row" style="justify-content:center">
-          <button class="ghost-btn admin-only" id="projector-btn">投影放大模式</button>
-          <button class="ghost-btn" id="remove-winner-btn" hidden>移除這位中獎者</button>
-        </div>
       </div>
-
-      <div class="panel admin-only">
-        <label class="field" for="names-input" style="margin-top:0">參加者名單（一行一個名字）</label>
-        <textarea id="names-input" aria-describedby="names-count"></textarea>
-        <p class="count-note" id="names-count"></p>
-        <div class="chips" id="name-chips"></div>
-        <div class="add-row">
-          <input type="text" id="add-name" placeholder="新增一位參加者" maxlength="12" aria-label="新增參加者名字">
-          <button class="ghost-btn" id="add-btn">加入</button>
-        </div>
-        <div class="toggle-row">
-          <div class="txt">抽過就移除<br><span style="color:var(--muted);font-size:16px">中獎者自動離開轉盤，不會重複中獎</span></div>
-          <button class="switch" id="auto-remove" role="switch" aria-checked="true" aria-label="抽過就移除"></button>
-        </div>
-        <div class="btn-row">
-          <button class="ghost-btn" id="reset-names">重置示範名單</button>
-          <button class="ghost-btn" id="clear-winners">清除中獎紀錄</button>
-        </div>
-        <div class="winners">
-          <h3>中獎紀錄</h3>
-          <div id="winners-list"><span class="empty">還沒有人中獎，好運在路上。</span></div>
-        </div>
+      <p class="lotto-remaining" id="lotto-remaining" aria-live="polite"></p>
+      <div class="spin-row">
+        <button class="big-btn red" id="spin-btn">開始抽獎</button>
+      </div>
+      <div class="btn-row" style="justify-content:center;margin-top:12px">
+        <button class="ghost-btn" id="remove-winner-btn" hidden>移除這位中獎者（不再參加下一抽）</button>
+      </div>
+      <div class="winners winners-stage">
+        <h3>中獎紀錄</h3>
+        <div id="winners-list"><span class="empty">還沒有人中獎，好運在路上。</span></div>
       </div>
     </div>
   </section>
@@ -934,12 +959,29 @@
     </div>
 
     <div class="panel admin-sec">
-      <h3>抽獎名單與重置</h3>
-      <p class="note">一行一個名字，按「套用名單」後轉盤立即更新。</p>
-      <textarea id="admin-names" aria-label="管理者編輯抽獎名單"></textarea>
+      <h3>抽獎名單設定（只在這裡設定）</h3>
+      <p class="note">參加者名單只在管理介面設定，投影給大家看的「抽獎轉盤」畫面不會出現名單設定欄位。名單一行一個名字，修改後轉盤立即更新，不用另外按套用；設定好再前往抽獎轉盤投影操作。</p>
+      <label class="field" for="names-input" style="margin-top:0">參加者名單（一行一個名字）</label>
+      <textarea id="names-input" aria-label="參加者名單，一行一個名字" aria-describedby="names-count"></textarea>
+      <p class="count-note" id="names-count"></p>
+      <div class="chips" id="name-chips"></div>
+      <div class="add-row">
+        <input type="text" id="add-name" placeholder="新增一位參加者" maxlength="12" aria-label="新增參加者名字">
+        <button class="ghost-btn" id="add-btn">加入</button>
+      </div>
+      <div class="toggle-row">
+        <div class="txt">抽過就移除<br><span style="color:var(--muted);font-size:16px">中獎者自動離開轉盤，不會重複中獎；中獎紀錄會保留</span></div>
+        <button class="switch" id="auto-remove" role="switch" aria-checked="true" aria-label="抽過就移除"></button>
+      </div>
       <div class="btn-row">
-        <button class="small-btn" id="admin-apply-names">套用名單</button>
+        <button class="small-btn" data-goto="lotto" style="font-size:18px;padding:12px 22px">前往抽獎轉盤投影畫面</button>
+        <button class="ghost-btn" id="reset-names">重置示範名單</button>
+        <button class="ghost-btn" id="clear-winners">清除中獎紀錄</button>
         <button class="small-btn" id="admin-reset-lotto">抽獎重置（示範名單＋清除中獎紀錄）</button>
+      </div>
+      <div class="winners">
+        <h3>中獎紀錄</h3>
+        <div id="admin-winners-list"><span class="empty">還沒有人中獎，好運在路上。</span></div>
       </div>
     </div>
 
@@ -1064,7 +1106,7 @@
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         questions: QUESTIONS, quizDrawCount: quizDrawCount, names: names, winners: winners,
-        autoRemove: autoRemove, blessings: blessings, votes: votes,
+        autoRemove: autoRemove, soundOn: soundOn !== false, blessings: blessings, votes: votes,
         dishes: dishes, quizResults: quizResults, tongueRecords: tongueRecords,
         quizPlayed: quizPlayed, myBlessIds: myBlessIds, myVotes: myVotes, votingOpen: votingOpen
       }));
@@ -1123,10 +1165,19 @@
   function showView(name){
     if (name === "lotto" && role !== "admin"){ showLockToast(); return; }
     if (name === "admin" && role !== "admin") name = "home";
+    /* 抽獎轉盤是獨立投影操作畫面：隱藏頁首、身分列與選單，只留大轉盤 */
+    document.body.classList.toggle("lotto-stage", name === "lotto");
+    if (name !== "lotto"){
+      document.body.classList.remove("projector");
+      if (document.fullscreenElement && document.exitFullscreen){
+        try { var xp = document.exitFullscreen(); if (xp && xp.catch) xp.catch(function(){}); } catch(e){}
+      }
+    }
     $$(".view").forEach(function(v){ v.classList.toggle("active", v.id === "view-" + name); });
     $$("nav.tabs button").forEach(function(b){ b.setAttribute("aria-selected", b.dataset.view === name ? "true" : "false"); });
     if (name === "quiz" && quizState !== "playing" && quizState !== "final") renderQuizStart();
-    if (name === "admin"){ renderAdminQuestions(); renderAdminBlessings(); renderLoginRecords(); renderAdminDishes(); renderQuizLeaderboard(); $("#admin-names").value = names.join("\n"); }
+    if (name === "lotto"){ syncNamesUI(); renderWinners(); drawWheel(); }
+    if (name === "admin"){ renderAdminQuestions(); renderAdminBlessings(); renderLoginRecords(); renderAdminDishes(); renderQuizLeaderboard(); syncNamesUI(); renderWinners(); }
     window.scrollTo(0, 0);
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
@@ -1351,6 +1402,7 @@
     }).join("") : '<p style="font-size:20px;font-weight:700;color:var(--muted)">目前還沒有資料可以公布。</p>';
     $("#award-overlay").hidden = false;
     confetti(220);
+    if (items.length) playWinnerSound();
   }
   function publishQuizTop3(){
     var top = sortedResults().slice(0,3).map(function(r){
@@ -1591,8 +1643,15 @@
     });
     var canSpin = role === "admin" && !spinning && names.length > 0;
     $("#spin-btn").disabled = !canSpin;
-    $("#spin-btn").textContent = names.length === 0 ? "名單是空的" : spinning ? "轉盤轉動中…" : role === "admin" ? "開始抽獎" : "主持人操作抽獎";
-    $("#spin-guest-note").hidden = role === "admin";
+    var winnerShown = $("#winner").classList.contains("show");
+    $("#spin-btn").textContent = names.length === 0 ? "名單是空的" : spinning ? "轉盤轉動中…" : role !== "admin" ? "主持人操作抽獎" : winnerShown ? "再抽一位" : "開始抽獎";
+    var remain = $("#lotto-remaining");
+    if (remain){
+      remain.textContent = names.length
+        ? "轉盤上還有 " + names.length + " 位參加者" + (winners.length ? "・已抽出 " + winners.length + " 位" : "")
+        : "轉盤上沒有參加者了，請到「名單設定（管理）」加入名單";
+      remain.classList.toggle("empty", names.length === 0);
+    }
   }
   namesInput.addEventListener("input", function(){
     names = namesInput.value.split("\n").map(function(s){ return s.trim(); }).filter(Boolean);
@@ -1610,7 +1669,11 @@
     $("#winner").classList.remove("show"); $("#remove-winner-btn").hidden = true;
     saveState(); syncNamesUI(); drawWheel();
   });
-  $("#clear-winners").addEventListener("click", function(){ winners = []; saveState(); renderWinners(); });
+  $("#clear-winners").addEventListener("click", function(){
+    winners = []; lastWinner = null;
+    $("#winner").classList.remove("show"); $("#remove-winner-btn").hidden = true;
+    saveState(); renderWinners(); syncNamesUI();
+  });
   var autoRemove = !(saved && saved.autoRemove === false);
   $("#auto-remove").setAttribute("aria-checked", autoRemove ? "true" : "false");
   $("#auto-remove").addEventListener("click", function(){
@@ -1618,16 +1681,175 @@
     this.setAttribute("aria-checked", autoRemove ? "true" : "false");
     saveState();
   });
+  var projectorFallback = false;
+  function syncProjectorBtn(){
+    $("#projector-btn").textContent = document.fullscreenElement ? "離開全螢幕"
+      : projectorFallback ? "回到一般大小" : "全螢幕投影";
+  }
+  document.addEventListener("fullscreenchange", syncProjectorBtn);
   $("#projector-btn").addEventListener("click", function(){
-    var on = document.body.classList.toggle("projector");
-    this.textContent = on ? "回到一般大小" : "投影放大模式";
-    $(".wheel-wrap").scrollIntoView({behavior:"smooth", block:"center"});
+    if (document.fullscreenElement){
+      try { var xp = document.exitFullscreen(); if (xp && xp.catch) xp.catch(function(){}); } catch(e){}
+      return;
+    }
+    if (projectorFallback){
+      projectorFallback = false;
+      document.body.classList.remove("projector");
+      syncProjectorBtn();
+      return;
+    }
+    var el = document.documentElement;
+    if (el.requestFullscreen){
+      try {
+        var pr = el.requestFullscreen();
+        if (pr && pr.catch) pr.catch(function(){
+          projectorFallback = true;
+          document.body.classList.add("projector");
+          syncProjectorBtn();
+        });
+      } catch(e){
+        projectorFallback = true;
+        document.body.classList.add("projector");
+        syncProjectorBtn();
+      }
+    } else {
+      projectorFallback = true;
+      document.body.classList.add("projector");
+      syncProjectorBtn();
+    }
   });
   function renderWinners(){
-    $("#winners-list").innerHTML = winners.length
-      ? "<ol>" + winners.map(function(w){ return "<li>" + esc(w) + "</li>"; }).join("") + "</ol>"
+    var html = winners.length
+      ? '<ol class="winner-chips">' + winners.map(function(w,i){ return "<li><b>" + (i+1) + "</b>" + esc(w) + "</li>"; }).join("") + "</ol>"
       : '<span class="empty">還沒有人中獎，好運在路上。</span>';
+    $("#winners-list").innerHTML = html;
+    var adminBox = $("#admin-winners-list");
+    if (adminBox) adminBox.innerHTML = html;
   }
+  /* ================= 抽獎音效（Web Audio 合成，不需外部音檔） ================= */
+  var soundOn = !(saved && saved.soundOn === false);
+  var audioCtx = null, masterGain = null, noiseBuffer = null;
+  function syncSoundBtn(){
+    var b = $("#sound-btn");
+    if (!b) return;
+    b.textContent = soundOn ? "🔊 音效開" : "🔇 音效關";
+    b.setAttribute("aria-pressed", soundOn ? "true" : "false");
+  }
+  function ensureAudio(){
+    if (!soundOn) return null;
+    try {
+      if (!audioCtx){
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.9;
+        masterGain.connect(audioCtx.destination);
+        var len = audioCtx.sampleRate * 2;
+        noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        var data = noiseBuffer.getChannelData(0);
+        for (var i=0;i<len;i++) data[i] = Math.random()*2 - 1;
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    } catch(e){ return null; }
+  }
+  /* 轉盤滴滴聲：指針每經過一格響一下，轉速漸慢、滴聲自然漸慢 */
+  function playTick(strength){
+    var ac = ensureAudio(); if (!ac) return;
+    try {
+      var t = ac.currentTime;
+      var osc = ac.createOscillator(), g = ac.createGain();
+      osc.type = "square";
+      osc.frequency.setValueAtTime(1150 + strength*450, t);
+      osc.frequency.exponentialRampToValueAtTime(720, t + 0.035);
+      g.gain.setValueAtTime(0.05 + strength*0.05, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+      osc.connect(g); g.connect(masterGain);
+      osc.start(t); osc.stop(t + 0.05);
+    } catch(e){}
+  }
+  function playNote(freq, startAt, dur, vol){
+    var ac = audioCtx; if (!ac) return;
+    [1, 2, 3].forEach(function(h, hi){
+      var osc = ac.createOscillator(), g = ac.createGain();
+      osc.type = hi === 0 ? "triangle" : "sine";
+      osc.frequency.value = freq * h;
+      var v = vol / (hi + 1);
+      g.gain.setValueAtTime(0.0001, startAt);
+      g.gain.exponentialRampToValueAtTime(v, startAt + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
+      osc.connect(g); g.connect(masterGain);
+      osc.start(startAt); osc.stop(startAt + dur + 0.05);
+    });
+  }
+  /* 一次拍手：短促噪聲經帶通濾波，隨機左右聲道 */
+  function playClap(startAt, vol){
+    var ac = audioCtx; if (!ac || !noiseBuffer) return;
+    var src = ac.createBufferSource(); src.buffer = noiseBuffer;
+    src.playbackRate.value = 0.9 + Math.random()*0.25;
+    var bp = ac.createBiquadFilter(); bp.type = "bandpass";
+    bp.frequency.value = 1100 + Math.random()*900; bp.Q.value = 1.1;
+    var g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, startAt);
+    g.gain.exponentialRampToValueAtTime(vol, startAt + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.09 + Math.random()*0.05);
+    src.connect(bp); bp.connect(g);
+    if (ac.createStereoPanner){
+      var pan = ac.createStereoPanner();
+      pan.pan.value = Math.random()*1.4 - 0.7;
+      g.connect(pan); pan.connect(masterGain);
+    } else {
+      g.connect(masterGain);
+    }
+    src.start(startAt, Math.random()*1.2); src.stop(startAt + 0.18);
+  }
+  /* 中獎公布：燈燈燈登～上行音階＋拍手鼓掌歡呼（頒獎畫面共用） */
+  function playWinnerSound(){
+    var ac = ensureAudio(); if (!ac) return;
+    try {
+      var t = ac.currentTime + 0.02;
+      /* 燈、燈、燈、登～（C5 E5 G5 C6） */
+      playNote(523.25, t,        0.30, 0.30);
+      playNote(659.25, t + 0.17, 0.30, 0.30);
+      playNote(783.99, t + 0.34, 0.30, 0.32);
+      playNote(1046.5, t + 0.55, 1.15, 0.38);
+      playNote(1318.5, t + 0.72, 0.80, 0.16);
+      playNote(1568.0, t + 0.90, 0.70, 0.12);
+      /* 歡呼底噪：濾波噪聲漸強再漸弱，像全場歡呼 */
+      if (noiseBuffer){
+        var cheer = ac.createBufferSource(); cheer.buffer = noiseBuffer; cheer.loop = true;
+        var cf = ac.createBiquadFilter(); cf.type = "bandpass";
+        cf.frequency.setValueAtTime(650, t + 0.45);
+        cf.frequency.linearRampToValueAtTime(1050, t + 1.1);
+        cf.frequency.linearRampToValueAtTime(750, t + 2.4);
+        cf.Q.value = 0.55;
+        var cg = ac.createGain();
+        cg.gain.setValueAtTime(0.0001, t + 0.45);
+        cg.gain.exponentialRampToValueAtTime(0.10, t + 0.95);
+        cg.gain.exponentialRampToValueAtTime(0.0001, t + 2.7);
+        cheer.connect(cf); cf.connect(cg); cg.connect(masterGain);
+        cheer.start(t + 0.45); cheer.stop(t + 2.8);
+      }
+      /* 拍手鼓掌：約 80 下，密度由密漸疏 */
+      var clapT = t + 0.5;
+      for (var i=0;i<80;i++){
+        playClap(clapT, 0.10 + Math.random()*0.16);
+        clapT += 0.012 + Math.random()*0.045 + i*0.00035;
+        if (clapT > t + 2.9) break;
+      }
+    } catch(e){}
+  }
+  syncSoundBtn();
+  $("#sound-btn").addEventListener("click", function(){
+    soundOn = !soundOn;
+    syncSoundBtn();
+    saveState();
+    if (soundOn){
+      var ac = ensureAudio();
+      if (ac) playNote(783.99, ac.currentTime + 0.02, 0.35, 0.22);
+    }
+  });
   $("#remove-winner-btn").addEventListener("click", function(){
     if (!lastWinner) return;
     var i = names.indexOf(lastWinner);
@@ -1638,6 +1860,7 @@
   $("#spin-btn").addEventListener("click", function(){
     if (role !== "admin" || spinning || !names.length) return;
     spinning = true; lastWinner = null;
+    ensureAudio(); /* 在使用者點擊當下啟動音訊，iOS 才有聲音 */
     $("#winner").classList.remove("show"); $("#remove-winner-btn").hidden = true;
     syncNamesUI();
     var winnerIdx = Math.floor(Math.random() * names.length);
@@ -1645,12 +1868,15 @@
     var target = -Math.PI/2 - winnerIdx*arc - arc/2;
     while (target < rotation + Math.PI*2*5) target += Math.PI*2;
     var from = rotation, startT = null, dur = 5200;
+    var lastTickSeg = Math.floor(rotation / arc);
     function frame(t){
       if (!startT) startT = t;
       var p = Math.min(1, (t - startT)/dur);
       var ease = 1 - Math.pow(1-p, 4);
       rotation = from + (target - from) * ease;
       drawWheel();
+      var seg = Math.floor(rotation / arc);
+      if (seg !== lastTickSeg){ lastTickSeg = seg; playTick(1 - p); }
       if (p < 1){ requestAnimationFrame(frame); return; }
       spinning = false;
       lastWinner = names[winnerIdx];
@@ -1658,6 +1884,7 @@
       $("#winner-name").textContent = lastWinner;
       $("#winner").classList.add("show");
       confetti(220);
+      playWinnerSound();
       if (autoRemove){
         names.splice(winnerIdx, 1);
         lastWinner = null;
@@ -3398,6 +3625,11 @@
     role = null; currentName = ""; currentCode = ""; voteNotice = ""; stopQuizTimer(); quizState = "start";
     if (editingBless) cancelEditBlessing();
     document.body.classList.remove("is-admin");
+    document.body.classList.remove("lotto-stage");
+    document.body.classList.remove("projector");
+    if (document.fullscreenElement && document.exitFullscreen){
+      try { var xp2 = document.exitFullscreen(); if (xp2 && xp2.catch) xp2.catch(function(){}); } catch(e){}
+    }
     $("#main-wrap").hidden = true;
     $("#identity-bar").hidden = true;
     $("#login-screen").hidden = false;
@@ -3496,16 +3728,9 @@
     this.textContent = "已重新開始 ✓";
     var b = this; setTimeout(function(){ b.textContent = "搶答重新開始（分數歸零）"; }, 1600);
   });
-  $("#admin-apply-names").addEventListener("click", function(){
-    names = $("#admin-names").value.split("\n").map(function(s){ return s.trim(); }).filter(Boolean);
-    saveState(); syncNamesUI(); drawWheel();
-    this.textContent = "已套用（共 " + names.length + " 位）✓";
-    var b = this; setTimeout(function(){ b.textContent = "套用名單"; }, 1800);
-  });
   $("#admin-reset-lotto").addEventListener("click", function(){
     names = DEMO.slice(); winners = []; lastWinner = null;
     $("#winner").classList.remove("show"); $("#remove-winner-btn").hidden = true;
-    $("#admin-names").value = names.join("\n");
     saveState();
     renderWinners(); syncNamesUI(); drawWheel();
     this.textContent = "抽獎已重置 ✓";
@@ -3780,7 +4005,6 @@
     votes = dishes.map(function(){ return 0; }); myVotes = []; votePending = {}; voteNotice = ""; pendingVoteIdx = -1; pendingComment = "";
     quizResults = []; tongueRecords = []; quizPlayed = []; lastScoreRecord = null; quizState = "start";
     $("#winner").classList.remove("show"); $("#remove-winner-btn").hidden = true;
-    $("#admin-names").value = names.join("\n");
     renderQuizStart(); renderQuizLeaderboard(); renderTongueRecords();
     renderWinners(); syncNamesUI(); drawWheel();
     votingOpen = false;
