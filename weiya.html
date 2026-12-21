@@ -215,6 +215,7 @@
     font-size:18px;font-weight:700;color:var(--ink);min-height:50px;
   }
   .quick button:active{transform:scale(.96)}
+  .quick button.active{background:var(--green);border-color:var(--green);color:#fff}
   .wall{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}
   @media(max-width:820px){.wall{grid-template-columns:repeat(2,1fr)}}
   @media(max-width:520px){.wall{grid-template-columns:1fr}}
@@ -667,9 +668,9 @@
       <label class="field" for="bless-name" style="margin-top:0">你的名字</label>
       <input type="text" id="bless-name" placeholder="例如：阿水" maxlength="12">
       <label class="field" for="bless-msg">你的祝福（最多 300 字，可換行）</label>
-      <textarea id="bless-msg" placeholder="例如：新年平安健康，道業精進！&#10;想寫長一點也可以，按 Enter 換行排版。" maxlength="300" rows="6" aria-describedby="bless-count-wrap"></textarea>
+      <textarea id="bless-msg" placeholder="例如：羊年行大運，煩惱「咩」有、法喜充滿！&#10;想寫長一點也可以，按 Enter 換行排版。" maxlength="300" rows="6" aria-describedby="bless-count-wrap"></textarea>
       <p class="char-count" id="bless-count-wrap" aria-live="polite"><span id="bless-count">0</span>/300 字</p>
-      <p style="margin:14px 0 0;color:var(--muted);font-size:16.5px">懶得打字？點一句現成的：</p>
+      <p style="margin:14px 0 0;color:var(--muted);font-size:16.5px">懶得打字？點一款羊年諧音祝福，帶入後還可以自己改：</p>
       <div class="quick" id="quick-phrases"></div>
       <p style="margin:16px 0 0;color:var(--muted);font-size:16.5px">選一個小小的動態貼圖，貼在你的祝福卡上：</p>
       <div class="sticker-picker" id="sticker-picker" role="group" aria-label="選擇祝福貼圖"></div>
@@ -1411,11 +1412,67 @@
   var DEFAULT_BLESSINGS = [
     {msg:"新年平安健康，闔家吉祥！", from:"全體道親", sample:true, sticker:"lantern"},
     {msg:"感恩一年來的陪伴，道業精進、福慧增長。", from:"尾牙籌備組", sample:true, sticker:"heart"},
-    {msg:"馬年行大運，心想事成、笑口常開！", from:"祝福牆範例", sample:true, sticker:"ingot"},
+    {msg:"羊年行大運，三「羊」開泰、喜氣羊羊！", from:"祝福牆範例", sample:true, sticker:"ingot"},
     {msg:"吃得飽、睡得好，天天都是好日子。", from:"祝福牆範例", sample:true, sticker:"orange"}
   ];
   var blessings = (saved && validBlessings(saved.blessings)) ? deepCopy(saved.blessings) : deepCopy(DEFAULT_BLESSINGS);
-  var QUICK = ["新年平安健康！","道業精進，福慧增長","馬年行大運！","闔家吉祥，笑口常開","感恩有您，一路相伴","心想事成，萬事如意"];
+  /* 舊裝置本機存的舊生肖範例，換成羊年版（只換範例，不動使用者自己的祝福） */
+  blessings.forEach(function(b){
+    if (b && b.sample && typeof b.msg === "string" && b.msg.indexOf("\u99ac\u5e74") >= 0){
+      b.msg = "羊年行大運，三「羊」開泰、喜氣羊羊！";
+    }
+  });
+  /* 懶得打字範例：6 款羊年諧音祝福（每款都在 300 字內），點選帶入輸入框可再修改 */
+  var QUICK = [
+    {label:"修心去脾氣款", text:[
+      "各位前賢大德新春快樂！🙏",
+      "迎接 2027 丁未羊年，祝福大家：",
+      "🐑 煩惱執著通通「咩」有",
+      "🐑 脾氣毛病「羊」長而去",
+      "🐑 慈悲智慧「羊」眉吐氣",
+      "🐑 每天法喜「羊」溢、笑口常開！",
+      "新的一年，我們繼續一起快快樂樂修辦道喔！✨"
+    ].join("\n")},
+    {label:"精進聽課充電款", text:[
+      "道親們新年好！恭賀羊年行大運 🎊",
+      "新的一年祝大家回佛堂：",
+      "✨ 聽課精神百倍，絕不當「睡羊羊」😴",
+      "✨ 經典義理一點就通，智慧「羊」溢",
+      "✨ 身體健康勇健，活力「羊」光燦爛",
+      "祝各位前賢新的一年平安順心、道氣滿滿！🙏😊"
+    ].join("\n")},
+    {label:"佛堂美食素食款", text:[
+      "各位前賢、大廚們新年如意！🧧",
+      "2027 羊年祝福大家：",
+      "🥗 佛堂料理色香味「羊羊」精通",
+      "🥗 吃素健康又年輕，青春永「羊」（Forever Young）",
+      "🥗 荷包跟福氣都「羊羊」得億",
+      "新的一年常回佛堂聚聚，一起吃得健康、修得歡喜！🙏✨"
+    ].join("\n")},
+    {label:"渡人辦道宏展款", text:[
+      "前賢們新春大吉！祝福 2027 三「羊」開泰 🎉",
+      "願新的一年：",
+      "🌟 佛堂道務「發羊」光大",
+      "🌟 成全渡人「羊」帆起航、順順利利",
+      "🌟 功德法財「羊」入虎口（通通收進功德簿裡啦😆）",
+      "祝大家闔家安康，天天都「喜氣羊羊」！🙏💛"
+    ].join("\n")},
+    {label:"超短句貼圖搭配款", text:[
+      "恭賀 2027 羊年到！🐑✨",
+      "祝各位道親前賢：",
+      "業障「咩」有、煩惱「咩」有，",
+      "福慧「羊羊」得意、道氣「羊」溢！",
+      "新春平安、法喜充滿 🙏🎊"
+    ].join("\n")},
+    {label:"水哥推薦款", text:[
+      "迎接 2027 丁未羊年，祝福大家：",
+      "🐑 三「羊」開泰，正氣滿滿",
+      "🐑 智慧「羊」溢，心性光亮",
+      "🐑 煩惱「咩」有，法喜充滿",
+      "🐑 願力「發羊」光大，渡人「羊羊」得意！",
+      "新的一年，我們繼續一起在佛堂快樂修辦、慈悲喜捨，天天都「喜氣羊羊」喔！✨"
+    ].join("\n")}
+  ];
   var STICKERS = {
     lantern:{label:"燈籠", svg:'<svg viewBox="0 0 48 48" aria-hidden="true"><line x1="24" y1="2" x2="24" y2="8" stroke="#8a6d24" stroke-width="2.5"/><rect x="18" y="8" width="12" height="4" rx="1.5" fill="#c9a24b"/><ellipse cx="24" cy="23" rx="15" ry="13" fill="#c0392b"/><path d="M13 16 Q24 22 35 16 M10 23 H38 M13 30 Q24 24 35 30" stroke="#e8a13a" stroke-width="1.8" fill="none"/><rect x="18" y="35" width="12" height="4" rx="1.5" fill="#c9a24b"/><path d="M21 39 h6 l-1.5 7 h-3 z" fill="#c0392b"/></svg>'},
     plum:{label:"梅花", svg:'<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#e59db0"><circle cx="24" cy="13" r="9"/><circle cx="35" cy="21" r="9"/><circle cx="31" cy="34" r="9"/><circle cx="17" cy="34" r="9"/><circle cx="13" cy="21" r="9"/></g><circle cx="24" cy="24" r="6" fill="#f7d774"/><g fill="#b13a2e"><circle cx="21" cy="22" r="1.6"/><circle cx="27" cy="22" r="1.6"/><circle cx="24" cy="27" r="1.6"/></g></svg>'},
@@ -1526,9 +1583,24 @@
   }
   $("#bless-msg").addEventListener("input", updateBlessCount);
   updateBlessCount();
-  $("#quick-phrases").innerHTML = QUICK.map(function(q){ return "<button>" + esc(q) + "</button>"; }).join("");
+  $("#quick-phrases").innerHTML = QUICK.map(function(q, i){
+    return '<button type="button" data-quick="' + i + '" aria-pressed="false" aria-label="帶入' + esc(q.label) + '羊年祝福範例，帶入後可再修改">🐑 ' + esc(q.label) + "</button>";
+  }).join("");
   $$("#quick-phrases button").forEach(function(b){
-    b.addEventListener("click", function(){ $("#bless-msg").value = b.textContent; updateBlessCount(); $("#bless-msg").focus(); });
+    b.addEventListener("click", function(){
+      var q = QUICK[Number(b.dataset.quick)];
+      if (!q) return;
+      $$("#quick-phrases button").forEach(function(x){
+        var on = x === b;
+        x.classList.toggle("active", on);
+        x.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      var ta = $("#bless-msg");
+      ta.value = blessTrim300(q.text);
+      updateBlessCount();
+      ta.focus();
+      try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch(e){}
+    });
   });
   function isMyBlessing(b){
     if (!b || b.sample) return false;
