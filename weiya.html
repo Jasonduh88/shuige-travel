@@ -100,6 +100,12 @@
     padding:18px 22px;font-size:17.5px;
   }
   .host-tip b{color:var(--ink2)}
+  .card .prize{display:inline-block;margin-top:7px;background:linear-gradient(135deg,#fdf3d8,#f9e3c8);border:1.5px solid var(--gold);color:#7c2318;border-radius:999px;padding:3px 14px;font-weight:900;font-size:15.5px;line-height:1.5}
+  .prize-banner{display:flex;gap:16px;align-items:center;background:linear-gradient(135deg,#fdf3d8,#fbe7e4);border:2.5px solid var(--gold);border-radius:22px;box-shadow:var(--shadow), inset 0 0 0 3px rgba(255,250,240,.9), inset 0 0 0 5px rgba(177,58,46,.35);padding:18px 22px;margin:0 0 18px;text-align:left}
+  .prize-banner .prize-medal{flex:0 0 62px;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-family:"Noto Serif TC",serif;font-weight:900;font-size:30px;color:#fff;background:radial-gradient(circle at 32% 28%,#e8c96a,#b08a35);border:3px solid #fffaf0;box-shadow:0 4px 12px rgba(176,138,53,.4)}
+  .prize-banner strong{display:block;font-family:"Noto Serif TC",serif;font-size:clamp(21px,5vw,27px);color:var(--red);line-height:1.45}
+  .prize-banner span{display:block;font-weight:700;color:var(--ink);font-size:17px;line-height:1.55;margin-top:2px}
+  @media(max-width:640px){.prize-banner{gap:12px;padding:15px 16px}.prize-banner .prize-medal{flex-basis:50px;width:50px;height:50px;font-size:24px}.prize-banner span{font-size:15px}.card .prize{font-size:14.5px}}
 
   /* ---------- quiz ---------- */
   .panel{background:var(--paper2);border:2px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:26px 22px}
@@ -217,7 +223,12 @@
     border:1.5px solid rgba(201,162,75,.45);animation:pop .45s ease;
   }
   @media (prefers-reduced-motion:reduce){.bless{animation:none}}
-  .bless .msg{font-family:"Noto Serif TC",serif;font-size:24px;font-weight:700;line-height:1.6;color:var(--ink2);word-break:break-word}
+  .bless .msg{font-family:"Noto Serif TC",serif;font-size:24px;font-weight:700;line-height:1.6;color:var(--ink2);word-break:break-word;white-space:pre-wrap;overflow-wrap:anywhere}
+  .bless .msg-long{font-size:19.5px;line-height:1.65}
+  .char-count{text-align:right;color:var(--muted);font-size:15.5px;font-weight:700;margin:6px 2px 0;font-variant-numeric:tabular-nums}
+  .char-count.full{color:var(--red)}
+  #bless-msg{min-height:150px}
+  .bless-admin-row .txt{white-space:pre-wrap}
   .bless .from{margin-top:12px;text-align:right;font-weight:900;color:#8a6d24;font-size:18px}
   .bless .del{
     position:absolute;top:8px;right:8px;width:40px;min-height:40px;border:none;border-radius:50%;
@@ -343,7 +354,7 @@
   .bless .sticker svg{width:100%;height:100%;overflow:visible}
   .bless .msg{padding-right:48px}
   .bless .del{left:8px;right:auto}
-  .bless .tag{padding-left:36px}
+  .bless .tag{padding-left:48px}
   @keyframes stk-sway{0%,100%{transform:rotate(7deg)}50%{transform:rotate(-7deg)}}
   @keyframes stk-beat{0%,100%{transform:scale(1)}30%{transform:scale(1.18)}45%{transform:scale(1.05)}60%{transform:scale(1.15)}}
   @keyframes stk-twinkle{0%,100%{transform:scale(.82) rotate(-8deg);opacity:.75}50%{transform:scale(1.12) rotate(8deg);opacity:1}}
@@ -368,12 +379,30 @@
   .cloud-pill{background:#f3e6c8;color:#8a6d24;border-radius:999px;padding:2px 12px;font-weight:900;font-size:14px;white-space:nowrap}
   .cloud-pill.ok{background:var(--green-soft);color:var(--green)}
   .cloud-pill.off{background:var(--red-soft);color:var(--red)}
-  .bless{border:2px solid rgba(201,162,75,.8);box-shadow:var(--shadow), inset 0 0 0 3px rgba(255,250,240,.9), inset 0 0 0 5.5px rgba(201,162,75,.55)}
-  .bless::before{content:"◆";position:absolute;top:-14px;left:50%;transform:translateX(-50%);color:var(--gold);font-size:17px;text-shadow:0 0 5px #fffaf0,0 0 5px #fffaf0;z-index:1}
-  .bless .card-btn{margin-top:14px;width:100%;border:2px solid var(--gold);background:rgba(255,250,240,.85);color:#8a6d24;border-radius:999px;padding:8px 16px;font-weight:900;font-size:16px;min-height:48px}
+  .bless{border:2.5px solid var(--card-frame,#c9a24b);box-shadow:var(--shadow), inset 0 0 0 3px rgba(255,250,240,.9), inset 0 0 0 5.5px var(--card-inner,rgba(201,162,75,.55))}
+  .bless::before{content:"◆";position:absolute;top:-14px;left:50%;transform:translateX(-50%);color:var(--card-frame,var(--gold));font-size:17px;text-shadow:0 0 5px #fffaf0,0 0 5px #fffaf0;z-index:1}
+  .bless .decor{position:absolute;width:30px;height:30px;opacity:.95;pointer-events:none;z-index:0}
+  .bless .decor svg{width:100%;height:100%;overflow:visible}
+  .bless .mini-char{position:absolute;bottom:64px;width:54px;height:64px;pointer-events:none;z-index:0}
+  .bless .mini-char svg{width:100%;height:100%;overflow:visible}
+  .bless.has-own .mini-char{bottom:128px}
+  .bless.has-own .decor-b{bottom:134px!important}
+  .bless.char-r .from{padding-right:60px}
+  .bless.stk-l .msg{padding-right:0;padding-left:48px}
+  .bless.stk-l .tag,.bless.stk-l .mine-tag{padding-left:48px}
+  .bless .msg,.bless .from,.bless .tag,.bless .mine-tag{position:relative;z-index:1}
+  .bless .card-btn{margin-top:14px;width:100%;border:2px solid var(--card-frame,var(--gold));background:rgba(255,250,240,.88);color:var(--card-frame,#8a6d24);border-radius:999px;padding:8px 16px;font-weight:900;font-size:16px;min-height:48px;position:relative;z-index:1}
   .bless .card-btn:active{transform:scale(.97)}
   .send-status{font-weight:900;color:var(--green);font-size:18px}
   .send-status.fail{color:var(--red)}
+  .card .card-note{display:inline-block;margin-top:7px;background:linear-gradient(135deg,#fbe7e4,#fdf3d8);border:1.5px solid #d98a9b;color:#7c2318;border-radius:999px;padding:3px 14px;font-weight:900;font-size:15.5px;line-height:1.5}
+  .bless .own-row{display:flex;gap:9px;margin-top:14px}
+  .bless .own-btn{flex:1;border:2px solid var(--green);background:rgba(255,250,240,.9);color:var(--green);border-radius:999px;padding:8px 10px;font-weight:900;font-size:16px;min-height:48px}
+  .bless .own-btn.del-own{border-color:var(--red);color:var(--red)}
+  .bless .own-btn.armed{background:var(--red);color:#fff}
+  .bless .own-btn:active{transform:scale(.97)}
+  .bless .mine-tag{font-size:14px;font-weight:900;letter-spacing:.15em;color:var(--green)}
+  @media(max-width:640px){.card .card-note{font-size:14.5px}}
 
   /* ---------- mobile: smaller type, no awkward wrapping ---------- */
   @media(max-width:640px){
@@ -421,6 +450,8 @@
     .quick button{font-size:16px;padding:7px 14px;min-height:46px}
     .bless{padding:18px 16px}
     .bless .msg{font-size:20px}
+    .bless .msg-long{font-size:17.5px}
+    #bless-msg{min-height:140px}
     .bless .from{font-size:16px}
     .dish{padding:14px;gap:10px;min-height:70px}
     .dish .dname{font-size:19px}
@@ -496,7 +527,7 @@
     <div class="cards">
       <button class="card" data-goto="quiz">
         <span class="badge b-red">答</span>
-        <span><h3>搶答遊戲</h3><p>10 題趣味問答，點答案馬上知道對不對，看看誰拿滿分！</p></span>
+        <span><h3>搶答遊戲</h3><p>10 題趣味問答，點答案馬上知道對不對！<br><span class="prize">★ 速度最快又答對最多者，前三名有獎品喔！</span><br>一人只有一次機會，想好再開始！</p></span>
         <span class="go">›</span>
       </button>
       <button class="card" data-goto="lotto" id="home-lotto-card">
@@ -506,7 +537,7 @@
       </button>
       <button class="card" data-goto="wall">
         <span class="badge b-plum">福</span>
-        <span><h3>祝福牆</h3><p>寫下一句祝福，貼上牆，和大家一起迎新年。</p></span>
+        <span><h3>祝福牆</h3><p>寫下你的祝福（最多 300 字），貼上牆，和大家一起迎新年。<br><span class="card-note">★ 你的留言祝福會幫你製作成精美小卡片，供您下載留存喔！</span><br><span id="home-bless-deadline">祝福留言開放到 1/17 下午 3:00，之後關閉留言，早一點上來留言祝福喔！</span><br>喜歡別人的祝福也可以下載收藏喔，每張小卡的裝飾都不一樣！</p></span>
         <span class="go">›</span>
       </button>
       <button class="card" data-goto="vote">
@@ -529,7 +560,14 @@
   <section class="view" id="view-quiz">
     <button class="back-home" data-goto="home">‹ 回首頁</button>
     <h2 class="sec">搶答遊戲</h2>
-    <p class="sec-note">按「開始作答」就開始計時，答完自動送到主持人那邊彙整。答對題數多優先、同題數用時短優先，前三名有獎品！</p>
+    <p class="sec-note">按「開始作答」就開始計時，答完自動送到主持人那邊彙整。</p>
+    <div class="prize-banner">
+      <span class="prize-medal" aria-hidden="true">獎</span>
+      <div>
+        <strong>速度最快又答對最多者，前三名有獎品喔！</strong>
+        <span>一人只有一次機會，想好再開始，答完就不能重新作答囉。答對題數多優先、同題數用時短優先。</span>
+      </div>
+    </div>
     <div class="panel" id="quiz-panel"></div>
     <div class="panel leader-box" id="quiz-leaderboard"></div>
   </section>
@@ -590,18 +628,27 @@
   <section class="view" id="view-wall">
     <button class="back-home" data-goto="home">‹ 回首頁</button>
     <h2 class="sec">祝福牆</h2>
-    <p class="sec-note">寫下名字和一句祝福，按「貼上祝福牆」即時同步給大家。事後也能回來觀看，每張小卡都可以下載列印留念。</p>
-    <div class="panel">
+    <p class="sec-note">寫下名字和你的祝福（最多 300 字，可以換行排版），按「貼上祝福牆」即時同步給大家。送出後、截止前都可以修改或刪除自己的祝福。事後也能回來觀看，每張小卡都可以下載列印留念——喜歡別人的祝福也可以下載收藏喔！每張小卡都是宮廷Q版可愛風、裝飾各不相同。</p>
+    <div class="prize-banner" id="bless-banner">
+      <span class="prize-medal" aria-hidden="true">福</span>
+      <div>
+        <strong id="bless-banner-strong">你的留言祝福會幫你製作成精美小卡片，供您下載留存喔！</strong>
+        <span id="bless-banner-span">祝福留言開放到 1/17 下午 3:00，之後關閉留言，早一點上來留言祝福喔！截止前都可以修改自己的祝福。喜歡別人的祝福也可以下載收藏喔，每張小卡裝飾都不一樣！</span>
+      </div>
+    </div>
+    <div class="panel" id="bless-form-panel">
       <label class="field" for="bless-name" style="margin-top:0">你的名字</label>
       <input type="text" id="bless-name" placeholder="例如：阿水" maxlength="12">
-      <label class="field" for="bless-msg">一句祝福</label>
-      <input type="text" id="bless-msg" placeholder="例如：新年平安健康，道業精進！" maxlength="60">
+      <label class="field" for="bless-msg">你的祝福（最多 300 字，可換行）</label>
+      <textarea id="bless-msg" placeholder="例如：新年平安健康，道業精進！&#10;想寫長一點也可以，按 Enter 換行排版。" maxlength="300" rows="6" aria-describedby="bless-count-wrap"></textarea>
+      <p class="char-count" id="bless-count-wrap" aria-live="polite"><span id="bless-count">0</span>/300 字</p>
       <p style="margin:14px 0 0;color:var(--muted);font-size:16.5px">懶得打字？點一句現成的：</p>
       <div class="quick" id="quick-phrases"></div>
       <p style="margin:16px 0 0;color:var(--muted);font-size:16.5px">選一個小小的動態貼圖，貼在你的祝福卡上：</p>
       <div class="sticker-picker" id="sticker-picker" role="group" aria-label="選擇祝福貼圖"></div>
       <button class="big-btn" id="bless-btn" style="margin-top:18px">貼上祝福牆</button>
-      <p class="count-note" id="bless-status">祝福會即時同步到所有人的手機，投影展示效果最好。</p>
+      <div class="btn-row" style="justify-content:center"><button class="ghost-btn" id="bless-edit-cancel" hidden>取消修改</button></div>
+      <p class="count-note" id="bless-status">祝福會即時同步到所有人的手機，投影展示效果最好。你的留言祝福會幫你製作成精美小卡片，供您下載留存喔！喜歡別人的祝福也可以下載收藏喔！</p>
     </div>
     <div class="wall" id="wall-grid" aria-live="polite"></div>
   </section>
@@ -648,14 +695,14 @@
     <p class="sec-note">只有管理者看得到這一頁，來賓只能玩、不能改設定。</p>
     <div class="security-note">
       <b>先說清楚：</b>管理密碼只是防誤觸的簡易門檻，不是真正的資安防護，請不要在這裡放敏感資料。
-      成績、祝福與菜色票選會<b>即時彙整到 Firebase 雲端</b>（大家可讀、只能新增、不能修改刪除）；題庫、菜色清單與抽獎名單設定保存在這台裝置，請在投影主持的那台裝置上設定。
+      成績、祝福與菜色票選會<b>即時彙整到 Firebase 雲端</b>（大家可讀；成績與票選只能新增，祝福在 1/17 下午 3:00 截止前可用登入碼修改／刪除自己的，截止後唯讀。沒有帳號系統，靠登入碼比對，不是絕對防護）；題庫、菜色清單與抽獎名單設定保存在這台裝置，請在投影主持的那台裝置上設定。
       <div class="btn-row"><button class="small-btn danger" id="restore-defaults">恢復預設（清除本機設定，回到原始題庫與名單）</button></div>
     </div>
 
 
     <div class="panel admin-sec reset-zone">
       <h3>測試資料清除 Reset</h3>
-      <p class="note">清除這台裝置的本機測試資料（每個按鈕按兩次確認）。雲端（Firebase）的測試成績／祝福／票選，前端無法刪除，請到 Firebase 主控台 → Firestore Database → 資料，刪除 scores、blessings、votes 裡的文件。題庫、菜色設定與抽獎名單設定會保留。</p>
+      <p class="note">清除這台裝置的本機測試資料（每個按鈕按兩次確認）。「清除搶答成績」也會清除本機已作答標記，方便重新測試；但雲端已有同姓名成績時仍會擋下重答。雲端（Firebase）的測試成績／祝福／票選，前端無法刪除，請到 Firebase 主控台 → Firestore Database → 資料，刪除 scores、blessings、votes 裡的文件。題庫、菜色設定與抽獎名單設定會保留。</p>
       <div class="btn-row">
         <button class="small-btn danger reset-btn" data-reset="quiz">清除搶答成績</button>
         <button class="small-btn danger reset-btn" data-reset="blessings">清除祝福牆</button>
@@ -682,7 +729,7 @@
 
     <div class="panel admin-sec">
       <h3>搶答成績彙整（全場即時排名）</h3>
-      <p class="note">來賓答完，成績自動彙整到這裡即時排名（答對題數多優先，同題數用時短優先）。若有人網路不穩沒送出，可在這裡手動登記補上。最後按「公布前三名」投影頒獎。</p>
+      <p class="note">來賓答完，成績自動彙整到這裡即時排名（答對題數多優先，同題數用時短優先）。一人只有一次機會：本機與雲端已有同姓名（或同登入碼）成績時會擋下重答，換裝置也一樣；若有人改名字重玩，請在彙整表人工判讀（完全相同姓名會自動標示重複）、只取第一次成績頒獎。若有人網路不穩沒送出，可在這裡手動登記補上。最後按「公布前三名」投影頒獎。</p>
       <div class="form-grid">
         <div><label for="agg-name">姓名</label><input type="text" id="agg-name" maxlength="12" placeholder="來賓姓名"></div>
         <div><label for="agg-correct">答對題數</label><input type="number" id="agg-correct" min="0" max="99" inputmode="numeric" placeholder="例如 9"></div>
@@ -773,6 +820,11 @@
   var db = null, cloudState = "connecting";
   var cloudScores = [], cloudBlessings = [], cloudVotes = [];
   var lastScoreRecord = null, voteSending = false, lastWallItems = [];
+  /* 祝福截止：2027-01-17 15:00（Asia/Taipei）＝ UTC 07:00，之後唯讀 */
+  var BLESS_DEADLINE_MS = Date.UTC(2027, 0, 17, 7, 0, 0);
+  function blessingsClosed(){ return Date.now() >= BLESS_DEADLINE_MS; }
+  var myBlessIds = []; /* 本機記住自己送出的雲端祝福 doc id */
+  var editingBless = null; /* {id, localIdx, code, from} 修改中 */
 
   /* ---------- 本機保存：設定寫入 localStorage，重新整理不消失 ---------- */
   var STORAGE_KEY = "bingwu-weiya-settings-v1";
@@ -785,12 +837,16 @@
     } catch(e){ return null; }
   }
   var saved = loadSaved();
+  if (saved && Array.isArray(saved.myBlessIds)){
+    myBlessIds = saved.myBlessIds.filter(function(x){ return typeof x === "string" && x; });
+  }
   function saveState(){
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         questions: QUESTIONS, names: names, winners: winners,
         autoRemove: autoRemove, blessings: blessings, votes: votes,
-        dishes: dishes, quizResults: quizResults, tongueRecords: tongueRecords
+        dishes: dishes, quizResults: quizResults, tongueRecords: tongueRecords,
+        quizPlayed: quizPlayed, myBlessIds: myBlessIds
       }));
     } catch(e){}
   }
@@ -834,6 +890,7 @@
     if (name === "admin" && role !== "admin") name = "home";
     $$(".view").forEach(function(v){ v.classList.toggle("active", v.id === "view-" + name); });
     $$("nav.tabs button").forEach(function(b){ b.setAttribute("aria-selected", b.dataset.view === name ? "true" : "false"); });
+    if (name === "quiz" && quizState !== "playing" && quizState !== "final") renderQuizStart();
     if (name === "admin"){ renderAdminQuestions(); renderAdminBlessings(); renderLoginRecords(); renderAdminDishes(); renderQuizLeaderboard(); $("#admin-names").value = names.join("\n"); }
     window.scrollTo(0, 0);
     document.documentElement.scrollTop = 0;
@@ -884,7 +941,40 @@
   var QUESTIONS = (saved && validQuestions(saved.questions)) ? deepCopy(saved.questions) : deepCopy(DEFAULT_QUESTIONS);
   var quizPanel = $("#quiz-panel"), qIdx = 0, score = 0, answered = false;
   var correctCount = 0, quizStartAt = 0, quizTimerId = null, quizRecorded = false, quizElapsed = 0;
+  var quizState = "start"; /* start / playing / final / blocked */
   var quizResults = (saved && validResults(saved.quizResults)) ? deepCopy(saved.quizResults) : [];
+  /* 一人一次：本機已作答紀錄（姓名＋登入碼＋成績），管理 Reset 可清除 */
+  var quizPlayed = (saved && Array.isArray(saved.quizPlayed)) ? saved.quizPlayed.filter(function(r){
+    return r && typeof r.name === "string" && typeof r.correct === "number" && typeof r.seconds === "number";
+  }).map(function(r){
+    return {name:r.name, code:String(r.code || ""), correct:r.correct,
+      total:(typeof r.total === "number" ? r.total : 0), seconds:r.seconds};
+  }) : [];
+  function normName(s){ return String(s || "").trim().replace(/\s+/g, ""); }
+  /* 查這位來賓是否已作答：本機紀錄、雲端 scores（換裝置也擋）、本機待送出成績。
+     管理者是主持人，不受一人一次限制（方便示範與測試）。 */
+  function findPlayedRecord(){
+    if (role !== "guest" || !currentName) return null;
+    var name = normName(currentName), code = currentCode || "";
+    function match(r){
+      return normName(r.name) === name || (code && r.code && String(r.code) === code);
+    }
+    var i, r;
+    for (i = 0; i < quizPlayed.length; i++){
+      if (match(quizPlayed[i])) return quizPlayed[i];
+    }
+    for (i = 0; i < cloudScores.length; i++){
+      r = cloudScores[i];
+      if (match(r)) return {name:r.name, code:r.code || "", correct:r.correct,
+        total:QUESTIONS.length, seconds:r.seconds};
+    }
+    for (i = 0; i < quizResults.length; i++){
+      r = quizResults[i];
+      if (match(r)) return {name:r.name, code:r.code || "", correct:r.correct,
+        total:r.total || QUESTIONS.length, seconds:r.seconds};
+    }
+    return null;
+  }
   function fmtTime(sec){
     sec = Math.max(0, Number(sec) || 0);
     var m = Math.floor(sec / 60), ss = Math.round((sec - m*60) * 10) / 10;
@@ -926,10 +1016,13 @@
         '<div class="p-name">' + esc(r.name) + '</div>' +
         '<div class="p-detail">答對 ' + r.correct + ' 題<br>用時 ' + fmtTime(r.seconds) + '（' + r.seconds + '秒）</div></div>';
     }).join("");
+    var nameCounts = {};
+    list.forEach(function(r){ var k = normName(r.name); nameCounts[k] = (nameCounts[k] || 0) + 1; });
     var rows = list.map(function(r,i){
       return '<li><span class="rk">第' + (i+1) + '名</span><span class="who2">' + esc(r.name) +
         (r.code ? ' <span class="det">(' + esc(r.code) + ')</span>' : "") +
-        (r.cloud ? ' <span class="det">雲端彙整</span>' : r.manual ? ' <span class="det">主持人登記</span>' : ' <span class="det">待送出</span>') + '</span>' +
+        (r.cloud ? ' <span class="det">雲端彙整</span>' : r.manual ? ' <span class="det">主持人登記</span>' : ' <span class="det">待送出</span>') +
+        (role === "admin" && nameCounts[normName(r.name)] > 1 ? ' <span class="det" style="color:var(--red);font-weight:900">重複姓名，請人工判讀（只取第一次成績頒獎）</span>' : "") + '</span>' +
         '<span class="det">答對 ' + r.correct + '/' + (r.total || QUESTIONS.length) + ' 題・用時 ' + fmtTime(r.seconds) + '（' + r.seconds + '秒）</span>' +
         (role === "admin" && r.localIdx != null ? '<button class="small-btn danger" data-result-del="' + r.localIdx + '">刪除</button>' : "") + '</li>';
     }).join("");
@@ -973,9 +1066,33 @@
   }
   function esc(s){ return s.replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 
+  function renderQuizBlocked(rec){
+    stopQuizTimer();
+    quizState = "blocked";
+    var rank = sortedResults().findIndex(function(r){ return normName(r.name) === normName(rec.name); }) + 1;
+    quizPanel.innerHTML =
+      '<div class="final"><div class="stars" aria-hidden="true">★ ★ ★</div>' +
+      '<p class="q-text" style="margin-bottom:10px">你已經作答過囉，一人一次機會</p>' +
+      '<p style="font-size:19px;margin:0">速度最快又答對最多者，前三名有獎品！<br>你的成績已經彙整到主持人那邊，等公布前三名頒獎。</p>' +
+      '<div class="result-card"><div class="r-name">' + esc(rec.name) + '</div>' +
+      (rec.code ? '<div class="r-code">登入碼 ' + esc(rec.code) + '</div>' : "") +
+      '<div class="r-stats"><div class="r-stat"><b>' + rec.correct + ' / ' + (rec.total || QUESTIONS.length) + ' 題</b><span>答對題數</span></div>' +
+      '<div class="r-stat"><b>' + fmtTime(rec.seconds) + '</b><span>用時（' + rec.seconds + ' 秒）</span></div>' +
+      (rank ? '<div class="r-stat"><b>第 ' + rank + ' 名</b><span>全場目前排名</span></div>' : "") +
+      '</div></div>' +
+      '<p style="color:var(--muted);font-size:16.5px">如果這不是你的成績（例如同名），請找主持人確認。</p>' +
+      '<div class="btn-row" style="justify-content:center">' +
+      '<button class="ghost-btn" id="blocked-to-wall">去祝福牆</button>' +
+      '<button class="ghost-btn" id="blocked-to-vote">去菜色票選</button></div></div>';
+    $("#blocked-to-wall").addEventListener("click", function(){ showView("wall"); });
+    $("#blocked-to-vote").addEventListener("click", function(){ showView("vote"); });
+  }
   function renderQuizStart(){
     stopQuizTimer();
+    quizState = "start";
     qIdx = 0; score = 0; correctCount = 0; quizElapsed = 0; quizRecorded = false;
+    var played = findPlayedRecord();
+    if (played){ renderQuizBlocked(played); return; }
     if (!QUESTIONS.length){
       quizPanel.innerHTML = '<p class="q-text">題庫目前是空的</p><p style="text-align:center;color:var(--muted)">請主持人到管理介面新增題目。</p>';
       return;
@@ -983,9 +1100,14 @@
     quizPanel.innerHTML =
       '<div class="final"><div class="stars" aria-hidden="true">★ ★ ★</div>' +
       '<p class="q-text" style="margin-bottom:10px">' + (currentName ? esc(currentName) + "，準備好了嗎？" : "準備好了嗎？") + '</p>' +
-      '<p style="font-size:19px">共 ' + QUESTIONS.length + ' 題，按下開始就計時。<br>答對題數多優先、同題數用時短優先，前三名頒獎！</p>' +
+      '<p style="font-size:19px">共 ' + QUESTIONS.length + ' 題，按下開始就計時。<br>' +
+      '<b style="color:var(--red)">速度最快又答對最多者，前三名有獎品喔！</b><br>' +
+      '一人只有一次機會，想好再開始，答完就不能重新作答囉。</p>' +
       '<button class="big-btn red" id="quiz-start">開始作答（開始計時）</button></div>';
     $("#quiz-start").addEventListener("click", function(){
+      var already = findPlayedRecord();
+      if (already){ renderQuizBlocked(already); return; }
+      quizState = "playing";
       quizStartAt = Date.now(); quizRecorded = false;
       stopQuizTimer();
       quizTimerId = setInterval(function(){
@@ -1041,6 +1163,7 @@
   }
   function renderFinal(){
     stopQuizTimer();
+    quizState = "final";
     quizElapsed = quizStartAt ? (Date.now() - quizStartAt) / 1000 : quizElapsed;
     var seconds = Math.round(quizElapsed * 10) / 10;
     var rec = null;
@@ -1050,6 +1173,13 @@
         total: QUESTIONS.length, seconds: seconds, manual:false, sent:false, time: new Date().toISOString()};
       quizResults.push(rec);
       lastScoreRecord = rec;
+      if (role === "guest"){
+        quizPlayed = quizPlayed.filter(function(r){
+          return normName(r.name) !== normName(rec.name) && !(rec.code && r.code === rec.code);
+        });
+        quizPlayed.push({name:rec.name, code:rec.code, correct:rec.correct,
+          total:rec.total, seconds:rec.seconds});
+      }
       saveState();
     } else {
       rec = lastScoreRecord;
@@ -1058,8 +1188,8 @@
     if (pct === 1){ msg = "全對！您是今天的搶答王，掌聲鼓勵！"; stars = "★★★★★"; }
     else if (pct >= 0.8){ msg = "太厲害了，腦筋動得真快！"; stars = "★★★★☆"; }
     else if (pct >= 0.6){ msg = "很不錯喔，笑聲和掌聲都給您！"; stars = "★★★☆☆"; }
-    else if (pct >= 0.4){ msg = "開心最重要，再玩一次會更好！"; stars = "★★☆☆☆"; }
-    else { msg = "沒關係，尾牙就是要開開心心，再挑戰一次吧！"; stars = "★☆☆☆☆"; }
+    else if (pct >= 0.4){ msg = "開心最重要，笑聲和掌聲都給您！"; stars = "★★☆☆☆"; }
+    else { msg = "沒關係，尾牙就是要開開心心，掌聲鼓勵！"; stars = "★☆☆☆☆"; }
     var myRank = sortedResults().findIndex(function(r){
       return r.name === (currentName || "熱心道親") && r.correct === correctCount && r.seconds === seconds;
     }) + 1;
@@ -1074,7 +1204,9 @@
       '<p>' + msg + '</p>' +
       '<p class="send-status" id="send-status">成績送出中，彙整到主持人那邊…</p>' +
       '<div class="btn-row" style="justify-content:center"><button class="ghost-btn" id="send-retry" hidden>重新送出成績</button></div>' +
-      '<button class="big-btn red" id="quiz-again">再玩一次</button>' +
+      (role === "admin"
+        ? '<button class="big-btn red" id="quiz-again">再玩一次（管理者測試）</button>'
+        : '<p style="font-weight:900;color:var(--red);font-size:19px;margin:14px 0 4px">一人只有一次機會，成績已鎖定，等公布前三名頒獎！</p>') +
       '<div class="btn-row" style="justify-content:center">' +
       (role === "admin" ? '<button class="ghost-btn" id="quiz-to-lotto">去抽獎轉盤</button>' : "") +
       '<button class="ghost-btn" id="quiz-to-wall">去祝福牆</button></div></div>';
@@ -1087,7 +1219,8 @@
     }
     var retryBtn = $("#send-retry");
     if (retryBtn) retryBtn.addEventListener("click", function(){ if (rec) sendScoreUI(rec); });
-    $("#quiz-again").addEventListener("click", renderQuizStart);
+    var againBtn = $("#quiz-again");
+    if (againBtn) againBtn.addEventListener("click", renderQuizStart);
     var toLotto = $("#quiz-to-lotto");
     if (toLotto) toLotto.addEventListener("click", function(){ showView("lotto"); });
     $("#quiz-to-wall").addEventListener("click", function(){ showView("wall"); });
@@ -1232,7 +1365,6 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawWheel);
 
   /* ================= 祝福牆 ================= */
-  var PASTELS = ["#fdf0e2","#e6f0e0","#fbe7e4","#fdf6d8","#e8eef7","#f3e9f7"];
   var DEFAULT_BLESSINGS = [
     {msg:"新年平安健康，闔家吉祥！", from:"全體道親", sample:true, sticker:"lantern"},
     {msg:"感恩一年來的陪伴，道業精進、福慧增長。", from:"尾牙籌備組", sample:true, sticker:"heart"},
@@ -1250,9 +1382,86 @@
     orange:{label:"橘子", svg:'<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="28" r="16" fill="#e8912d"/><circle cx="18" cy="22" r="4.5" fill="#f5b25e"/><path d="M24 13 Q24 6 30 4 Q31 12 24 13 Z" fill="#2e7d46"/><line x1="24" y1="14" x2="24" y2="10" stroke="#7a5a2e" stroke-width="2.5"/></svg>'}
   };
   var selectedSticker = "lantern";
-  function stickerHTML(key){
+  function stickerHTML(key, side){
     var st = STICKERS[key] || STICKERS.lantern;
-    return '<span class="sticker stk-' + (STICKERS[key] ? key : "lantern") + '" aria-hidden="true">' + st.svg + '</span>';
+    var pos = side === "l" ? ' style="left:12px;right:auto"' : "";
+    return '<span class="sticker stk-' + (STICKERS[key] ? key : "lantern") + '"' + pos + ' aria-hidden="true">' + st.svg + '</span>';
+  }
+  /* ---- 每張小卡裝飾不同、同風格：以姓名+內容+貼圖為種子 deterministic 產生 ----
+     同一張卡每次預覽/下載都長一樣；不同卡換宮廷配色、角落裝飾、Q版小道親與貼圖位置。
+     風格對應邀請函：米白底、墨綠淡金、梅花紅燈籠祥雲、宮廷Q版可愛。 */
+  var CARD_PALETTES = [
+    {name:"墨綠金", bg:"#fffaf0", tint:"rgba(220,232,216,.85)", frame:"#2e5d45", inner:"rgba(201,162,75,.75)", accent:"#b13a2e", robe:"#2e5d45"},
+    {name:"梅紅金", bg:"#fff8f3", tint:"rgba(251,231,228,.9)", frame:"#9c4256", inner:"rgba(201,162,75,.75)", accent:"#b13a2e", robe:"#9c4256"},
+    {name:"藏青金", bg:"#f8f9fc", tint:"rgba(232,238,247,.9)", frame:"#2c3e6b", inner:"rgba(201,162,75,.8)", accent:"#b13a2e", robe:"#2c3e6b"},
+    {name:"紫金",   bg:"#fcf8fd", tint:"rgba(243,233,247,.9)", frame:"#5b3a7a", inner:"rgba(201,162,75,.8)", accent:"#9c4256", robe:"#5b3a7a"},
+    {name:"朱紅金", bg:"#fffaf0", tint:"rgba(253,240,226,.9)", frame:"#b13a2e", inner:"rgba(201,162,75,.8)", accent:"#2e5d45", robe:"#b13a2e"},
+    {name:"青瓷金", bg:"#f7fbf8", tint:"rgba(224,240,236,.9)", frame:"#2f6f6a", inner:"rgba(201,162,75,.8)", accent:"#b13a2e", robe:"#2f6f6a"}
+  ];
+  var CARD_LANTERN_PAIRS = [["福","春"],["吉","祥"],["平","安"],["如","意"],["喜","樂"],["福","祿"]];
+  var CARD_MOTIFS = ["plum","cloud","ingot","orange","star","heart"];
+  function cardSeedRand(str){
+    var h = 2166136261;
+    for (var i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    var a = h >>> 0;
+    return function(){
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function cardTheme(item){
+    var seed = String(item.from || "") + "|" + String(item.msg || "") + "|" + String(item.sticker || "lantern");
+    var rnd = cardSeedRand(seed);
+    function pick(arr){ return arr[Math.floor(rnd() * arr.length)]; }
+    var palette = pick(CARD_PALETTES);
+    var motifs = CARD_MOTIFS.slice();
+    for (var i=motifs.length-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)); var tmp=motifs[i]; motifs[i]=motifs[j]; motifs[j]=tmp; }
+    return {
+      palette:palette,
+      lanternPair:pick(CARD_LANTERN_PAIRS),
+      lanterns: rnd() < 0.45 ? 1 : 2,
+      lanternSide: rnd() < 0.5 ? "l" : "r",
+      female: rnd() < 0.5,
+      charSide: rnd() < 0.5 ? "l" : "r",
+      stickerSide: rnd() < 0.5 ? "l" : "r",
+      hold: pick(["ingot","orange","plum","star"]),
+      motifs: motifs.filter(function(m){ return m !== item.sticker; }).slice(0, 3),
+      plumCount: 1 + Math.floor(rnd() * 3),
+      cloudY: 0.55 + rnd() * 0.3,
+      jitter: [rnd(), rnd(), rnd(), rnd()]
+    };
+  }
+  var DECOR_SVG = {
+    plum: STICKERS.plum.svg, ingot: STICKERS.ingot.svg, orange: STICKERS.orange.svg,
+    star: STICKERS.star.svg, heart: STICKERS.heart.svg,
+    cloud:'<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#c9a24b" stroke-width="3.4" stroke-linecap="round"><path d="M14 30 a9 9 0 1 1 9-13 a7 7 0 1 1 8 10"/><path d="M6 38 q10 5 22 1"/></g></svg>'
+  };
+  function miniCharSVG(theme){
+    var robe = theme.palette.robe, accent = theme.palette.accent;
+    var hair = theme.female
+      ? '<circle cx="15" cy="12" r="7" fill="#3a2a22"/><circle cx="45" cy="12" r="7" fill="#3a2a22"/>' +
+        '<circle cx="15" cy="10" r="3" fill="#e59db0"/><circle cx="45" cy="10" r="3" fill="#e59db0"/>'
+      : '<circle cx="30" cy="6" r="6" fill="#3a2a22"/><line x1="22" y1="6" x2="38" y2="6" stroke="#c9a24b" stroke-width="2.6" stroke-linecap="round"/>';
+    return '<svg viewBox="0 0 60 72" aria-hidden="true">' +
+      '<path d="M14 70 L19 40 Q30 33 41 40 L46 70 Z" fill="' + robe + '"/>' +
+      '<path d="M14 70 L46 70 L45 64 L15 64 Z" fill="#c9a24b"/>' +
+      '<path d="M23 38 L30 50 L37 38 L33 36 L30 42 L27 36 Z" fill="#fffaf0"/>' +
+      '<rect x="19" y="53" width="22" height="5" rx="2.5" fill="' + accent + '"/>' +
+      '<circle cx="30" cy="24" r="15" fill="#ffe3c2"/>' +
+      '<path d="M15 24 a15 15 0 0 1 30 0 l0-4 a15 12 0 0 0-30 0 Z" fill="#3a2a22"/>' + hair +
+      '<circle cx="24.5" cy="26" r="1.9" fill="#173325"/><circle cx="35.5" cy="26" r="1.9" fill="#173325"/>' +
+      '<path d="M26 31 q4 3.4 8 0" fill="none" stroke="#b13a2e" stroke-width="2" stroke-linecap="round"/>' +
+      '<ellipse cx="20" cy="30" rx="3.4" ry="2.2" fill="#f2a9b8"/><ellipse cx="40" cy="30" rx="3.4" ry="2.2" fill="#f2a9b8"/>' +
+      '</svg>';
+  }
+  function blessDecorHTML(theme){
+    /* 預覽：底部一邊 Q版小道親、另一邊吉祥物裝飾，加上配色/邊框/貼圖位置差異 */
+    var spot = theme.charSide === "l" ? "right:10px;bottom:70px" : "left:10px;bottom:70px";
+    return '<span class="decor decor-b" style="' + spot + '" aria-hidden="true">' +
+      (DECOR_SVG[theme.motifs[0]] || DECOR_SVG.plum) + '</span>' +
+      '<span class="mini-char" style="' + (theme.charSide === "l" ? "left:8px" : "right:8px") + '" aria-hidden="true">' + miniCharSVG(theme) + '</span>';
   }
   function renderStickerPicker(){
     $("#sticker-picker").innerHTML = Object.keys(STICKERS).map(function(k){
@@ -1264,20 +1473,35 @@
     });
   }
   renderStickerPicker();
+  var BLESS_MAX = 300;
+  function blessCharCount(s){ return Array.from(String(s || "")).length; }
+  function blessTrim300(s){ return Array.from(String(s || "")).slice(0, BLESS_MAX).join(""); }
+  function updateBlessCount(){
+    var n = blessCharCount($("#bless-msg").value);
+    $("#bless-count").textContent = n;
+    $("#bless-count-wrap").classList.toggle("full", n >= BLESS_MAX);
+  }
+  $("#bless-msg").addEventListener("input", updateBlessCount);
+  updateBlessCount();
   $("#quick-phrases").innerHTML = QUICK.map(function(q){ return "<button>" + esc(q) + "</button>"; }).join("");
   $$("#quick-phrases button").forEach(function(b){
-    b.addEventListener("click", function(){ $("#bless-msg").value = b.textContent; $("#bless-msg").focus(); });
+    b.addEventListener("click", function(){ $("#bless-msg").value = b.textContent; updateBlessCount(); $("#bless-msg").focus(); });
   });
+  function isMyBlessing(b){
+    if (!b || b.sample) return false;
+    if (b.id && myBlessIds.indexOf(b.id) >= 0) return true;
+    return !!(b.code && currentCode && String(b.code) === currentCode);
+  }
   function blessItems(){
     var items = cloudBlessings.map(function(b){
-      return {msg:b.msg, from:b.from, sticker:b.sticker, sample:false, localIdx:null, createdMs:b.createdMs || 0};
+      return {id:b.id || null, code:b.code || "", msg:b.msg, from:b.from, sticker:b.sticker, sample:false, localIdx:null, createdMs:b.createdMs || 0};
     });
     blessings.forEach(function(b, i){
-      if (!b.sample && !b.sent) items.push({msg:b.msg, from:b.from, sticker:b.sticker, sample:false, localIdx:i, createdMs:0});
+      if (!b.sample && !b.sent) items.push({id:b.docId || null, code:b.code || "", msg:b.msg, from:b.from, sticker:b.sticker, sample:false, localIdx:i, createdMs:0});
     });
     if (!items.length){
       blessings.forEach(function(b, i){
-        if (b.sample) items.push({msg:b.msg, from:b.from, sticker:b.sticker, sample:true, localIdx:i, createdMs:0});
+        if (b.sample) items.push({id:null, code:"", msg:b.msg, from:b.from, sticker:b.sticker, sample:true, localIdx:i, createdMs:0});
       });
     }
     return items;
@@ -1285,15 +1509,27 @@
   function renderWall(){
     var items = blessItems();
     lastWallItems = items;
+    var closed = blessingsClosed();
     $("#wall-grid").innerHTML = items.length ? items.map(function(b,i){
-      return '<article class="bless" style="background:' + PASTELS[i % PASTELS.length] + '">' +
-        stickerHTML(b.sticker) +
-        (b.sample ? '<div class="tag">範例祝福</div>' : "") +
+      var mine = isMyBlessing(b);
+      var theme = cardTheme(b);
+      var pal = theme.palette;
+      return '<article class="bless' + (mine && !closed ? " has-own" : "") +
+        (theme.charSide === "r" ? " char-r" : "") + (theme.stickerSide === "l" ? " stk-l" : "") +
+        '" style="background:linear-gradient(160deg,' + pal.bg + ',' + pal.tint + ');--card-frame:' + pal.frame + ';--card-inner:' + pal.inner + '">' +
+        blessDecorHTML(theme) +
+        stickerHTML(b.sticker, theme.stickerSide) +
+        (b.sample ? '<div class="tag">範例祝福</div>' : mine ? '<div class="mine-tag">你的祝福</div>' : "") +
         (role === "admin" && b.localIdx != null ? '<button class="del" data-del="' + b.localIdx + '" aria-label="刪除這則祝福">×</button>' : "") +
-        '<div class="msg">' + esc(b.msg) + '</div>' +
+        '<div class="msg' + (blessCharCount(b.msg) > 60 ? " msg-long" : "") + '">' + esc(b.msg) + '</div>' +
         '<div class="from">— ' + esc(b.from) + '</div>' +
-        '<button class="card-btn" data-card="' + i + '">下載祝福小卡</button></article>';
-    }).join("") : '<p style="color:var(--muted);font-weight:700;text-align:center;grid-column:1/-1">祝福牆還空著，寫下第一句祝福吧！</p>';
+        (mine && !closed
+          ? '<div class="own-row"><button class="own-btn" data-edit="' + i + '">修改</button>' +
+            '<button class="own-btn del-own" data-del-own="' + i + '">刪除</button></div>'
+          : "") +
+        '<button class="card-btn" data-card="' + i + '">' + (mine ? "下載我的小卡" : "下載這張小卡收藏") + '</button></article>';
+    }).join("") : '<p style="color:var(--muted);font-weight:700;text-align:center;grid-column:1/-1">' +
+      (closed ? "祝福留言已截止，謝謝大家的祝福。" : "祝福牆還空著，寫下第一句祝福吧！你的留言祝福會幫你製作成精美小卡片，供您下載留存喔！") + '</p>';
     $$("#wall-grid [data-del]").forEach(function(btn){
       btn.addEventListener("click", function(){
         if (role !== "admin") return;
@@ -1306,30 +1542,175 @@
         if (item) downloadBlessCard(item, btn);
       });
     });
+    $$("#wall-grid [data-edit]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var item = lastWallItems[Number(btn.dataset.edit)];
+        if (item) startEditBlessing(item);
+      });
+    });
+    $$("#wall-grid [data-del-own]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var item = lastWallItems[Number(btn.dataset.delOwn)];
+        if (!item || blessingsClosed()) return;
+        if (!btn.classList.contains("armed")){
+          btn.classList.add("armed");
+          btn.textContent = "確定刪除？再按一次";
+          setTimeout(function(){ if (document.body.contains(btn)){ btn.classList.remove("armed"); btn.textContent = "刪除"; } }, 4000);
+          return;
+        }
+        deleteOwnBlessing(item, btn);
+      });
+    });
     renderAdminBlessings();
   }
+  function applyBlessDeadline(){
+    var closed = blessingsClosed();
+    var strong = $("#bless-banner-strong"), span = $("#bless-banner-span");
+    if (strong && span){
+      if (closed){
+        strong.textContent = "祝福留言已截止，謝謝大家的祝福，小卡仍可下載留存。";
+        span.textContent = "留言已於 1/17 下午 3:00 關閉，現在可以慢慢觀看大家的祝福，把精美小卡片下載留存喔！喜歡別人的祝福也可以下載收藏喔，每張小卡裝飾都不一樣！";
+      } else {
+        strong.textContent = "你的留言祝福會幫你製作成精美小卡片，供您下載留存喔！";
+        span.textContent = "祝福留言開放到 1/17 下午 3:00，之後關閉留言，早一點上來留言祝福喔！截止前都可以修改自己的祝福。喜歡別人的祝福也可以下載收藏喔，每張小卡裝飾都不一樣！";
+      }
+    }
+    var homeLine = $("#home-bless-deadline");
+    if (homeLine) homeLine.textContent = closed
+      ? "祝福留言已截止，謝謝大家的祝福，小卡仍可下載留存。"
+      : "祝福留言開放到 1/17 下午 3:00，之後關閉留言，早一點上來留言祝福喔！";
+    var form = $("#bless-form-panel");
+    if (form) form.hidden = closed;
+    if (closed && editingBless) cancelEditBlessing();
+    return closed;
+  }
+  function cancelEditBlessing(){
+    editingBless = null;
+    $("#bless-btn").textContent = "貼上祝福牆";
+    $("#bless-edit-cancel").hidden = true;
+    $("#bless-name").disabled = false;
+    $("#bless-msg").value = "";
+    updateBlessCount();
+  }
+  function startEditBlessing(item){
+    if (blessingsClosed() || !isMyBlessing(item)) return;
+    editingBless = {id:item.id || null, localIdx:item.localIdx, code:item.code || currentCode || "", from:item.from};
+    $("#bless-name").value = item.from;
+    $("#bless-name").disabled = true;
+    $("#bless-msg").value = item.msg;
+    selectedSticker = STICKERS[item.sticker] ? item.sticker : "lantern";
+    renderStickerPicker();
+    updateBlessCount();
+    $("#bless-btn").textContent = "儲存修改";
+    $("#bless-edit-cancel").hidden = false;
+    var st = $("#bless-status");
+    if (st) st.textContent = "正在修改你的祝福，改好文字或貼圖後按「儲存修改」。截止（1/17 下午 3:00）前都可以再改。";
+    $("#bless-form-panel").scrollIntoView({behavior:"smooth", block:"start"});
+    $("#bless-msg").focus();
+  }
+  function deleteOwnBlessing(item, btn){
+    if (blessingsClosed() || !isMyBlessing(item)) return;
+    var st = $("#bless-status");
+    function finishLocal(){
+      if (item.localIdx != null && blessings[item.localIdx]) blessings.splice(item.localIdx, 1);
+      if (item.id) myBlessIds = myBlessIds.filter(function(x){ return x !== item.id; });
+      if (editingBless && editingBless.id === item.id && editingBless.localIdx === item.localIdx) cancelEditBlessing();
+      saveState(); renderWall();
+      if (st) st.textContent = "你的祝福已刪除。想再留言的話，截止（1/17 下午 3:00）前都可以重新貼上。";
+    }
+    if (item.id && db){
+      if (btn){ btn.disabled = true; btn.textContent = "刪除中…"; }
+      db.collection("blessings").doc(item.id).delete().then(function(){
+        /* 同步本機那筆（若還在） */
+        blessings = blessings.filter(function(b){ return b.docId !== item.id; });
+        finishLocal();
+      }).catch(function(){
+        if (btn){ btn.disabled = false; btn.classList.remove("armed"); btn.textContent = "刪除"; }
+        if (st) st.textContent = "刪除沒有成功，可能是網路不穩或已過截止時間，請再試一次。";
+      });
+    } else {
+      finishLocal();
+    }
+  }
+  function saveEditBlessing(msg){
+    var ed = editingBless;
+    var st = $("#bless-status");
+    var sticker = selectedSticker;
+    function done(ok){
+      if (ok){
+        cancelEditBlessing();
+        if (st) st.textContent = "✓ 祝福已更新，大家都看得到新版，也可以下載小卡留念。";
+        confetti(50);
+      } else if (st){
+        st.textContent = "修改沒有送出，可能是網路不穩或已過截止時間（1/17 下午 3:00），內容還在編輯框裡，請再試一次。";
+      }
+      renderWall();
+    }
+    if (ed.id && db){
+      if (st) st.textContent = "修改送出中…";
+      db.collection("blessings").doc(ed.id).update({
+        name: String(ed.from || "熱心道親").slice(0, 20),
+        text: msg,
+        sticker: String(sticker || "lantern"),
+        code: String(ed.code || "")
+      }).then(function(){
+        blessings.forEach(function(b){
+          if (b.docId === ed.id){ b.msg = msg; b.sticker = sticker; }
+        });
+        saveState(); done(true);
+      }).catch(function(){ done(false); });
+    } else if (ed.localIdx != null && blessings[ed.localIdx]){
+      blessings[ed.localIdx].msg = msg;
+      blessings[ed.localIdx].sticker = sticker;
+      saveState(); done(true);
+    } else {
+      done(false);
+    }
+  }
   function postBlessing(){
+    if (applyBlessDeadline()){
+      var stc = $("#bless-status");
+      if (stc) stc.textContent = "祝福留言已截止，謝謝大家的祝福，小卡仍可下載留存。";
+      renderWall();
+      return;
+    }
     var name = $("#bless-name").value.trim() || "熱心道親";
-    var msg = $("#bless-msg").value.trim();
-    if (!msg){ $("#bless-msg").focus(); $("#bless-msg").placeholder = "先寫一句祝福，或點下面的現成句子"; return; }
-    var rec = {msg:msg, from:name, sample:false, sticker:selectedSticker, sent:false};
+    var msg = blessTrim300($("#bless-msg").value.trim());
+    if (!msg){ $("#bless-msg").focus(); $("#bless-msg").placeholder = "先寫下你的祝福，或點下面的現成句子"; return; }
+    if (editingBless){ saveEditBlessing(msg); return; }
+    var rec = {msg:msg, from:name, sample:false, sticker:selectedSticker, sent:false, code:currentCode || ""};
     blessings.unshift(rec);
     saveState();
     $("#bless-msg").value = "";
+    updateBlessCount();
     renderWall(); confetti(70);
     var st = $("#bless-status");
     if (st) st.textContent = "祝福送出中…";
     cloudAddBlessing(rec, function(ok){
       if (st) st.textContent = ok
-        ? "✓ 祝福已貼上牆，大家都看得到，也可以下載小卡留念。"
+        ? "✓ 祝福已貼上牆，大家都看得到。截止（1/17 下午 3:00）前可以修改自己的祝福，也別忘了下載精美小卡片留存喔！"
         : "網路不穩，祝福先貼在這台裝置，連線恢復後請再貼一次。";
       renderWall();
     });
     $("#wall-grid").scrollIntoView({behavior:"smooth", block:"start"});
   }
+  $("#bless-edit-cancel").addEventListener("click", function(){
+    cancelEditBlessing();
+    var st = $("#bless-status");
+    if (st) st.textContent = "已取消修改，祝福維持原樣。";
+  });
   $("#bless-btn").addEventListener("click", postBlessing);
-  $("#bless-msg").addEventListener("keydown", function(e){ if (e.key === "Enter") postBlessing(); });
+  /* textarea 裡 Enter 是換行排版，不送出；Ctrl/Cmd+Enter 才送出 */
+  $("#bless-msg").addEventListener("keydown", function(e){
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) postBlessing();
+  });
+  applyBlessDeadline();
   renderWall();
+  var blessClosedSeen = blessingsClosed();
+  setInterval(function(){
+    var closed = applyBlessDeadline();
+    if (closed !== blessClosedSeen){ blessClosedSeen = closed; renderWall(); }
+  }, 20000);
 
   /* ================= 菜色票選 ================= */
   var DEFAULT_DISHES = [
@@ -1468,7 +1849,8 @@
 
   /* ================= Firebase 雲端彙整 =================
      成績 scores / 祝福 blessings / 票選 votes 即時同步到主持人畫面。
-     安全規則：公開可讀、只能新增（欄位受限）、不能修改刪除。 */
+     安全規則：公開可讀、欄位受限；成績與票選只能新增，祝福帶登入碼 code，
+     截止（2027-01-17 15:00 台北）前可修改／刪除自己的，截止後唯讀。 */
   var firebaseConfig = {
     apiKey: "AIzaSyC-0aqvmJzJHvYeHLvzx3rok_PLB3ejv54",
     authDomain: "shuige-weiya.firebaseapp.com",
@@ -1524,11 +1906,17 @@
     if (!db){ if (done) done(false); return; }
     db.collection("blessings").add({
       name: String(rec.from || "熱心道親").slice(0, 20),
-      text: String(rec.msg || "").slice(0, 100),
+      text: blessTrim300(rec.msg || ""),
       sticker: String(rec.sticker || "lantern"),
+      code: String(rec.code || currentCode || ""),
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
-    }).then(function(){
-      rec.sent = true; saveState();
+    }).then(function(ref){
+      rec.sent = true;
+      if (ref && ref.id){
+        rec.docId = ref.id;
+        if (myBlessIds.indexOf(ref.id) < 0) myBlessIds.push(ref.id);
+      }
+      saveState();
       if (done) done(true);
     }).catch(function(){ if (done) done(false); });
   }
@@ -1550,11 +1938,12 @@
           createdMs:tsMs(v.createdAt)};
       });
       setCloudState("ok"); renderQuizLeaderboard();
+      if (quizState === "start" || quizState === "blocked") renderQuizStart();
     }, cloudError);
     db.collection("blessings").onSnapshot(function(snap){
       cloudBlessings = snap.docs.map(function(d){
         var v = d.data() || {};
-        return {from:String(v.name || "熱心道親"), msg:String(v.text || ""),
+        return {id:d.id, code:String(v.code || ""), from:String(v.name || "熱心道親"), msg:String(v.text || ""),
           sticker:String(v.sticker || "lantern"), createdMs:tsMs(v.createdAt)};
       }).filter(function(b){ return b.msg; })
         .sort(function(a,b){ return b.createdMs - a.createdMs; });
@@ -1740,49 +2129,162 @@
     x.restore();
   }
   function wrapCardText(x, text, maxW){
-    var lines = [], line = "";
-    String(text).split("").forEach(function(ch){
-      if (x.measureText(line + ch).width > maxW && line){ lines.push(line); line = ch; }
-      else line += ch;
+    /* 尊重作者的換行；用 Array.from 逐字，避免把 emoji 拆成亂碼 */
+    var lines = [];
+    String(text).split("\n").forEach(function(para){
+      if (!para){ lines.push(""); return; }
+      var line = "";
+      Array.from(para).forEach(function(ch){
+        /* 避頭尾：標點不單獨落在下一行行首，寧可這行稍微寬一點 */
+        var noBreakBefore = "」』）】，。！？：；、…％".indexOf(ch) >= 0;
+        if (line && !noBreakBefore && x.measureText(line + ch).width > maxW){ lines.push(line); line = ch === " " ? "" : ch; }
+        else line += ch;
+      });
+      lines.push(line);
     });
-    if (line) lines.push(line);
-    return lines;
+    while (lines.length && lines[lines.length - 1] === "") lines.pop();
+    return lines.length ? lines : [""];
+  }
+  function cardMotif(x, key, cx, cy, s, theme){
+    if (key === "plum") cardPlum(x, x, cx, cy, s*0.52);
+    else if (key === "cloud") cardCloud(x, cx, cy, s*0.62, "rgba(201,162,75,.85)", cx > 540);
+    else cardSticker(x, key, cx, cy, s);
+  }
+  /* Q版小道親：男女交替（依種子），宮廷袍色跟著該卡配色，手上捧著吉祥物 */
+  function cardCharacter(x, cx, cy, s, theme){
+    var robe = theme.palette.robe, accent = theme.palette.accent;
+    x.save(); x.translate(cx, cy);
+    var u = s / 100;
+    /* 袍身 */
+    x.fillStyle = robe;
+    x.beginPath();
+    x.moveTo(-30*u, 50*u); x.lineTo(-20*u, -2*u);
+    x.quadraticCurveTo(0, -10*u, 20*u, -2*u);
+    x.lineTo(30*u, 50*u); x.closePath(); x.fill();
+    x.fillStyle = "#c9a24b"; x.fillRect(-29*u, 43*u, 58*u, 5*u);
+    /* 袖子 */
+    x.fillStyle = robe;
+    x.beginPath(); x.ellipse(-26*u, 16*u, 10*u, 16*u, 0.5, 0, Math.PI*2); x.fill();
+    x.beginPath(); x.ellipse(26*u, 16*u, 10*u, 16*u, -0.5, 0, Math.PI*2); x.fill();
+    /* 衣領 */
+    x.fillStyle = "#fffaf0";
+    x.beginPath(); x.moveTo(-11*u,-6*u); x.lineTo(0,10*u); x.lineTo(11*u,-6*u);
+    x.lineTo(5*u,-8*u); x.lineTo(0,2*u); x.lineTo(-5*u,-8*u); x.closePath(); x.fill();
+    x.strokeStyle = "#c9a24b"; x.lineWidth = 2.4*u;
+    x.beginPath(); x.moveTo(-11*u,-6*u); x.lineTo(0,10*u); x.lineTo(11*u,-6*u); x.stroke();
+    /* 腰帶 */
+    x.fillStyle = accent; x.fillRect(-21*u, 24*u, 42*u, 7*u);
+    x.fillStyle = "#f7d774"; x.beginPath(); x.arc(0, 27.5*u, 4*u, 0, Math.PI*2); x.fill();
+    /* 鞋 */
+    x.fillStyle = "#173325";
+    x.beginPath(); x.ellipse(-13*u, 52*u, 9*u, 4*u, 0, 0, Math.PI*2); x.fill();
+    x.beginPath(); x.ellipse(13*u, 52*u, 9*u, 4*u, 0, 0, Math.PI*2); x.fill();
+    /* 頭 */
+    x.fillStyle = "#ffe3c2";
+    x.beginPath(); x.arc(0, -26*u, 24*u, 0, Math.PI*2); x.fill();
+    /* 頭髮 */
+    x.fillStyle = "#3a2a22";
+    x.beginPath(); x.arc(0, -29*u, 24*u, Math.PI*1.02, Math.PI*1.98);
+    x.quadraticCurveTo(0, -40*u, -24*u, -29*u); x.closePath(); x.fill();
+    if (theme.female){
+      x.beginPath(); x.arc(-23*u, -44*u, 10*u, 0, Math.PI*2); x.fill();
+      x.beginPath(); x.arc(23*u, -44*u, 10*u, 0, Math.PI*2); x.fill();
+      x.restore();
+      cardPlum(x, x, cx - 23*u, cy - 46*u, 8*u);
+      cardPlum(x, x, cx + 23*u, cy - 46*u, 8*u);
+      x.save(); x.translate(cx, cy);
+    } else {
+      x.beginPath(); x.arc(0, -52*u, 9*u, 0, Math.PI*2); x.fill();
+      x.strokeStyle = "#c9a24b"; x.lineWidth = 3*u; x.lineCap = "round";
+      x.beginPath(); x.moveTo(-13*u, -52*u); x.lineTo(13*u, -52*u); x.stroke();
+    }
+    /* 臉 */
+    x.fillStyle = "#173325";
+    x.beginPath(); x.arc(-8.5*u, -24*u, 2.6*u, 0, Math.PI*2); x.fill();
+    x.beginPath(); x.arc(8.5*u, -24*u, 2.6*u, 0, Math.PI*2); x.fill();
+    x.strokeStyle = "#b13a2e"; x.lineWidth = 2.6*u; x.lineCap = "round";
+    x.beginPath(); x.arc(0, -18*u, 6.5*u, Math.PI*0.15, Math.PI*0.85); x.stroke();
+    x.fillStyle = "rgba(242,169,184,.85)";
+    x.beginPath(); x.ellipse(-15*u, -17*u, 5*u, 3.2*u, 0, 0, Math.PI*2); x.fill();
+    x.beginPath(); x.ellipse(15*u, -17*u, 5*u, 3.2*u, 0, 0, Math.PI*2); x.fill();
+    /* 手捧吉祥物 */
+    x.fillStyle = "#ffe3c2";
+    x.beginPath(); x.arc(-13*u, 16*u, 5.5*u, 0, Math.PI*2); x.fill();
+    x.beginPath(); x.arc(13*u, 16*u, 5.5*u, 0, Math.PI*2); x.fill();
+    x.restore();
+    cardMotif(x, theme.hold, cx, cy + 12*u, 44*u, theme);
   }
   function drawBlessCard(item){
-    var W = 1080, H = 1350;
+    var W = 1080;
+    var msg = String(item.msg || "");
+    /* 先量測排版：字級由大到小試，長祝福自動縮小字級並加高卡片，完整顯示不截斷 */
+    var probe = document.createElement("canvas").getContext("2d");
+    var layout = null;
+    [76, 68, 60, 54, 48, 44, 40, 38].forEach(function(size){
+      if (layout) return;
+      probe.font = "700 " + size + "px 'Noto Serif TC',serif";
+      var ls = wrapCardText(probe, msg, 740);
+      var needH = Math.max(1350, 560 + ls.length * size * 1.5 + 340);
+      if (needH <= 1700) layout = {size:size, lines:ls, H:needH};
+    });
+    if (!layout){
+      [38, 34, 30, 26].forEach(function(size){
+        if (layout) return;
+        probe.font = "700 " + size + "px 'Noto Serif TC',serif";
+        var ls = wrapCardText(probe, msg, 740);
+        var needH = Math.max(1350, 560 + ls.length * size * 1.5 + 340);
+        if (needH <= 2400 || size === 26) layout = {size:size, lines:ls, H:needH};
+      });
+    }
+    var H = Math.round(layout.H);
+    var theme = cardTheme(item), pal = theme.palette, jit = theme.jitter;
     var c = document.createElement("canvas");
     c.width = W; c.height = H;
     var x = c.getContext("2d");
-    x.fillStyle = "#fffaf0"; x.fillRect(0, 0, W, H);
+    x.fillStyle = pal.bg; x.fillRect(0, 0, W, H);
     var grad = x.createRadialGradient(W/2, H*0.32, 80, W/2, H*0.32, 760);
-    grad.addColorStop(0, "rgba(232,213,164,.55)");
+    grad.addColorStop(0, pal.tint);
     grad.addColorStop(1, "rgba(232,213,164,0)");
     x.fillStyle = grad; x.fillRect(0, 0, W, H);
-    /* 宮廷雙框 */
-    x.strokeStyle = "#c9a24b"; x.lineWidth = 7; x.strokeRect(34, 34, W-68, H-68);
-    x.strokeStyle = "#b13a2e"; x.lineWidth = 2.5; x.strokeRect(56, 56, W-112, H-112);
-    x.strokeStyle = "rgba(201,162,75,.8)"; x.lineWidth = 1.5; x.strokeRect(68, 68, W-136, H-136);
+    /* 宮廷雙框（配色依該卡種子） */
+    x.strokeStyle = pal.frame; x.lineWidth = 7; x.strokeRect(34, 34, W-68, H-68);
+    x.strokeStyle = "#c9a24b"; x.lineWidth = 2.5; x.strokeRect(56, 56, W-112, H-112);
+    x.strokeStyle = pal.inner; x.lineWidth = 1.5; x.strokeRect(68, 68, W-136, H-136);
     /* 四角菱紋 */
     x.fillStyle = "#c9a24b";
     [[34,34],[W-34,34],[34,H-34],[W-34,H-34],[W/2,34],[W/2,H-34]].forEach(function(p){
       x.save(); x.translate(p[0], p[1]); x.rotate(Math.PI/4);
       x.fillRect(-11, -11, 22, 22); x.restore();
     });
-    /* 燈籠與梅花、祥雲 */
-    cardLantern(x, 168, 66, 118, "福");
-    cardLantern(x, W-168, 66, 118, "春");
-    cardPlum(x, x, 150, H-190, 52);
-    cardPlum(x, x, 228, H-128, 38);
-    cardPlum(x, x, W-150, H-190, 52);
-    cardPlum(x, x, W-228, H-128, 38);
-    cardCloud(x, 190, H-300, 64, "rgba(201,162,75,.75)", false);
-    cardCloud(x, W-190, H-300, 64, "rgba(201,162,75,.75)", true);
+    /* 燈籠：字對與單/雙盞依種子；單盞時另一邊換梅花簇 */
+    if (theme.lanterns === 2){
+      cardLantern(x, 168, 66, 118, theme.lanternPair[0]);
+      cardLantern(x, W-168, 66, 118, theme.lanternPair[1]);
+    } else if (theme.lanternSide === "l"){
+      cardLantern(x, 168, 66, 118, theme.lanternPair[0]);
+      cardPlum(x, x, W-168, 150, 58); cardPlum(x, x, W-238, 210, 40); cardPlum(x, x, W-104, 222, 34);
+    } else {
+      cardLantern(x, W-168, 66, 118, theme.lanternPair[1]);
+      cardPlum(x, x, 168, 150, 58); cardPlum(x, x, 238, 210, 40); cardPlum(x, x, 104, 222, 34);
+    }
+    /* 底部梅花簇：朵數依種子 */
+    for (var pi=0; pi<theme.plumCount; pi++){
+      cardPlum(x, x, 140 + pi*76, H-196 + (pi%2)*58, 50 - pi*7);
+      cardPlum(x, x, W-140 - pi*76, H-196 + ((pi+1)%2)*58, 50 - pi*7);
+    }
+    /* 祥雲高度依種子 */
+    cardCloud(x, 190, H*theme.cloudY, 60, "rgba(201,162,75,.7)", false);
+    cardCloud(x, W-190, H*(1.08-theme.cloudY), 60, "rgba(201,162,75,.7)", true);
+    /* 角落吉祥物組合依種子（避開中央文字） */
+    cardMotif(x, theme.motifs[0], 122 + jit[0]*18, 338 + jit[1]*44, 78, theme);
+    cardMotif(x, theme.motifs[1], W-122 - jit[2]*18, 338 + jit[3]*44, 78, theme);
+    cardMotif(x, theme.motifs[2], theme.charSide === "l" ? W-125 : 125, Math.round(H*0.52), 84, theme);
     /* 標題 */
     x.textAlign = "center"; x.textBaseline = "middle";
     x.fillStyle = "#173325";
     x.font = "900 62px 'Noto Serif TC',serif";
     x.fillText("丙午年年終尾牙餐會", W/2, 168);
-    x.fillStyle = "#b13a2e";
+    x.fillStyle = pal.accent;
     x.font = "900 44px 'Noto Serif TC',serif";
     x.fillText("祝　福　小　卡", W/2, 246);
     x.strokeStyle = "#c9a24b"; x.lineWidth = 3;
@@ -1790,22 +2292,25 @@
     x.beginPath(); x.moveTo(W/2+34, 292); x.lineTo(W/2+190, 292); x.stroke();
     x.fillStyle = "#c9a24b";
     x.save(); x.translate(W/2, 292); x.rotate(Math.PI/4); x.fillRect(-10, -10, 20, 20); x.restore();
-    /* 貼圖 */
-    cardSticker(x, item.sticker || "lantern", W/2, 428, 190);
-    /* 祝福文字 */
-    var msg = String(item.msg || "");
-    var size = msg.length <= 14 ? 76 : msg.length <= 28 ? 66 : msg.length <= 45 ? 58 : 52;
+    /* 貼圖位置與Q版小道親左右依種子，兩者分站兩邊 */
+    var stickerX = W/2 + (theme.stickerSide === "l" ? -110 : 110);
+    var charX = theme.charSide === "l" ? 245 : W-245;
+    if (Math.abs(stickerX - charX) < 300) stickerX = W/2 + (theme.charSide === "l" ? 110 : -110);
+    cardSticker(x, item.sticker || "lantern", stickerX, 428, 180);
+    cardCharacter(x, charX, 438, 205, theme);
+    /* 祝福文字（多行完整顯示，區塊在貼圖與落款之間置中） */
+    var size = layout.size, lines = layout.lines;
     x.fillStyle = "#234434";
     x.font = "700 " + size + "px 'Noto Serif TC',serif";
-    var lines = wrapCardText(x, msg, 800).slice(0, 5);
     var lineH = size * 1.5;
-    var startY = 640 + Math.max(0, (3 - lines.length)) * lineH * 0.5;
-    lines.forEach(function(ln, i){ x.fillText(ln, W/2, startY + i * lineH); });
+    var areaTop = 560, areaBottom = H - 340;
+    var startY = areaTop + Math.max(0, (areaBottom - areaTop - lines.length * lineH) / 2) + lineH / 2;
+    lines.forEach(function(ln, i){ if (ln) x.fillText(ln, W/2, startY + i * lineH); });
     /* 落款 */
-    var fromY = startY + lines.length * lineH + 46;
-    x.fillStyle = "#8a6d24";
+    var fromY = startY + (lines.length - 1) * lineH + lineH / 2 + 58;
+    x.fillStyle = pal.frame;
     x.font = "900 50px 'Noto Serif TC',serif";
-    x.fillText("— " + String(item.from || "熱心道親"), W/2, Math.min(fromY, H-250));
+    x.fillText("— " + String(item.from || "熱心道親"), W/2, fromY);
     /* 頁腳 */
     x.fillStyle = "#6b6a5e";
     x.font = "700 36px 'Noto Sans TC',sans-serif";
@@ -1914,6 +2419,7 @@
     $("#id-code").textContent = "登入碼 " + code;
     recordLogin(displayName, code, role);
     $("#bless-name").value = displayName;
+    applyBlessDeadline();
     renderWall(); renderDishes(); syncNamesUI(); drawWheel(); renderQuizStart(); renderQuizLeaderboard();
     showView("home");
   }
@@ -1956,7 +2462,8 @@
   $("#admin-pass").addEventListener("keydown", function(e){ if (e.key === "Enter") adminEnter(); });
 
   $("#logout-btn").addEventListener("click", function(){
-    role = null; currentName = ""; currentCode = ""; stopQuizTimer();
+    role = null; currentName = ""; currentCode = ""; stopQuizTimer(); quizState = "start";
+    if (editingBless) cancelEditBlessing();
     document.body.classList.remove("is-admin");
     $("#main-wrap").hidden = true;
     $("#identity-bar").hidden = true;
@@ -2148,8 +2655,8 @@
 
   /* ---------- 測試資料清除 Reset（二次確認） ---------- */
   function doReset(kind){
-    if (kind === "quiz" || kind === "all"){ quizResults = []; }
-    if (kind === "blessings" || kind === "all"){ blessings = []; }
+    if (kind === "quiz" || kind === "all"){ quizResults = []; quizPlayed = []; lastScoreRecord = null; quizState = "start"; }
+    if (kind === "blessings" || kind === "all"){ blessings = []; myBlessIds = []; if (editingBless) cancelEditBlessing(); }
     if (kind === "votes" || kind === "all"){ votes = dishes.map(function(){ return 0; }); }
     if (kind === "lotto" || kind === "all"){
       winners = []; lastWinner = null;
@@ -2160,6 +2667,7 @@
     }
     if (kind === "all"){ tongueRecords = []; renderTongueRecords(); }
     saveState();
+    renderQuizStart();
     renderQuizLeaderboard(); renderWall(); renderDishes(); renderAdminDishes();
     renderWinners(); renderLoginRecords(); syncNamesUI(); drawWheel();
   }
@@ -2197,9 +2705,10 @@
     autoRemove = true;
     $("#auto-remove").setAttribute("aria-checked", "true");
     blessings = deepCopy(DEFAULT_BLESSINGS);
+    myBlessIds = []; if (editingBless) cancelEditBlessing();
     dishes = deepCopy(DEFAULT_DISHES);
     votes = dishes.map(function(){ return 0; });
-    quizResults = []; tongueRecords = [];
+    quizResults = []; tongueRecords = []; quizPlayed = []; lastScoreRecord = null; quizState = "start";
     $("#winner").classList.remove("show"); $("#remove-winner-btn").hidden = true;
     $("#admin-names").value = names.join("\n");
     renderQuizStart(); renderQuizLeaderboard(); renderTongueRecords();
