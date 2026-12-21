@@ -274,6 +274,54 @@
   .vote-status .dots{letter-spacing:.18em;color:var(--red);font-size:21px;line-height:1}
   .vote-status.full{background:var(--green-soft);border-color:var(--green);color:var(--green)}
   @media(max-width:640px){.vote-status{font-size:16.5px;padding:11px 12px}.dish .my-check{flex-basis:36px;width:36px;height:36px;font-size:20px}}
+  /* 即時統計長條圖（一般使用者也看得到，票選進行中即時更新） */
+  .vote-chart{background:linear-gradient(160deg,#fffaf0,#fdf3d8 55%,#fbe7e4);border:2.5px solid var(--gold);border-radius:20px;box-shadow:var(--shadow);padding:18px 18px 14px;margin:14px 0 20px}
+  .vote-chart-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+  .vote-chart-head h3{margin:0;font-family:"Noto Serif TC",serif;font-size:clamp(23px,5.5vw,29px);font-weight:900;color:var(--ink2);letter-spacing:.03em}
+  .live-dot{flex:0 0 12px;width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 rgba(177,58,46,.45);animation:live-pulse 1.6s ease-out infinite}
+  @keyframes live-pulse{0%{box-shadow:0 0 0 0 rgba(177,58,46,.45)}70%{box-shadow:0 0 0 9px rgba(177,58,46,0)}100%{box-shadow:0 0 0 0 rgba(177,58,46,0)}}
+  .vote-chart-total{margin-left:auto;background:var(--green);color:#fff;border-radius:999px;padding:3px 16px;font-weight:900;font-size:16px;white-space:nowrap}
+  .vote-chart-note{margin:0 0 12px;color:var(--muted);font-size:15.5px;font-weight:700;line-height:1.55}
+  .vote-chart-rows{display:grid;gap:9px}
+  .chart-row{background:rgba(255,255,255,.78);border:1.5px solid var(--line);border-radius:15px;padding:10px 13px 12px}
+  .chart-row.top1{border-color:var(--gold);background:linear-gradient(90deg,rgba(253,243,216,.95),rgba(255,255,255,.85));box-shadow:0 4px 14px rgba(201,162,75,.28)}
+  .chart-row.top2{border-color:#b9bcb4;background:linear-gradient(90deg,rgba(238,240,236,.95),rgba(255,255,255,.85))}
+  .chart-row.top3{border-color:#cf9a6b;background:linear-gradient(90deg,rgba(250,233,216,.95),rgba(255,255,255,.85))}
+  .chart-row-head{display:grid;grid-template-columns:42px minmax(0,1fr) auto;align-items:center;gap:11px}
+  .chart-rank{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:18px;color:var(--muted);background:var(--paper);border:2px solid var(--line)}
+  .chart-rank.medal{font-size:24px;border-color:#fffaf0;box-shadow:0 3px 9px rgba(35,68,52,.25)}
+  .chart-rank.medal-1{background:radial-gradient(circle at 32% 28%,#f2d67c,#c9a24b)}
+  .chart-rank.medal-2{background:radial-gradient(circle at 32% 28%,#f4f5f2,#aeb3aa)}
+  .chart-rank.medal-3{background:radial-gradient(circle at 32% 28%,#eebd8d,#b87333)}
+  .chart-name{font-family:"Noto Serif TC",serif;font-size:20.5px;font-weight:900;color:var(--ink2);line-height:1.35;overflow-wrap:anywhere}
+  .medal-tag{display:inline-block;margin-left:7px;border-radius:999px;padding:0 10px;font-family:"Noto Sans TC",sans-serif;font-size:13.5px;font-weight:900;vertical-align:3px;color:#fff}
+  .medal-tag-1{background:#b08a35}.medal-tag-2{background:#8b9187}.medal-tag-3{background:#a8642f}
+  .chart-chef{display:block;color:var(--muted);font-size:15px;font-weight:700;line-height:1.45;overflow-wrap:anywhere}
+  .chart-stat{text-align:right;white-space:nowrap;line-height:1.25}
+  .chart-stat .n{font-size:26px;font-weight:900;color:var(--red);font-variant-numeric:tabular-nums}
+  .chart-stat .n small{font-size:15px;color:var(--muted)}
+  .chart-stat .pct{display:block;font-size:15.5px;font-weight:900;color:var(--green);font-variant-numeric:tabular-nums}
+  .chart-track{height:20px;background:#eadfc4;border-radius:999px;overflow:hidden;margin-top:8px;box-shadow:inset 0 2px 5px rgba(35,68,52,.16)}
+  .chart-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#41785a,var(--green));transition:width .7s cubic-bezier(.22,.9,.32,1)}
+  .chart-fill.has-votes{min-width:20px}
+  .chart-fill.fill-1{background:linear-gradient(90deg,#dcbb6a,var(--gold),var(--red))}
+  .chart-fill.fill-2{background:linear-gradient(90deg,#cfd3ca,#8b9187)}
+  .chart-fill.fill-3{background:linear-gradient(90deg,#e0aa72,#b87333)}
+  .vote-chart-empty{margin:6px 0 4px;text-align:center;color:var(--muted);font-weight:900;font-size:17px}
+  .vote-list-title{margin:0 0 12px;font-family:"Noto Serif TC",serif;font-size:clamp(22px,5vw,27px);font-weight:900;color:var(--ink2);text-align:center}
+  @media(max-width:640px){
+    .vote-chart{padding:15px 12px 12px}
+    .vote-chart-total{margin-left:0;font-size:15px}
+    .chart-row{padding:9px 11px 11px}
+    .chart-row-head{grid-template-columns:37px minmax(0,1fr) auto;gap:9px}
+    .chart-rank{width:37px;height:37px;font-size:16px}
+    .chart-rank.medal{font-size:21px}
+    .chart-name{font-size:18.5px}
+    .chart-chef{font-size:14px}
+    .chart-stat .n{font-size:23px}
+    .chart-track{height:18px}
+  }
+  @media (prefers-reduced-motion:reduce){.live-dot{animation:none}.chart-fill{transition:none}}
   .dish-wrap{margin-bottom:14px}
   .dish-wrap .dish{margin-bottom:0}
   .dish.selected{border-color:var(--red);box-shadow:0 0 0 3px rgba(177,58,46,.18)}
@@ -706,7 +754,17 @@
   <section class="view" id="view-vote">
     <button class="back-home" data-goto="home">‹ 回首頁</button>
     <h2 class="sec">菜色人氣票選</h2>
-    <p class="sec-note">一人三票，投給你最愛的三道菜！菜色人氣前三名，我們會頒獎給提供菜色的人喔。每人共 3 票，可投給三道不同菜，同一道只能投 1 票；投滿 3 票後就不能再投囉。投票時還可以留一句鼓勵的話，幫提供菜色的人打氣加油！票數與留言即時彙整到主持人那邊。</p>
+    <div class="vote-chart" id="vote-chart">
+      <div class="vote-chart-head">
+        <span class="live-dot" aria-hidden="true"></span>
+        <h3>即時票數統計</h3>
+        <span class="vote-chart-total" id="vote-chart-total" aria-live="polite">目前共 0 票</span>
+      </div>
+      <p class="vote-chart-note">票選進行中，長條圖依票數由高到低排序、即時更新；前三名有金、銀、銅標示。百分比是該菜占全場總票數的比例。</p>
+      <div class="vote-chart-rows" id="vote-chart-rows"></div>
+      <p class="vote-chart-empty" id="vote-chart-empty">還沒有人投票，第一票投給誰？投下去長條馬上長出來！</p>
+    </div>
+    <p class="sec-note">一人三票，投給你最愛的三道菜！菜色人氣前三名，我們會頒獎給提供菜色的人喔。每人共 3 票，可投給三道不同菜，同一道只能投 1 票；投滿 3 票後就不能再投囉。投票時還可以留一句鼓勵的話，幫提供菜色的人打氣加油！上方的即時統計長條圖會跟著全場票數一起更新，誰領先一目了然。</p>
     <div class="prize-banner">
       <span class="prize-medal" aria-hidden="true">菜</span>
       <div>
@@ -716,6 +774,7 @@
     </div>
     <div class="panel">
       <div class="vote-status" id="vote-my-status" aria-live="polite"></div>
+      <h3 class="vote-list-title">點一道菜投票（可留言打氣）</h3>
       <div id="dish-list"></div>
       <div class="btn-row">
         <button class="ghost-btn admin-only" id="vote-publish">公布菜色人氣前三名（頒獎給提供菜色的人）</button>
@@ -2055,10 +2114,63 @@
     return prefix + "已投 " + info.count + "/" + VOTE_LIMIT + " 票" +
       (info.full ? "，三票投滿囉，謝謝你的投票！" : "，還剩 " + (VOTE_LIMIT - info.count) + " 票。");
   }
+  /* 即時統計長條圖：一般使用者看得到，依票數由高到低排序，
+     前三名金銀銅標示（同票同名次）；雲端 votes onSnapshot 或本機投票
+     都經 renderDishes 重畫，長條從上一寬度伸縮到新寬度，即時更新。 */
+  var prevChartWidths = {};
+  var MEDALS = ["🥇", "🥈", "🥉"];
+  var MEDAL_NAMES = ["金牌", "銀牌", "銅牌"];
+  function renderVoteChart(counts, total){
+    var rowsEl = $("#vote-chart-rows");
+    if (!rowsEl) return;
+    var max = Math.max.apply(null, counts.concat([0]));
+    var ranked = dishes.map(function(d, i){
+      return {name:d.name, provider:dishProvider(d), votes:counts[i] || 0, idx:i};
+    }).sort(function(a, b){ return b.votes - a.votes || a.idx - b.idx; });
+    $("#vote-chart-total").textContent = "目前共 " + total + " 票";
+    $("#vote-chart-empty").hidden = total > 0;
+    var nextWidths = {};
+    rowsEl.innerHTML = ranked.map(function(d, pos){
+      /* 競賽名次：同票數同名次（例：兩道並列第一，下一道是第三名）；
+         還沒得票的菜先依清單順序編號，不顯示並列第一 */
+      var rank = 1 + ranked.filter(function(o){ return o.votes > d.votes; }).length;
+      var rankLabel = d.votes > 0 ? rank : pos + 1;
+      var medal = (d.votes > 0 && rank <= 3) ? rank : 0;
+      var share = total > 0 ? d.votes / total * 100 : 0;
+      var shareText = (Math.round(share * 10) / 10).toString().replace(/\.0$/, "") + "%";
+      /* 長條寬度以領先者為滿格，方便比較差距；標示的百分比是占全場比例 */
+      var width = max > 0 ? Math.round(d.votes / max * 1000) / 10 : 0;
+      var fromWidth = (typeof prevChartWidths[d.name] === "number") ? prevChartWidths[d.name] : 0;
+      nextWidths[d.name] = width;
+      return '<div class="chart-row' + (medal ? " top" + medal : "") + '" role="img" aria-label="' +
+        (d.votes > 0 ? "第 " + rank + " 名，" : "尚未得票，") + esc(d.name) + "，提供者 " + esc(d.provider || "待確認") +
+        "，" + d.votes + " 票，占全場 " + shareText + '">' +
+        '<div class="chart-row-head" aria-hidden="true">' +
+        '<span class="chart-rank' + (medal ? " medal medal-" + medal : "") + '">' +
+          (medal ? MEDALS[medal - 1] : rankLabel) + '</span>' +
+        '<span><span class="chart-name">' + esc(d.name) +
+          (medal ? '<span class="medal-tag medal-tag-' + medal + '">' + MEDAL_NAMES[medal - 1] + '</span>' : "") +
+          '</span><span class="chart-chef">提供者：' + esc(d.provider || "待確認") + '</span></span>' +
+        '<span class="chart-stat"><span class="n">' + d.votes + ' <small>票</small></span>' +
+        '<span class="pct">' + shareText + '</span></span></div>' +
+        '<div class="chart-track" aria-hidden="true"><div class="chart-fill' +
+          (medal ? " fill-" + medal : "") + (d.votes > 0 ? " has-votes" : "") +
+          '" data-target-width="' + width + '" style="width:' + fromWidth + '%"></div></div></div>';
+    }).join("");
+    prevChartWidths = nextWidths;
+    /* 先以舊寬度畫出，下一幀再設新寬度，transition 才會伸縮動畫 */
+    var fills = $$("#vote-chart-rows .chart-fill");
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        fills.forEach(function(f){ f.style.width = f.dataset.targetWidth + "%"; });
+      });
+    });
+  }
   function renderDishes(){
     var counts = dishCounts();
     var max = Math.max.apply(null, counts.concat([0]));
     var total = counts.reduce(function(a,b){ return a+b; }, 0);
+    renderVoteChart(counts, total);
     var mine = myVoteInfo();
     var remaining = VOTE_LIMIT - mine.count;
     var waitingCloud = !!(db && !cloudVotesLoaded);
