@@ -251,6 +251,33 @@
   .dish .votes{font-size:26px;font-weight:900;color:var(--red);white-space:nowrap}
   .dish .votes small{font-size:16px;color:var(--muted);font-weight:700}
   .dish.leader{border-color:var(--gold)}
+  .dish.mine{border-color:var(--green);background:linear-gradient(90deg,rgba(220,232,216,.95),#fff)}
+  .dish:disabled{cursor:default}
+  .dish:disabled:not(.mine){opacity:.68}
+  .dish .my-check{flex:0 0 42px;width:42px;height:42px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:24px;font-weight:900;box-shadow:0 3px 8px rgba(46,93,69,.35)}
+  .dish .mine-tag{display:inline-block;margin-left:8px;background:var(--green);color:#fff;border-radius:999px;padding:1px 11px;font-size:14px;font-weight:900;vertical-align:2px}
+  .vote-status{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;text-align:center;background:linear-gradient(135deg,#fdf3d8,#fbe7e4);border:2px solid var(--gold);border-radius:16px;padding:13px 16px;margin-bottom:16px;font-weight:900;font-size:19px;color:var(--ink2)}
+  .vote-status .dots{letter-spacing:.18em;color:var(--red);font-size:21px;line-height:1}
+  .vote-status.full{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+  @media(max-width:640px){.vote-status{font-size:16.5px;padding:11px 12px}.dish .my-check{flex-basis:36px;width:36px;height:36px;font-size:20px}}
+  .dish-wrap{margin-bottom:14px}
+  .dish-wrap .dish{margin-bottom:0}
+  .dish.selected{border-color:var(--red);box-shadow:0 0 0 3px rgba(177,58,46,.18)}
+  .dish-comments{margin:8px 4px 0;background:linear-gradient(135deg,#fdf6e0,#fbe7e4);border:1.5px dashed var(--gold);border-radius:16px;padding:12px 16px}
+  .dish-comments h4{margin:0 0 7px;font-size:16px;color:#8a6d24;letter-spacing:.08em}
+  .dish-comments ul{margin:0;padding:0;list-style:none}
+  .dish-comments li{font-size:17px;line-height:1.6;padding:5px 0;border-top:1px solid rgba(201,162,75,.35);overflow-wrap:anywhere}
+  .dish-comments li:first-child{border-top:none}
+  .dish-comments .c-name{font-weight:900;color:var(--red)}
+  .vote-comment-panel{margin:8px 4px 0;background:#fff;border:2.5px solid var(--red);border-radius:18px;padding:18px;box-shadow:var(--shadow)}
+  .vote-comment-panel h4{margin:0 0 4px;font-family:"Noto Serif TC",serif;font-size:22px;color:var(--ink2);line-height:1.5}
+  .vote-comment-panel .vc-note{margin:0 0 10px;color:var(--muted);font-size:16px;line-height:1.6}
+  .vote-comment-panel textarea{min-height:92px;font-size:19px}
+  .vote-comment-panel .quick{margin-top:10px}
+  .vc-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .vc-actions .big-btn{flex:1;min-width:190px}
+  .vc-actions .ghost-btn{align-self:center}
+  @media(max-width:640px){.dish-comments li{font-size:15.5px}.vote-comment-panel{padding:15px 14px}.vote-comment-panel h4{font-size:19px}.vote-comment-panel textarea{font-size:17px;min-height:84px}.vc-actions .big-btn{min-width:150px}}
   .crown{font-size:24px}
   footer{text-align:center;color:var(--muted);margin-top:44px;font-size:16.5px;line-height:1.8}
   footer .f-rule{max-width:420px;margin:0 auto 14px}
@@ -542,7 +569,7 @@
       </button>
       <button class="card" data-goto="vote">
         <span class="badge b-gold">菜</span>
-        <span><h3>菜色人氣票選</h3><p>今天哪一道最對味？投給你最愛的菜，幫下廚的道親加油。</p></span>
+        <span><h3>菜色人氣票選</h3><p>一人三票，投給你最愛的三道菜！<br><span class="prize">★ 菜色人氣前三名，我們會頒獎給提供菜色的人喔！</span><br>同一道只能投 1 票，投票時還可以留言鼓勵、幫提供菜色的人打氣加油！</p></span>
         <span class="go">›</span>
       </button>
       <button class="card" data-goto="tongue">
@@ -657,11 +684,19 @@
   <section class="view" id="view-vote">
     <button class="back-home" data-goto="home">‹ 回首頁</button>
     <h2 class="sec">菜色人氣票選</h2>
-    <p class="sec-note">點一道菜投一票，票數即時彙整到主持人那邊。最後公布「最佳好吃人氣菜色獎」前三名！</p>
+    <p class="sec-note">一人三票，投給你最愛的三道菜！菜色人氣前三名，我們會頒獎給提供菜色的人喔。每人共 3 票，可投給三道不同菜，同一道只能投 1 票；投滿 3 票後就不能再投囉。投票時還可以留一句鼓勵的話，幫提供菜色的人打氣加油！票數與留言即時彙整到主持人那邊。</p>
+    <div class="prize-banner">
+      <span class="prize-medal" aria-hidden="true">菜</span>
+      <div>
+        <strong>菜色人氣前三名，頒獎給提供菜色的人！</strong>
+        <span>一人三票，投給你最愛的三道菜，同一道菜只能投 1 票。點一道菜投票時，可以留一句鼓勵的話打氣加油（選填，最多 100 字），留言會顯示在菜色下方給大家看喔！</span>
+      </div>
+    </div>
     <div class="panel">
+      <div class="vote-status" id="vote-my-status" aria-live="polite"></div>
       <div id="dish-list"></div>
       <div class="btn-row">
-        <button class="ghost-btn admin-only" id="vote-publish">公布人氣菜色獎前三名</button>
+        <button class="ghost-btn admin-only" id="vote-publish">公布菜色人氣前三名（頒獎給提供菜色的人）</button>
         <button class="ghost-btn admin-only" id="vote-reset">本機票數歸零</button>
         <span class="count-note" id="vote-total" style="align-self:center"></span>
       </div>
@@ -702,7 +737,7 @@
 
     <div class="panel admin-sec reset-zone">
       <h3>測試資料清除 Reset</h3>
-      <p class="note">清除這台裝置的本機測試資料（每個按鈕按兩次確認）。「清除搶答成績」也會清除本機已作答標記，方便重新測試；但雲端已有同姓名成績時仍會擋下重答。雲端（Firebase）的測試成績／祝福／票選，前端無法刪除，請到 Firebase 主控台 → Firestore Database → 資料，刪除 scores、blessings、votes 裡的文件。題庫、菜色設定與抽獎名單設定會保留。</p>
+      <p class="note">清除這台裝置的本機測試資料（每個按鈕按兩次確認）。「清除搶答成績」也會清除本機已作答標記，方便重新測試；但雲端已有同姓名成績時仍會擋下重答。「清除菜色票數」也會清除本機投票標記（一人三票），方便重新測試；但雲端已有同姓名票數時，仍會以雲端票數計算、擋下超過 3 票。雲端（Firebase）的測試成績／祝福／票選，前端無法刪除，請到 Firebase 主控台 → Firestore Database → 資料，刪除 scores、blessings、votes 裡的文件。題庫、菜色設定與抽獎名單設定會保留。</p>
       <div class="btn-row">
         <button class="small-btn danger reset-btn" data-reset="quiz">清除搶答成績</button>
         <button class="small-btn danger reset-btn" data-reset="blessings">清除祝福牆</button>
@@ -776,7 +811,7 @@
 
     <div class="panel admin-sec">
       <h3>菜色票選設定</h3>
-      <p class="note">陸續有人加菜時，在這裡新增菜色（菜名＋負責人），馬上出現在票選清單；也可以編輯、刪除、上下調整順序。雲端票數以菜名計算，改菜名後票數會以新名稱重新計算，正式投票後請不要改名。最後公布「最佳好吃人氣菜色獎」前三名給獎品。</p>
+      <p class="note">陸續有人加菜時，在這裡新增菜色（菜名＋負責人），馬上出現在票選清單；也可以編輯、刪除、上下調整順序。一人三票：每人共 3 票、可投三道不同菜、同一道只能投 1 票，投滿後不能再投；本機記錄＋雲端 votes 以姓名計算已投票數，換裝置用同名也會擋下超過 3 票。若有人改名字重投，系統無法完全防堵，請在彙整時人工判讀。雲端票數以菜名計算，改菜名後票數會以新名稱重新計算，正式投票後請不要改名。最後公布菜色人氣前三名，頒獎畫面會大字呈現提供菜色的人（菜名＋提供者＋票數）。投票時每票可選填一句鼓勵留言（最多 100 字，隨 votes 的 comment 欄位同步），顯示在該菜色下方。</p>
       <div id="admin-dishes"></div>
       <div class="form-grid" style="grid-template-columns:1fr 1fr auto;margin-top:14px">
         <div><label for="new-dish-name">新菜色名稱</label><input type="text" id="new-dish-name" maxlength="30" placeholder="例如：一道菜"></div>
@@ -784,7 +819,7 @@
         <button class="small-btn" id="admin-add-dish" style="min-height:54px">新增菜色</button>
       </div>
       <div class="btn-row">
-        <button class="small-btn" id="admin-publish-dish" style="font-size:18px;padding:12px 22px">公布人氣菜色獎前三名（投影頒獎）</button>
+        <button class="small-btn" id="admin-publish-dish" style="font-size:18px;padding:12px 22px">公布菜色人氣前三名（頒獎給提供菜色的人）</button>
         <button class="small-btn danger" id="admin-reset-vote">本機票數歸零</button>
       </div>
     </div>
@@ -792,7 +827,7 @@
 
   <div id="award-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="award-title">
     <div class="award-card">
-      <p class="award-sub">頒 獎 時 刻</p>
+      <p class="award-sub" id="award-sub">頒 獎 時 刻</p>
       <h3 id="award-title"></h3>
       <div id="award-rows"></div>
       <button class="big-btn red" id="award-close" style="margin-top:16px">關閉頒獎畫面</button>
@@ -820,10 +855,12 @@
   var db = null, cloudState = "connecting";
   var cloudScores = [], cloudBlessings = [], cloudVotes = [];
   var lastScoreRecord = null, voteSending = false, lastWallItems = [];
+  var cloudVotesLoaded = false, voteNotice = "";
   /* 祝福截止：2027-01-17 15:00（Asia/Taipei）＝ UTC 07:00，之後唯讀 */
   var BLESS_DEADLINE_MS = Date.UTC(2027, 0, 17, 7, 0, 0);
   function blessingsClosed(){ return Date.now() >= BLESS_DEADLINE_MS; }
   var myBlessIds = []; /* 本機記住自己送出的雲端祝福 doc id */
+  var myVotes = []; /* 一人三票本機標記：[{name, dish}]，管理 Reset 可清除 */
   var editingBless = null; /* {id, localIdx, code, from} 修改中 */
 
   /* ---------- 本機保存：設定寫入 localStorage，重新整理不消失 ---------- */
@@ -840,13 +877,18 @@
   if (saved && Array.isArray(saved.myBlessIds)){
     myBlessIds = saved.myBlessIds.filter(function(x){ return typeof x === "string" && x; });
   }
+  if (saved && Array.isArray(saved.myVotes)){
+    myVotes = saved.myVotes.filter(function(v){
+      return v && typeof v.name === "string" && v.name && typeof v.dish === "string" && v.dish;
+    }).map(function(v){ return {name:v.name, dish:v.dish, comment:(typeof v.comment === "string" ? v.comment.slice(0,100) : "")}; });
+  }
   function saveState(){
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         questions: QUESTIONS, names: names, winners: winners,
         autoRemove: autoRemove, blessings: blessings, votes: votes,
         dishes: dishes, quizResults: quizResults, tongueRecords: tongueRecords,
-        quizPlayed: quizPlayed, myBlessIds: myBlessIds
+        quizPlayed: quizPlayed, myBlessIds: myBlessIds, myVotes: myVotes
       }));
     } catch(e){}
   }
@@ -1041,8 +1083,9 @@
       });
     });
   }
-  function showAward(title, items){
+  function showAward(title, items, subtitle){
     $("#award-title").textContent = title;
+    $("#award-sub").textContent = subtitle || "頒 獎 時 刻";
     var medalBg = ["radial-gradient(circle at 32% 28%,#e8c96a,#b08a35)","radial-gradient(circle at 32% 28%,#cfd4d8,#8f979e)","radial-gradient(circle at 32% 28%,#d99a63,#a96a38)"];
     $("#award-rows").innerHTML = items.length ? items.map(function(it,i){
       return '<div class="award-row' + (i===0 ? " first" : "") + '"><div class="medal" style="background:' + medalBg[i] + '">' + (i+1) + '</div>' +
@@ -1714,7 +1757,7 @@
 
   /* ================= 菜色票選 ================= */
   var DEFAULT_DISHES = [
-    {name:"三色拼盤", chef:"開胃迎賓第一道"},
+    {name:"三色拼盤", chef:""},
     {name:"炸物、滷蛋、豆乾", chef:"張衛華"},
     {name:"壽司、芋頭巧", chef:"陳枝和"},
     {name:"補湯", chef:"李燕青"},
@@ -1737,56 +1780,263 @@
     cloudVotes.forEach(function(v){ tally[v.dish] = (tally[v.dish] || 0) + 1; });
     return dishes.map(function(d, i){ return (tally[d.name] || 0) + (votes[i] || 0); });
   }
+  /* 提供者姓名；舊資料裡「開胃迎賓第一道」是菜色描述不是人名，視為待確認 */
+  function dishProvider(d){
+    var c = String((d && d.chef) || "").trim();
+    return (!c || c === "開胃迎賓第一道") ? "" : c;
+  }
   function publishDishTop3(){
     var counts = dishCounts();
     var ranked = dishes.map(function(d,i){ return {name:d.name, chef:d.chef, votes:counts[i] || 0, idx:i}; })
       .sort(function(a,b){ return b.votes - a.votes || a.idx - b.idx; });
-    showAward("最佳好吃人氣菜色獎", ranked.slice(0,3).map(function(d){
-      return {name:d.name, detail:(d.chef ? d.chef + "・" : "") + d.votes + " 票"};
-    }));
+    /* 頒獎給提供菜色的人：大字呈現提供者，旁邊寫菜名與票數 */
+    showAward("菜色人氣前三名", ranked.slice(0,3).map(function(d){
+      var provider = dishProvider(d);
+      return {name:(provider || d.name),
+        detail:"菜色：" + d.name + "・" + d.votes + " 票" + (provider ? "" : "・提供者待確認")};
+    }), "頒 獎 給 提 供 菜 色 的 人");
+  }
+  /* 一人三票：每人共 3 票、可投三道不同菜、同一道只能投 1 票，投滿不能再投。
+     已投票數 = 本機標記 myVotes 與雲端 votes（以姓名計算，換裝置同名也擋）合併計算；
+     同一道在兩邊都出現只算 1 票。改名重投無法完全防堵，主持人彙整時人工判讀。
+     每票可選填一句鼓勵留言（<=100 字），隨 votes 的 comment 欄位寫入；
+     沒留言就不帶 comment 欄位（hasOnly 允許少欄位），留言顯示在菜色下方即時同步。 */
+  var VOTE_LIMIT = 3;
+  function myVoteInfo(){
+    var info = {count:0, dishes:{}, full:false};
+    if (!currentName) return info;
+    var name = normName(currentName), cloudCount = 0;
+    cloudVotes.forEach(function(v){
+      if (normName(v.name) === name){ cloudCount++; info.dishes[v.dish] = true; }
+    });
+    myVotes.forEach(function(v){
+      if (normName(v.name) === name) info.dishes[v.dish] = true;
+    });
+    var used = Math.max(cloudCount, Object.keys(info.dishes).length);
+    info.count = Math.min(VOTE_LIMIT, used);
+    info.full = used >= VOTE_LIMIT;
+    return info;
+  }
+  function recordMyVote(dishName, comment){
+    if (!currentName) return;
+    var name = normName(currentName), exists = false;
+    myVotes.forEach(function(v){
+      if (normName(v.name) === name && v.dish === dishName){
+        exists = true;
+        if (comment && !v.comment) v.comment = comment;
+      }
+    });
+    if (!exists) myVotes.push({name:currentName, dish:dishName, comment:comment || ""});
+  }
+  /* 投票留言：點菜先展開留言欄（選填），確認後才送出這一票 */
+  var pendingVoteIdx = -1, pendingComment = "";
+  var QUICK_CHEERS = ["太好吃了，辛苦了！", "加油加油，感謝付出！", "色香味俱全，太厲害了！"];
+  function dishComments(dishName){
+    var list = [], seen = {};
+    cloudVotes.forEach(function(v){
+      if (v.dish === dishName && v.comment){
+        list.push({name:v.name || "熱心道親", comment:v.comment, createdMs:v.createdMs || 0});
+        seen[(v.name || "") + "\u0001" + v.comment] = true;
+      }
+    });
+    /* 本機留言（離線或雲端尚未同步時）也顯示，與雲端重複的不重覆列 */
+    myVotes.forEach(function(v){
+      if (v.dish === dishName && v.comment && !seen[v.name + "\u0001" + v.comment]){
+        list.push({name:v.name, comment:v.comment, createdMs:0});
+      }
+    });
+    return list.sort(function(a,b){ return (a.createdMs || 0) - (b.createdMs || 0); });
+  }
+  function voteDoneNotice(prefix){
+    var info = myVoteInfo();
+    return prefix + "已投 " + info.count + "/" + VOTE_LIMIT + " 票" +
+      (info.full ? "，三票投滿囉，謝謝你的投票！" : "，還剩 " + (VOTE_LIMIT - info.count) + " 票。");
   }
   function renderDishes(){
     var counts = dishCounts();
     var max = Math.max.apply(null, counts.concat([0]));
     var total = counts.reduce(function(a,b){ return a+b; }, 0);
+    var mine = myVoteInfo();
+    var remaining = VOTE_LIMIT - mine.count;
+    var waitingCloud = !!(db && !cloudVotesLoaded);
+    var statusEl = $("#vote-my-status");
+    if (statusEl){
+      var dots = "";
+      for (var d = 0; d < VOTE_LIMIT; d++) dots += (d < mine.count ? "●" : "○");
+      statusEl.classList.toggle("full", mine.full);
+      statusEl.innerHTML = !currentName
+        ? "一人三票，登入後投給你最愛的三道菜！"
+        : '<span class="dots" aria-hidden="true">' + dots + '</span><span>' +
+          (waitingCloud ? "雲端票數載入中，稍等一下再投票喔…" :
+           mine.full ? "已投 " + mine.count + "/" + VOTE_LIMIT + " 票，三票投滿囉，謝謝你的投票！不能再投了。" :
+           "已投 " + mine.count + "/" + VOTE_LIMIT + " 票，還剩 " + remaining + " 票" +
+             (mine.count ? "，再投給你最愛的菜吧！" : "，投給你最愛的三道菜！")) +
+          "</span>";
+    }
+    /* 雲端即時同步會重畫清單；若正在打留言，先記住內容與游標，重畫後還原 */
+    var activeEl = document.activeElement;
+    var commentFocused = !!(activeEl && activeEl.id === "vote-comment-input");
+    var selStart = commentFocused ? activeEl.selectionStart : null;
+    var selEnd = commentFocused ? activeEl.selectionEnd : null;
+    if (pendingVoteIdx >= dishes.length) pendingVoteIdx = -1;
     $("#dish-list").innerHTML = dishes.map(function(d,i){
       var leader = max > 0 && counts[i] === max;
       var pct = max > 0 ? Math.round(counts[i]/max*100) : 0;
-      return '<button class="dish' + (leader ? " leader" : "") + '" data-dish="' + i + '"' + (voteSending ? " disabled" : "") + ' aria-label="投給' + esc(d.name) + '">' +
+      var isMine = !!mine.dishes[d.name];
+      var disabled = voteSending || waitingCloud || !currentName || isMine || mine.full;
+      var comments = dishComments(d.name);
+      var html = '<div class="dish-wrap"><button class="dish' + (leader ? " leader" : "") + (isMine ? " mine" : "") +
+        (i === pendingVoteIdx ? " selected" : "") + '" data-dish="' + i + '"' +
+        (disabled ? " disabled" : "") +
+        ' aria-label="' + (isMine ? "你已投給" : "投給") + esc(d.name) + '">' +
         '<span class="fill" style="width:' + pct + '%"></span>' +
-        '<span class="info"><span class="dname">' + (leader ? '<span class="crown" aria-hidden="true">★ </span>' : "") + esc(d.name) + '</span><br>' +
-        '<span class="chef">' + esc(d.chef) + '</span></span>' +
+        (isMine ? '<span class="my-check" aria-hidden="true">✓</span>' : "") +
+        '<span class="info"><span class="dname">' + (leader ? '<span class="crown" aria-hidden="true">★ </span>' : "") + esc(d.name) +
+        (isMine ? '<span class="mine-tag">已投 ✓</span>' : "") + '</span><br>' +
+        '<span class="chef">提供者：' + esc(dishProvider(d) || "待確認") + '</span></span>' +
         '<span class="votes">' + counts[i] + ' <small>票</small></span></button>';
+      if (i === pendingVoteIdx && !disabled){
+        html += '<div class="vote-comment-panel">' +
+          '<h4>投給「' + esc(d.name) + '」，留一句鼓勵的話吧！</h4>' +
+          '<p class="vc-note">幫提供菜色的人' + (dishProvider(d) ? "（" + esc(dishProvider(d)) + "）" : "") + '打氣加油，留言會顯示在這道菜下方給大家看（選填，最多 100 字）。沒留言也可以直接投票喔！</p>' +
+          '<textarea id="vote-comment-input" maxlength="100" rows="3" aria-label="鼓勵留言（選填，最多 100 字）" ' +
+          'placeholder="例如：太好吃了，辛苦了，加油加油！"></textarea>' +
+          '<p class="char-count" aria-live="polite"><span id="vote-comment-count">0</span>/100 字</p>' +
+          '<div class="quick">' + QUICK_CHEERS.map(function(q, qi){
+            return '<button type="button" data-cheer="' + qi + '">' + esc(q) + '</button>';
+          }).join("") + '</div>' +
+          '<div class="vc-actions">' +
+          '<button type="button" class="big-btn red" id="vote-confirm">確認投票，送出留言</button>' +
+          '<button type="button" class="ghost-btn" id="vote-no-comment">不留言，直接投票</button>' +
+          '<button type="button" class="ghost-btn" id="vote-cancel">取消</button>' +
+          '</div></div>';
+      }
+      if (comments.length){
+        html += '<div class="dish-comments"><h4>大家的打氣留言（' + comments.length + '）</h4><ul>' +
+          comments.map(function(c){
+            return '<li><span class="c-name">' + esc(c.name) + '：</span>' + esc(c.comment) + '</li>';
+          }).join("") + '</ul></div>';
+      }
+      return html + '</div>';
     }).join("");
+    function castVote(i, comment){
+      var dishName = dishes[i].name;
+      comment = String(comment || "").trim().slice(0, 100);
+      pendingVoteIdx = -1; pendingComment = "";
+      if (!db){
+        votes[i]++; recordMyVote(dishName, comment); saveState();
+        voteNotice = voteDoneNotice("目前離線，這票先記在這台裝置。");
+        renderDishes();
+        if (myVoteInfo().full) confetti(90);
+        return;
+      }
+      voteSending = true; voteNotice = ""; renderDishes();
+      var payload = {
+        dish: String(dishName).slice(0, 30),
+        name: String(currentName || "熱心道親").slice(0, 20),
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      if (comment) payload.comment = comment;
+      function done(notice){
+        voteSending = false;
+        recordMyVote(dishName, comment); saveState();
+        voteNotice = voteDoneNotice(notice);
+        renderDishes();
+        if (myVoteInfo().full) confetti(90);
+      }
+      db.collection("votes").add(payload).then(function(){
+        done("已投給「" + dishName + "」！" + (comment ? "鼓勵留言也送出囉！" : ""));
+      }).catch(function(){
+        if (!comment){
+          voteSending = false;
+          votes[i]++; recordMyVote(dishName, comment); saveState();
+          voteNotice = voteDoneNotice("網路不穩，這票先記在這台裝置。");
+          renderDishes();
+          if (myVoteInfo().full) confetti(90);
+          return;
+        }
+        /* 帶留言寫入失敗（例如雲端規則尚未允許 comment）時，改不帶留言重送，
+           確保這一票先進雲端；留言仍保留在本機顯示。 */
+        var retry = {
+          dish: payload.dish, name: payload.name,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+        db.collection("votes").add(retry).then(function(){
+          done("已投給「" + dishName + "」！留言暫時只顯示在這台裝置。");
+        }).catch(function(){
+          voteSending = false;
+          votes[i]++; recordMyVote(dishName, comment); saveState();
+          voteNotice = voteDoneNotice("網路不穩，這票先記在這台裝置。");
+          renderDishes();
+          if (myVoteInfo().full) confetti(90);
+        });
+      });
+    }
     $$("#dish-list [data-dish]").forEach(function(b){
       b.addEventListener("click", function(){
         var i = Number(b.dataset.dish);
-        if (voteSending) return;
-        if (!db){
-          votes[i]++; saveState(); renderDishes();
-          $("#vote-total").textContent = "目前離線，這票先記在這台裝置。";
-          return;
+        if (voteSending || !currentName) return;
+        var dishName = dishes[i].name;
+        var info = myVoteInfo();
+        if (info.dishes[dishName]){
+          voteNotice = "「" + dishName + "」你已經投過囉，同一道只能投 1 票，換一道你也愛的菜吧！";
+          renderDishes(); return;
         }
-        voteSending = true; renderDishes();
-        db.collection("votes").add({
-          dish: String(dishes[i].name).slice(0, 30),
-          name: String(currentName || "熱心道親").slice(0, 20),
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        }).then(function(){
-          voteSending = false; renderDishes();
-        }).catch(function(){
-          voteSending = false;
-          votes[i]++; saveState(); renderDishes();
-          $("#vote-total").textContent = "網路不穩，這票先記在這台裝置。";
-        });
+        if (info.full){
+          voteNotice = "你已經投滿 3 票囉，一人三票，不能再投了，謝謝你的投票！";
+          renderDishes(); return;
+        }
+        /* 先展開留言欄，讓大家順手留一句鼓勵的話；再點同一道可收起 */
+        if (pendingVoteIdx === i){ pendingVoteIdx = -1; pendingComment = ""; }
+        else { pendingVoteIdx = i; pendingComment = ""; }
+        voteNotice = "";
+        renderDishes();
+        var input = $("#vote-comment-input");
+        if (input && pendingVoteIdx === i){
+          input.scrollIntoView({block:"nearest", behavior:"smooth"});
+        }
       });
     });
+    var commentInput = $("#vote-comment-input");
+    if (commentInput){
+      commentInput.value = pendingComment;
+      $("#vote-comment-count").textContent = pendingComment.length;
+      commentInput.addEventListener("input", function(){
+        pendingComment = commentInput.value.slice(0, 100);
+        $("#vote-comment-count").textContent = pendingComment.length;
+      });
+      if (commentFocused){
+        commentInput.focus();
+        try { commentInput.setSelectionRange(selStart, selEnd); } catch (e) {}
+      }
+      $$("#dish-list [data-cheer]").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          pendingComment = QUICK_CHEERS[Number(btn.dataset.cheer)].slice(0, 100);
+          commentInput.value = pendingComment;
+          $("#vote-comment-count").textContent = pendingComment.length;
+          commentInput.focus();
+        });
+      });
+      $("#vote-confirm").addEventListener("click", function(){
+        if (pendingVoteIdx < 0 || voteSending) return;
+        castVote(pendingVoteIdx, pendingComment);
+      });
+      $("#vote-no-comment").addEventListener("click", function(){
+        if (pendingVoteIdx < 0 || voteSending) return;
+        castVote(pendingVoteIdx, "");
+      });
+      $("#vote-cancel").addEventListener("click", function(){
+        pendingVoteIdx = -1; pendingComment = ""; renderDishes();
+      });
+    }
     $("#vote-total").textContent = voteSending ? "投票送出中…"
+      : voteNotice ? voteNotice
       : total ? "目前共 " + total + " 票（全場即時彙整）" : "還沒有人投票，第一票投給誰？";
   }
   $("#vote-reset").addEventListener("click", function(){
     if (role !== "admin") return;
-    votes = dishes.map(function(){ return 0; }); saveState(); renderDishes(); renderAdminDishes();
+    votes = dishes.map(function(){ return 0; }); myVotes = []; voteNotice = ""; pendingVoteIdx = -1; pendingComment = "";
+    saveState(); renderDishes(); renderAdminDishes();
   });
   $("#vote-publish").addEventListener("click", function(){ if (role === "admin") publishDishTop3(); });
   renderDishes();
@@ -1952,10 +2202,16 @@
     db.collection("votes").onSnapshot(function(snap){
       cloudVotes = snap.docs.map(function(d){
         var v = d.data() || {};
-        return {dish:String(v.dish || ""), name:String(v.name || ""), createdMs:tsMs(v.createdAt)};
+        return {dish:String(v.dish || ""), name:String(v.name || ""), comment:String(v.comment || "").slice(0,100), createdMs:tsMs(v.createdAt)};
       }).filter(function(v){ return v.dish; });
+      cloudVotesLoaded = true;
       setCloudState("ok"); renderDishes();
-    }, cloudError);
+    }, function(){ cloudVotesLoaded = true; cloudError(); renderDishes(); });
+    /* 雲端票數若遲遲載入不完（網路慢），6 秒後先開放投票，避免卡住不能投；
+       本機標記仍會擋同一道與超過 3 票，雲端快照到達後再以姓名合併計算。 */
+    setTimeout(function(){
+      if (!cloudVotesLoaded){ cloudVotesLoaded = true; renderDishes(); }
+    }, 6000);
   }
   addEventListener("online", function(){
     if (lastScoreRecord && !lastScoreRecord.sent && $("#send-status")) sendScoreUI(lastScoreRecord);
@@ -2415,7 +2671,7 @@
     $("#identity-bar").hidden = false;
     $("#id-who").textContent = (role === "admin" ? "管理者：" : "歡迎，") + displayName;
     var code = makeCode();
-    currentName = displayName; currentCode = code;
+    currentName = displayName; currentCode = code; voteNotice = "";
     $("#id-code").textContent = "登入碼 " + code;
     recordLogin(displayName, code, role);
     $("#bless-name").value = displayName;
@@ -2462,7 +2718,7 @@
   $("#admin-pass").addEventListener("keydown", function(e){ if (e.key === "Enter") adminEnter(); });
 
   $("#logout-btn").addEventListener("click", function(){
-    role = null; currentName = ""; currentCode = ""; stopQuizTimer(); quizState = "start";
+    role = null; currentName = ""; currentCode = ""; voteNotice = ""; stopQuizTimer(); quizState = "start";
     if (editingBless) cancelEditBlessing();
     document.body.classList.remove("is-admin");
     $("#main-wrap").hidden = true;
@@ -2565,7 +2821,8 @@
     });
   }
   $("#admin-reset-vote").addEventListener("click", function(){
-    votes = dishes.map(function(){ return 0; }); saveState(); renderDishes(); renderAdminDishes();
+    votes = dishes.map(function(){ return 0; }); myVotes = []; voteNotice = ""; pendingVoteIdx = -1; pendingComment = "";
+    saveState(); renderDishes(); renderAdminDishes();
     this.textContent = "本機票數已歸零 ✓（雲端票數請到 Firebase 主控台刪除）";
     var b = this; setTimeout(function(){ b.textContent = "本機票數歸零"; }, 2600);
   });
@@ -2657,7 +2914,7 @@
   function doReset(kind){
     if (kind === "quiz" || kind === "all"){ quizResults = []; quizPlayed = []; lastScoreRecord = null; quizState = "start"; }
     if (kind === "blessings" || kind === "all"){ blessings = []; myBlessIds = []; if (editingBless) cancelEditBlessing(); }
-    if (kind === "votes" || kind === "all"){ votes = dishes.map(function(){ return 0; }); }
+    if (kind === "votes" || kind === "all"){ votes = dishes.map(function(){ return 0; }); myVotes = []; voteNotice = ""; pendingVoteIdx = -1; pendingComment = ""; }
     if (kind === "lotto" || kind === "all"){
       winners = []; lastWinner = null;
       $("#winner").classList.remove("show"); $("#remove-winner-btn").hidden = true;
@@ -2707,7 +2964,7 @@
     blessings = deepCopy(DEFAULT_BLESSINGS);
     myBlessIds = []; if (editingBless) cancelEditBlessing();
     dishes = deepCopy(DEFAULT_DISHES);
-    votes = dishes.map(function(){ return 0; });
+    votes = dishes.map(function(){ return 0; }); myVotes = []; voteNotice = ""; pendingVoteIdx = -1; pendingComment = "";
     quizResults = []; tongueRecords = []; quizPlayed = []; lastScoreRecord = null; quizState = "start";
     $("#winner").classList.remove("show"); $("#remove-winner-btn").hidden = true;
     $("#admin-names").value = names.join("\n");
