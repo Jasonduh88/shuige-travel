@@ -923,7 +923,7 @@
 <p class="note" id="bingo-unfilled" style="font-weight:800;color:#c0392b">填號檢核：載入中…（紙本玩家不列入檢核）</p>
 </div>
 <p style="text-align:center;font-size:20px;font-weight:800" id="bingo-drawn">已抽號碼：尚未開始</p>
-<div id="bingo-grid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0"></div>
+<div id="bingo-grid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:10px auto;width:min(100%,96vw,64dvh)"></div>
 <p style="text-align:center;font-size:19px;font-weight:800" id="bingo-progress"></p>
 <div class="btn-row"><button class="big-btn red" id="bingo-fillrest" style="flex:1">全部補滿</button><button class="big-btn" id="bingo-random" style="flex:1">隨機填滿（整張重排）</button><button class="big-btn" id="bingo-clear" style="flex:1">清除重填</button></div>
 <div class="btn-row"><button class="big-btn red" id="bingo-claim" style="flex:1">我連線了！喊賓果</button></div>
@@ -4401,6 +4401,7 @@ function parseBingoComment(comment){var m=String(comment||'').match(/^bingo:(don
 function computeUnfilled(att,records,rnd){var latest={};(records||[]).forEach(function(r){var m=parseBingoComment(r.comment);if(!m||m.round!==+rnd||!r.name)return;var ms=(r.ms===null||r.ms===undefined)?Infinity:r.ms;if(!latest[r.name]||ms>=latest[r.name].ms)latest[r.name]={state:m.state,ms:ms}});return (att||[]).filter(function(a){return !latest[a]||latest[a].state!=='done'})}
 //PURE-END
 function lines(){var L=[];for(var r=0;r<5;r++)L.push([0,1,2,3,4].map(function(c){return r*5+c}));for(var c=0;c<5;c++)L.push([0,1,2,3,4].map(function(r){return r*5+c}));L.push([0,6,12,18,24]);L.push([4,8,12,16,20]);return L.filter(function(l){return l.every(function(i){return marked.indexOf(i)>=0})}).length}
+function winCells(){var L=[];for(var r=0;r<5;r++)L.push([0,1,2,3,4].map(function(c){return r*5+c}));for(var c=0;c<5;c++)L.push([0,1,2,3,4].map(function(r){return r*5+c}));L.push([0,6,12,18,24]);L.push([4,8,12,16,20]);var set={};L.forEach(function(l){if(l.every(function(i){return marked.indexOf(i)>=0}))l.forEach(function(i){set[i]=1})});return set}
 function won(){return localStorage.getItem('bingoWon')==='1'}
 function save(){localStorage.setItem('bingoCard',JSON.stringify(card));localStorage.setItem('bingoCardAt',String(Date.now()))}
 function myName(){var who=document.getElementById('id-who'),t=localStorage.getItem('ticketNo');if(!who||!t||who.textContent.indexOf('No.'+t)<0)return '';return who.textContent.replace(/^歡迎回來，|^歡迎，/,'').trim()}
@@ -4409,7 +4410,7 @@ function reportState(full){var name=myName();if(!name)return;var state=full?'don
 function afterChange(){save();var full=isFullCard(card);wasFull=full;reportState(full);auto()}
 function unfilled(){return computeUnfilled(attendees,bingoRecords,round)}
 function render(){var full=isFullCard(card),n=filledCount(card),canFill=phase==='fill'&&!won();
-grid.innerHTML='';card.forEach(function(v,i){var d=document.createElement('button');var hit=marked.indexOf(i)>=0;d.type='button';d.textContent=v||'';d.disabled=!canFill;d.setAttribute('aria-label',v?('格子數字 '+v+'，點一下取消'):'空格，點一下填入下一個數字');d.style.cssText='aspect-ratio:1;border:2px solid '+(hit?'#c0392b':'#ccc')+';border-radius:10px;background:'+(hit?'#ffe08a':(v?'#fff3d6':'#fff'))+';text-align:center;font-size:22px;font-weight:800;padding:0;cursor:'+(canFill?'pointer':'default')+';opacity:'+(won()&&phase==='fill'?'.55':'1');d.onclick=function(){if(!canFill)return;if(card[i]){card[i]=''}else{var nx=nextNumber(card);if(!nx)return;card[i]=nx}afterChange()};grid.appendChild(d)});
+grid.innerHTML='';var wc=winCells();card.forEach(function(v,i){var d=document.createElement('button');var hit=marked.indexOf(i)>=0;var inWin=!!wc[i];d.type='button';d.textContent=v||'';d.disabled=!canFill;d.setAttribute('aria-label',v?('格子數字 '+v+'，點一下取消'):'空格，點一下填入下一個數字');d.style.cssText='aspect-ratio:1;border:'+(inWin?'5px solid #8e1414':'2px solid '+(hit?'#c0392b':'#ccc'))+';border-radius:10px;background:'+(inWin?'#c0392b':(hit?'#ffe08a':(v?'#fff3d6':'#fff')))+';color:'+(inWin?'#fff':'#1a1a1a')+';-webkit-text-fill-color:'+(inWin?'#fff':'#1a1a1a')+';opacity:1;box-shadow:'+(inWin?'0 0 0 3px #ffd166,0 4px 14px rgba(192,57,43,.5)':'none')+';text-align:center;font-size:clamp(30px,9.5vw,46px);font-weight:900;padding:0;line-height:1;cursor:'+(canFill?'pointer':'default')+';opacity:'+(won()&&phase==='fill'?'.55':'1');d.onclick=function(){if(!canFill)return;if(card[i]){card[i]=''}else{var nx=nextNumber(card);if(!nx)return;card[i]=nx}afterChange()};grid.appendChild(d)});
 var st=document.getElementById('bingo-status');
 if(won()&&phase==='fill')st.textContent='你已經賓果拿過獎品了，這局把機會讓給別人喔。';
 else if(phase==='fill')st.textContent=full?'填好了，等主持人抽號！':'開始填號！點空格依序填 1、2、3…，或按「全部補滿」。';
