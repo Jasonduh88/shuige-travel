@@ -1474,11 +1474,20 @@
         '<span class="det">答對 ' + r.correct + (r.total ? '/' + r.total : '') + ' 題・用時 ' + fmtTime(r.seconds) + '（' + r.seconds + '秒）</span>' +
         (role === "admin" && r.localIdx != null ? '<button class="small-btn danger" data-result-del="' + r.localIdx + '">刪除</button>' : "") + '</li>';
     }).join("");
-    var html = '<h3>搶答排行榜（前三名頒獎）</h3>' +
+    var html = '<h3>搶答排行榜（前三名頒獎）</h3>' + (role==="admin"?'<div class="btn-row" style="justify-content:center;margin:8px 0"><button class="ghost-btn" id="admin-show-answers">📖 公布全部正確答案（投影教育大家）</button></div><div id="admin-answers-list" hidden></div>':'') +
       '<p class="note">全場成績即時彙整在這裡，答對題數多優先，同題數用時短優先。最後由主持人統一公布前三名頒獎。</p>' +
       (list.length ? '<div class="podium">' + podium + '</div><ol class="rank-list">' + rows + '</ol>'
                    : '<p class="note">還沒有成績，第一位挑戰者就是你！</p>');
     var box = $("#quiz-leaderboard"); if (box) box.innerHTML = html;
+    var aBtn=$("#admin-show-answers");
+    if(aBtn) aBtn.addEventListener("click",function(){
+      var box=$("#admin-answers-list");
+      if(!box.hidden){box.hidden=true;aBtn.textContent="📖 公布全部正確答案（投影教育大家）";return;}
+      box.innerHTML='<div style="text-align:left;margin:12px auto;max-width:860px">'+QUESTIONS.map(function(x,i){
+        return '<div style="background:#fffdf5;border:2px solid #c9a24b;border-radius:14px;padding:12px 16px;margin:8px 0;font-size:19px"><b>'+(i+1)+'. '+esc(x.q)+'</b><br><span style="color:#1e4d2c;font-weight:900">答案：'+esc(x.answer)+'</span></div>';
+      }).join("")+'</div>';
+      box.hidden=false;aBtn.textContent="收起答案";
+    });
     var abox = $("#admin-quiz-results");
     if (abox) abox.innerHTML = list.length ? '<ol class="rank-list">' + rows + '</ol>' : '<p class="note">還沒有成績，來賓答完會自動彙整到這裡。</p>';
     $$("[data-result-del]").forEach(function(btn){
@@ -1563,7 +1572,7 @@
       if (already){ renderQuizBlocked(already); return; }
       quizState = "playing";
       /* 隨機抽題：題庫洗牌後抽取，題目順序每人不同；選項在 renderQuestion 再洗牌 */
-      quizSet = drawQuizSet();
+      quizSet = drawQuizSet(); window.__quizPicks=[];
       qIdx = 0; score = 0; correctCount = 0;
       quizStartAt = Date.now(); quizRecorded = false;
       stopQuizTimer();
@@ -1602,7 +1611,7 @@
     $$("#quiz-panel .opt").forEach(function(btn){
       btn.addEventListener("click", function(){
         if (answered) return; answered = true;
-        var pick = btn.dataset.opt, right = pick === item.answer;
+        var pick = btn.dataset.opt, right = pick === item.answer; (window.__quizPicks=window.__quizPicks||[]).push({q:item.q,answer:item.answer,pick:pick,right:right});
         if (right){ score += 10; correctCount++; }
         $$("#quiz-panel .opt").forEach(function(b){
           b.disabled = true;
@@ -1670,6 +1679,7 @@
       (role === "admin"
         ? '<button class="big-btn red" id="quiz-again">再玩一次（管理者測試）</button>'
         : '<p style="font-weight:900;color:var(--red);font-size:19px;margin:14px 0 4px">一人只有一次機會，成績已鎖定，等公布前三名頒獎！</p>') +
+      '<button class="big-btn" id="quiz-answers">📖 公布正確答案（看看答錯哪幾題）</button><div id="quiz-answers-list" hidden></div>' +
       '<div class="btn-row" style="justify-content:center">' +
       (role === "admin" ? '<button class="ghost-btn" id="quiz-to-lotto">去抽獎轉盤</button>' : "") +
       '<button class="ghost-btn" id="quiz-to-wall">去祝福牆</button></div></div>';
@@ -1687,6 +1697,15 @@
     var toLotto = $("#quiz-to-lotto");
     if (toLotto) toLotto.addEventListener("click", function(){ showView("lotto"); });
     $("#quiz-to-wall").addEventListener("click", function(){ showView("wall"); });
+    var ansBtn=$("#quiz-answers");
+    if(ansBtn) ansBtn.addEventListener("click",function(){
+      var box=$("#quiz-answers-list"); var picks=window.__quizPicks||[];
+      if(!box.hidden){box.hidden=true;ansBtn.textContent="📖 公布正確答案（看看答錯哪幾題）";return;}
+      box.innerHTML='<div style="text-align:left;margin:16px auto;max-width:760px">'+picks.map(function(x,i){
+        return '<div style="background:'+(x.right?'#e2efdc':'#fdecea')+';border:2px solid '+(x.right?'#4c8a5a':'#b13a2e')+';border-radius:16px;padding:14px 18px;margin:10px 0"><b>'+(i+1)+'. '+esc(x.q)+'</b><br>'+(x.right?'✅ 答對了':'❌ 你選「'+esc(x.pick)+'」')+'<br><span style="color:#1e4d2c;font-weight:900">正確答案：'+esc(x.answer)+'</span></div>';
+      }).join("")+'</div>';
+      box.hidden=false; ansBtn.textContent="收起答案";
+    });
   }
   renderQuizStart(); renderQuizLeaderboard();
 
