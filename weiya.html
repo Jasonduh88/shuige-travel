@@ -629,10 +629,16 @@
     <p class="login-meta">116年1月17日（星期日）中午 12:00－14:00・杜氏佛堂</p>
     <div id="guest-login">
       <label class="field" for="guest-name" style="margin-top:0">請輸入您的姓名或暱稱</label>
-      <input type="text" id="guest-name" placeholder="例如：阿水" maxlength="12" autocomplete="name"><label class="field" for="guest-ticket">號碼牌號碼（抽獎號碼）</label><input type="number" id="guest-ticket" placeholder="例如：8" min="1" inputmode="numeric">
+      <input type="text" id="guest-name" placeholder="例如：阿水" maxlength="12" autocomplete="name"><label class="field" for="guest-ticket">號碼牌號碼（抽獎號碼）</label><input type="number" id="guest-ticket" placeholder="例如：8（1–35 號）" min="1" max="35" step="1" inputmode="numeric">
+      <p style="color:var(--muted);font-size:15px;margin:8px 0 0" id="ticket-range-hint">號碼牌是 1–35 號，請照報到時領到的號碼輸入。</p>
+      <div id="ticket-dup-box" hidden role="alertdialog" aria-labelledby="ticket-dup-msg" style="margin:14px 0;padding:16px;border:2px solid #c0392b;border-radius:16px;background:#fff3f0;text-align:left">
+        <p id="ticket-dup-msg" style="margin:0 0 12px;font-size:18px;font-weight:800;line-height:1.6"></p>
+        <div class="btn-row"><button class="big-btn red" id="ticket-dup-retry" style="flex:1">我輸錯了，重新輸入</button><button class="big-btn" id="ticket-dup-confirm" style="flex:1">這就是我的號碼</button></div>
+      </div>
       <p class="login-error" id="guest-error" aria-live="polite"></p>
       <button class="big-btn red" id="guest-enter">進入尾牙餐會</button>
       <p style="color:var(--muted);font-size:15px;margin:12px 0 0">進入後系統會自動給您一組登入碼，不用記密碼。</p>
+      <p style="color:var(--muted);font-size:15px;margin:8px 0 0">📱 手機不小心關閉不用緊張，重新掃 QR 輸入原來的暱稱＋號碼牌號碼，就能回到遊戲，賓果格子和成績都還在。</p>
     </div>
     <div id="admin-login" hidden>
       <label class="field" for="admin-pass" style="margin-top:0">管理密碼</label>
@@ -877,16 +883,19 @@
 <div class="rhythm-admin-only" style="display:none">
 <div class="btn-row"><button class="big-btn red" id="bingo-toggle" style="flex:1">開始填號</button><button class="big-btn" id="bingo-lock" style="flex:1">截止鎖定，開始抽號</button><button class="big-btn" id="bingo-draw" style="flex:1">抽一個號碼</button><button class="small-btn danger" id="bingo-reset">安可！重開一局</button><button class="small-btn" id="bingo-clearwon">清除本機賓果得獎鎖定</button><button class="big-btn" id="bingo-project" style="width:100%">投影大螢幕（只秀抽號，不秀我的格子）</button></div>
 <p class="note">沒有手機的道親：發一張紙，畫 5×5 格，自己寫 1–25 不重複，聽主持人唸號碼圈起來，連成 3 條線喊賓果！</p>
+<p class="note" id="bingo-unfilled" style="font-weight:800;color:#c0392b">填號檢核：載入中…（紙本玩家不列入檢核）</p>
 </div>
 <p style="text-align:center;font-size:20px;font-weight:800" id="bingo-drawn">已抽號碼：尚未開始</p>
 <div id="bingo-grid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0"></div>
-<div class="btn-row"><button class="big-btn" id="bingo-random" style="flex:1">隨機填號</button><button class="big-btn red" id="bingo-claim" style="flex:1">我連線了！喊賓果</button></div>
-<p class="note">玩法：主持人開啟後，在 25 宮格填 1–25（不重複）或按隨機填號；主持人抽號，你的格子有就自動圈起，連成 3 條線按喊賓果。</p>
+<p style="text-align:center;font-size:19px;font-weight:800" id="bingo-progress"></p>
+<div class="btn-row"><button class="big-btn red" id="bingo-fillrest" style="flex:1">全部補滿</button><button class="big-btn" id="bingo-random" style="flex:1">隨機填滿（整張重排）</button><button class="big-btn" id="bingo-clear" style="flex:1">清除重填</button></div>
+<div class="btn-row"><button class="big-btn red" id="bingo-claim" style="flex:1">我連線了！喊賓果</button></div>
+<p class="note">玩法：主持人開啟填號後，點一個空格就自動填入下一個數字（1、2、3…一直到 25），點已填的格子可以取消重填；填到一半不想慢慢點，按「全部補滿」系統會把剩下的數字隨機填入空格，保證 25 格填滿不重複。主持人抽號後，你的格子有該號碼就自動圈起，連成 3 條線按喊賓果。</p>
 <p class="feedback" id="bingo-msg"></p></div>
 <div class="panel rhythm-admin-only" style="margin-top:16px;display:none">
 <h3>🎁 歡樂抽獎（第二場・全場）</h3>
 <p class="note">第一場「勤奮獎」用抽獎轉盤名單（入班超過 8 個月的班員）；這一場「歡樂抽獎」是現場所有人：手機登入的自動進名單，沒手機的由主持人在這裡手動加入（暱稱＋號碼牌）。</p>
-<div class="btn-row"><input id="att-name" placeholder="暱稱" style="flex:1;padding:10px"><input id="att-ticket" type="number" placeholder="號碼牌" style="width:110px;padding:10px"><button class="big-btn" id="att-add">加入名單</button></div>
+<div class="btn-row"><input id="att-name" placeholder="暱稱" style="flex:1;padding:10px"><input id="att-ticket" type="number" placeholder="號碼牌" min="1" max="35" step="1" inputmode="numeric" style="width:110px;padding:10px"><button class="big-btn" id="att-add">加入名單</button></div><p id="att-msg" class="note" aria-live="polite"></p>
 <div class="btn-row"><input id="att-exclude" placeholder="勤奮獎得主姓名（已得獎，不再抽）" style="flex:1;padding:10px"><button class="small-btn" id="att-exclude-add">加入排除</button></div><p id="att-list" class="note">名單載入中…</p>
 <button class="big-btn red" id="att-draw" style="width:100%">歡樂抽獎：抽一位</button>
 <p id="att-winner" style="text-align:center;font-size:32px;font-weight:900;color:#c0392b"></p>
@@ -904,6 +913,16 @@
       <div class="btn-row"><button class="small-btn danger" id="restore-defaults">恢復預設（清除本機設定，回到原始題庫與名單）</button></div>
     </div>
 
+
+    <div class="panel admin-sec">
+      <h3>號碼牌設定</h3>
+      <p class="note">來賓登入時號碼牌只接受 1 到最大號碼的整數（預設 35），超出範圍會擋下並提醒重新輸入；同號碼已被別人使用時也會跳出提醒確認。改最大號碼後按儲存，會存這台裝置並同步雲端 config/voting，來賓手機即時套用（需發布最新 Firebase config 規則）。</p>
+      <div class="form-grid" style="grid-template-columns:1fr auto">
+        <div><label for="max-ticket">最大號碼牌號碼</label><input type="number" id="max-ticket" min="1" max="999" step="1" inputmode="numeric" value="35"></div>
+        <button class="small-btn" id="max-ticket-save" style="min-height:54px">儲存最大號碼</button>
+      </div>
+      <p class="note" id="max-ticket-status" aria-live="polite"></p>
+    </div>
 
     <div class="panel admin-sec reset-zone">
       <h3>測試資料清除 Reset</h3>
@@ -965,25 +984,10 @@
       <p class="note" id="quiz-draw-cloud-status" aria-live="polite">雲端抽題數同步：連線確認中…</p>
       <details class="full-examples" style="margin:0 0 18px">
         <summary>雲端同步沒生效？展開 Firebase 規則補充說明（只需設定一次）</summary>
-        <p class="note" style="margin:8px 0">到 Firebase 主控台 → Firestore Database → 規則，在現有規則的 <b>match /databases/{database}/documents</b> 裡面加上下列一段後按「發布」，抽題數、菜色清單（含改名）與投票開放開關就能即時同步到來賓手機。未設定前來賓固定抽預設 10 題、菜色用預設清單，不影響其他功能。若之前已貼過舊版 config 規則，請整段換成下面這版。</p>
+        <p class="note" style="margin:8px 0">到 Firebase 主控台 → Firestore Database → 規則，在現有規則的 <b>match /databases/{database}/documents</b> 裡面加上下列一段後按「發布」，抽題數、菜色清單（含改名）、投票開放開關、賓果狀態與號碼牌最大號碼（maxTicket）就能即時同步到來賓手機。未設定前來賓固定抽預設 10 題、菜色用預設清單，不影響其他功能。若之前已貼過舊版 config 規則，請整段換成下面這版。</p>
         <pre style="white-space:pre-wrap;word-break:break-all;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.6;margin:0">match /config/{id} {
   allow read: if true;
-  allow create, update: if
-    (id == "quiz"
-      &amp;&amp; request.resource.data.keys().hasOnly(["drawCount", "updatedAt"])
-      &amp;&amp; request.resource.data.drawCount is int
-      &amp;&amp; request.resource.data.drawCount &gt;= 1
-      &amp;&amp; request.resource.data.drawCount &lt;= 20)
-    ||
-    (id == "dishes"
-      &amp;&amp; request.resource.data.keys().hasOnly(["items", "updatedAt"])
-      &amp;&amp; request.resource.data.items is list
-      &amp;&amp; request.resource.data.items.size() &gt;= 1
-      &amp;&amp; request.resource.data.items.size() &lt;= 40)
-    ||
-    (id == "voting"
-      &amp;&amp; request.resource.data.keys().hasOnly(["open", "updatedAt"])
-      &amp;&amp; request.resource.data.open is bool);
+  allow create, update: if id in ['quiz', 'dishes', 'voting'];
   allow delete: if false;
 }</pre>
       </details>
@@ -1048,25 +1052,10 @@
       <p class="note" id="admin-dish-cloud-status">菜色雲端同步：連線中…</p>
       <details>
         <summary>菜色改名沒同步到來賓手機？展開 Firebase 規則補充說明（只需設定一次）</summary>
-        <p class="note" style="margin:8px 0">到 Firebase 主控台 → Firestore Database → 規則，在現有規則的 <b>match /databases/{database}/documents</b> 裡面，把 config 那一段整段換成下面這版後按「發布」，菜色清單（含改名）、抽題數與投票開放開關就能即時同步到來賓手機。未設定前，改名只會出現在這台裝置。</p>
+        <p class="note" style="margin:8px 0">到 Firebase 主控台 → Firestore Database → 規則，在現有規則的 <b>match /databases/{database}/documents</b> 裡面，把 config 那一段整段換成下面這版後按「發布」，菜色清單（含改名）、抽題數、投票開放開關、賓果狀態與號碼牌最大號碼（maxTicket）就能即時同步到來賓手機。未設定前，改名只會出現在這台裝置。</p>
         <pre style="white-space:pre-wrap;word-break:break-all;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.6;margin:0">match /config/{id} {
   allow read: if true;
-  allow create, update: if
-    (id == "quiz"
-      &amp;&amp; request.resource.data.keys().hasOnly(["drawCount", "updatedAt"])
-      &amp;&amp; request.resource.data.drawCount is int
-      &amp;&amp; request.resource.data.drawCount &gt;= 1
-      &amp;&amp; request.resource.data.drawCount &lt;= 20)
-    ||
-    (id == "dishes"
-      &amp;&amp; request.resource.data.keys().hasOnly(["items", "updatedAt"])
-      &amp;&amp; request.resource.data.items is list
-      &amp;&amp; request.resource.data.items.size() &gt;= 1
-      &amp;&amp; request.resource.data.items.size() &lt;= 40)
-    ||
-    (id == "voting"
-      &amp;&amp; request.resource.data.keys().hasOnly(["open", "updatedAt"])
-      &amp;&amp; request.resource.data.open is bool);
+  allow create, update: if id in ['quiz', 'dishes', 'voting'];
   allow delete: if false;
 }</pre>
       </details>
@@ -1136,6 +1125,36 @@
   /* 菜色投票開放開關：預設未開放，等主持人收集齊菜色再開放；
      狀態同步雲端 config/voting，來賓手機即時生效。 */
   var votingOpen = !!(saved && saved.votingOpen === true);
+  /* 號碼牌檢核：參與人數不超過 35，預設只接受 1–35 整數；管理者可調整最大號碼，
+     存 localStorage 並同步 config/voting 的 maxTicket 欄位（merge，不覆蓋賓果/投票欄位）。 */
+  var MAX_TICKET_KEY = "maxTicketNo";
+  function clampMaxTicket(v){
+    var n = Math.round(Number(v));
+    return (isFinite(n) && n >= 1 && n <= 999) ? n : 35;
+  }
+  var maxTicket = 35;
+  try { maxTicket = clampMaxTicket(localStorage.getItem(MAX_TICKET_KEY) || 35); } catch(e){}
+  function ticketRangeText(){ return "號碼牌是 1–" + maxTicket + " 號，請確認後重新輸入"; }
+  function validateTicket(raw){
+    var text = String(raw == null ? "" : raw).trim();
+    if (!/^\d+$/.test(text)) return {ok:false, error:ticketRangeText()};
+    var n = parseInt(text, 10);
+    if (!isFinite(n) || n < 1 || n > maxTicket) return {ok:false, error:ticketRangeText()};
+    return {ok:true, ticket:n};
+  }
+  function applyMaxTicket(v, fromCloud){
+    var next = clampMaxTicket(v);
+    maxTicket = next;
+    try { localStorage.setItem(MAX_TICKET_KEY, String(next)); } catch(e){}
+    var inp = $("#guest-ticket"); if (inp) inp.max = String(next);
+    var hint = $("#ticket-range-hint");
+    if (hint) hint.textContent = "號碼牌是 1–" + next + " 號，請照報到時領到的號碼輸入。";
+    var att = $("#att-ticket"); if (att) att.max = String(next);
+    var adminInp = $("#max-ticket");
+    if (adminInp && document.activeElement !== adminInp) adminInp.value = next;
+    return next;
+  }
+  window.__weiyaTicket = {validateTicket:validateTicket, getMaxTicket:function(){return maxTicket;}, applyMaxTicket:applyMaxTicket};
   function saveState(){
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -3078,7 +3097,7 @@
           seconds:(typeof v.seconds === "number" ? v.seconds : 0),
           createdMs:tsMs(v.createdAt)};
       });
-      setCloudState("ok"); renderQuizLeaderboard();
+      setCloudState("ok"); if (window.__weiyaAdoptCode) window.__weiyaAdoptCode(); renderQuizLeaderboard();
       if (quizState === "start" || quizState === "blocked") renderQuizStart();
     }, cloudError);
     /* 抽題數雲端同步：管理者在管理介面改抽題數，來賓手機即時套用（?draw= 連結參數優先） */
@@ -3116,6 +3135,7 @@
        雲端尚無設定時維持預設未開放，等主持人收集齊菜色再開。 */
     db.collection("config").doc("voting").onSnapshot(function(doc){
       var v = doc && doc.exists ? (doc.data() || {}) : null;
+      if (v && typeof v.maxTicket === "number") applyMaxTicket(v.maxTicket, true);
       if (v && typeof v.open === "boolean" && v.open !== votingOpen){
         votingOpen = v.open;
         voteNotice = "";
@@ -3134,7 +3154,7 @@
           sticker:String(v.sticker || "lantern"), createdMs:tsMs(v.createdAt)};
       }).filter(function(b){ return b.msg; })
         .sort(function(a,b){ return b.createdMs - a.createdMs; });
-      setCloudState("ok"); renderWall();
+      setCloudState("ok"); if (window.__weiyaAdoptCode) window.__weiyaAdoptCode(); renderWall();
     }, cloudError);
     db.collection("votes").onSnapshot(function(snap){
       cloudVotes = snap.docs.map(function(d){
@@ -3601,14 +3621,44 @@
     }).join("") : '<p class="note">這台裝置還沒有登入紀錄。</p>';
   }
 
-  function enterApp(newRole, displayName){
+  var SESSION_KEY = "bingwu-weiya-guest-session-v1";
+  function loadGuestSession(){
+    try { var d = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      return (d && typeof d.name === "string" && d.name && +d.ticket >= 1) ? d : null; } catch(e){ return null; }
+  }
+  function saveGuestSession(name, ticket, code){
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify({name:name, ticket:+ticket, code:code || ""})); } catch(e){}
+  }
+  /* 換手機重新登入：從雲端成績/祝福找回原登入碼，祝福牆自己的仍可編輯 */
+  function cloudCodeFor(displayName){
+    var found = "";
+    cloudBlessings.concat(cloudScores).forEach(function(r){
+      var n = r.from || r.name;
+      if (!found && normName(n) === normName(displayName) && r.code) found = String(r.code);
+    });
+    return found;
+  }
+  window.__weiyaAdoptCode = function(){
+    if (role !== "guest" || !currentName) return;
+    var code = cloudCodeFor(currentName);
+    if (code && code !== currentCode){
+      currentCode = code;
+      $("#id-code").textContent = "登入碼 " + code;
+      var sess = loadGuestSession();
+      if (sess) saveGuestSession(sess.name, sess.ticket, code);
+      renderWall();
+      if (quizState === "start" || quizState === "blocked") renderQuizStart();
+    }
+  };
+  function enterApp(newRole, displayName, opts){
+    opts = opts || {};
     role = newRole;
     document.body.classList.toggle("is-admin", role === "admin");
     $("#login-screen").hidden = true;
     $("#main-wrap").hidden = false;
     $("#identity-bar").hidden = false;
-    $("#id-who").textContent = (role === "admin" ? "管理者：" : "歡迎，") + displayName;
-    var code = makeCode();
+    $("#id-who").textContent = (role === "admin" ? "管理者：" : (opts.welcomeBack ? "歡迎回來，" : "歡迎，")) + displayName;
+    var code = opts.code || makeCode();
     currentName = displayName; currentCode = code; voteNotice = "";
     $("#id-code").textContent = "登入碼 " + code;
     recordLogin(displayName, code, role);
@@ -3617,12 +3667,114 @@
     renderWall(); renderDishes(); syncNamesUI(); drawWheel(); renderQuizStart(); renderQuizLeaderboard();
     showView("home");
   }
+  var pendingGuest = null, guestChecking = false;
+  function finishGuestEnter(name, ticket){
+    pendingGuest = null;
+    var box = $("#ticket-dup-box"); if (box) box.hidden = true;
+    try { localStorage.setItem("ticketNo", String(ticket)); } catch(e){}
+    var displayName = "No." + ticket + " " + name;
+    var sess = loadGuestSession();
+    var sameSession = !!(sess && sess.name === name && +sess.ticket === +ticket);
+    var knownInCloud = cloudVotes.some(function(v){
+      return v.dish === "__attendee__" && normName(v.name) === normName(displayName);
+    });
+    var code = (sameSession && sess.code) ? sess.code : cloudCodeFor(displayName);
+    enterApp("guest", displayName, {code:code || undefined, welcomeBack:sameSession || knownInCloud});
+    saveGuestSession(name, ticket, currentCode);
+  }
+  function attendeeNickname(fullName, ticket){
+    var text = String(fullName || "").trim();
+    var prefix = "No." + ticket + " ";
+    return text.indexOf(prefix) === 0 ? text.slice(prefix.length).trim() : text;
+  }
+  function findDuplicateTicket(name, ticket, records){
+    var others = [];
+    (records || []).forEach(function(v){
+      if (!v || v.dish !== "__attendee__") return;
+      var sameTicket = String(v.comment || "") === "ticket:" + ticket ||
+        String(v.name || "").indexOf("No." + ticket + " ") === 0;
+      if (!sameTicket) return;
+      var nick = attendeeNickname(v.name, ticket);
+      if (nick && nick !== name && others.indexOf(nick) < 0) others.push(nick);
+    });
+    return others;
+  }
+  window.__weiyaTicket.findDuplicateTicket = findDuplicateTicket;
+  function checkDuplicateThenEnter(name, ticket){
+    /* 先用已載入的雲端名單；再直接查一次雲端（逾時/離線就放行，不卡登入）。 */
+    var cached = findDuplicateTicket(name, ticket, cloudVotes);
+    function decide(others){
+      guestChecking = false;
+      var btn = $("#guest-enter"); if (btn) btn.disabled = false;
+      if (others && others.length){
+        pendingGuest = {name:name, ticket:ticket};
+        $("#ticket-dup-msg").textContent = ticket + " 號已經有人使用（暱稱：" + others.join("、") + "），你是不是輸錯號碼？";
+        $("#ticket-dup-box").hidden = false;
+        $("#ticket-dup-retry").focus();
+        return;
+      }
+      finishGuestEnter(name, ticket);
+    }
+    if (cached.length){ decide(cached); return; }
+    if (!db || !window.firebase || !firebase.firestore){ decide([]); return; }
+    guestChecking = true;
+    var btn2 = $("#guest-enter"); if (btn2) btn2.disabled = true;
+    $("#guest-error").textContent = "正在確認號碼牌有沒有重複…";
+    var settled = false;
+    var timer = setTimeout(function(){ if (!settled){ settled = true; $("#guest-error").textContent = ""; decide([]); } }, 3500);
+    try {
+      db.collection("votes").where("comment", "==", "ticket:" + ticket).get()
+        .then(function(snap){
+          if (settled) return; settled = true; clearTimeout(timer);
+          $("#guest-error").textContent = "";
+          var records = snap.docs.map(function(d){ return d.data() || {}; });
+          decide(findDuplicateTicket(name, ticket, records));
+        })
+        .catch(function(){
+          if (settled) return; settled = true; clearTimeout(timer);
+          $("#guest-error").textContent = "";
+          decide([]);
+        });
+    } catch(e){
+      if (!settled){ settled = true; clearTimeout(timer); $("#guest-error").textContent = ""; decide([]); }
+    }
+  }
   function guestEnter(){
+    if (guestChecking) return;
     var name = $("#guest-name").value.trim();
     if (!name){ $("#guest-error").textContent = "請先輸入姓名或暱稱，再按進入。"; $("#guest-name").focus(); return; }
+    var raw = ($("#guest-ticket").value || "").trim();
+    if (!raw){ $("#guest-error").textContent = "請輸入號碼牌號碼，再按進入。"; $("#guest-ticket").focus(); return; }
+    var checked = validateTicket(raw);
+    if (!checked.ok){
+      $("#guest-error").textContent = checked.error;
+      $("#ticket-dup-box").hidden = true;
+      $("#guest-ticket").focus(); $("#guest-ticket").select();
+      return;
+    }
     $("#guest-error").textContent = "";
-    var ticket=($("#guest-ticket").value||"").trim();if(!ticket){$("#guest-error").textContent="請輸入號碼牌號碼，再按進入。";$("#guest-ticket").focus();return;}localStorage.setItem("ticketNo",ticket);enterApp("guest", "No."+ticket+" "+name);
+    $("#guest-ticket").value = checked.ticket;
+    checkDuplicateThenEnter(name, checked.ticket);
   }
+  $("#ticket-dup-retry").addEventListener("click", function(){
+    pendingGuest = null;
+    $("#ticket-dup-box").hidden = true;
+    $("#guest-error").textContent = ticketRangeText();
+    $("#guest-ticket").focus(); $("#guest-ticket").select();
+  });
+  $("#ticket-dup-confirm").addEventListener("click", function(){
+    if (pendingGuest) finishGuestEnter(pendingGuest.name, pendingGuest.ticket);
+  });
+  $("#guest-ticket").addEventListener("keydown", function(e){ if (e.key === "Enter") guestEnter(); });
+  applyMaxTicket(maxTicket);
+  /* 同一支手機重開：自動回到原畫面，不用重新輸入；登入欄也先填好方便手動重登 */
+  (function restoreSession(){
+    var sess = loadGuestSession();
+    if (!sess) return;
+    $("#guest-name").value = sess.name;
+    $("#guest-ticket").value = sess.ticket;
+    finishGuestEnter(sess.name, +sess.ticket);
+  })();
   $("#guest-enter").addEventListener("click", guestEnter);
   $("#guest-name").addEventListener("keydown", function(e){ if (e.key === "Enter") guestEnter(); });
 
@@ -3656,6 +3808,7 @@
   $("#admin-pass").addEventListener("keydown", function(e){ if (e.key === "Enter") adminEnter(); });
 
   $("#logout-btn").addEventListener("click", function(){
+    try { localStorage.removeItem(SESSION_KEY); } catch(e){}
     role = null; currentName = ""; currentCode = ""; voteNotice = ""; stopQuizTimer(); quizState = "start";
     if (editingBless) cancelEditBlessing();
     document.body.classList.remove("is-admin");
@@ -3725,6 +3878,31 @@
       });
     });
   }
+  var maxTicketSaveBtn = $("#max-ticket-save");
+  if (maxTicketSaveBtn) maxTicketSaveBtn.addEventListener("click", function(){
+    var input = $("#max-ticket");
+    var val = Math.round(Number(input.value));
+    if (!isFinite(val) || val < 1 || val > 999){
+      $("#max-ticket-status").textContent = "最大號碼請輸入 1–999 的整數。";
+      input.focus(); return;
+    }
+    applyMaxTicket(val);
+    input.value = maxTicket;
+    var status = $("#max-ticket-status");
+    if (db && window.firebase && firebase.firestore){
+      status.textContent = "儲存中…";
+      db.collection("config").doc("voting").set({
+        maxTicket: maxTicket,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, {merge:true}).then(function(){
+        status.textContent = "已儲存並同步雲端：號碼牌接受 1–" + maxTicket + " 號，來賓手機即時套用 ✓";
+      }).catch(function(){
+        status.textContent = "已儲存本機：號碼牌接受 1–" + maxTicket + " 號（雲端同步未連上，請發布最新 Firebase config 規則後再儲存一次；本機檢核不受影響）。";
+      });
+    } else {
+      status.textContent = "已儲存本機：號碼牌接受 1–" + maxTicket + " 號（尚未連上雲端，本機檢核不受影響）。";
+    }
+  });
   $("#quiz-draw-save").addEventListener("click", function(){
     var input = $("#quiz-draw-count");
     var val = Math.round(Number(input.value));
@@ -4076,36 +4254,76 @@ btn.onclick=async function(){if(playing)return;playing=true;ctx=ctx||new(window.
 })();
 </script>
 <script>
-(function(){var open=false,phase='wait',drawn=[],card=JSON.parse(localStorage.getItem('bingoCard')||'null')||Array(25).fill(''),marked=JSON.parse(localStorage.getItem('bingoMarked')||'[]');
+(function(){var open=false,phase='wait',drawn=[],round=0,card=JSON.parse(localStorage.getItem('bingoCard')||'null')||Array(25).fill(''),marked=JSON.parse(localStorage.getItem('bingoMarked')||'[]');
 var grid=document.getElementById('bingo-grid');if(!grid)return;
+var attendees=[],bingoRecords=[],hostNote='',wasFull=false;
+//PURE-START
+function isFullCard(c){var seen={};if(!c||c.length!==25)return false;for(var i=0;i<25;i++){var v=+c[i];if(!c[i]||v<1||v>25||seen[v])return false;seen[v]=1}return true}
+function filledCount(c){var seen={},n=0;(c||[]).forEach(function(x){var v=+x;if(x&&v>=1&&v<=25&&!seen[v]){seen[v]=1;n++}});return n}
+function nextNumber(c){var seen={};(c||[]).forEach(function(x){if(x)seen[+x]=1});for(var i=1;i<=25;i++)if(!seen[i])return i;return 0}
+function fillRestCard(c,rand){rand=rand||Math.random;var out=(c||[]).slice(0,25);while(out.length<25)out.push('');var seen={};out.forEach(function(x,i){var v=+x;if(x&&v>=1&&v<=25&&!seen[v]){seen[v]=1;out[i]=v}else out[i]=''});var left=[];for(var i=1;i<=25;i++)if(!seen[i])left.push(i);left.sort(function(){return rand()-.5});var k=0;out=out.map(function(x){return x?x:left[k++]});return out}
+function serializeCard(c){var out=[];for(var i=0;i<25;i++)out.push(c&&+c[i]>=1&&+c[i]<=25?+c[i]:0);return out.join('-')}
+function bingoComment(state,rnd,c){return 'bingo:'+state+':'+rnd+':'+serializeCard(c)}
+function parseBingoComment(comment){var m=String(comment||'').match(/^bingo:(done|part|undone):(\d+)(?::([0-9-]+))?$/);if(!m)return null;var card=null;if(m[3]){var parts=m[3].split('-');if(parts.length===25){var seen={},ok=true;card=parts.map(function(x){var v=+x;if(v===0)return '';if(v<1||v>25||seen[v])ok=false;seen[v]=1;return v});if(!ok)card=null}}return{state:m[1],round:+m[2],card:card}}
+function computeUnfilled(att,records,rnd){var latest={};(records||[]).forEach(function(r){var m=parseBingoComment(r.comment);if(!m||m.round!==+rnd||!r.name)return;var ms=(r.ms===null||r.ms===undefined)?Infinity:r.ms;if(!latest[r.name]||ms>=latest[r.name].ms)latest[r.name]={state:m.state,ms:ms}});return (att||[]).filter(function(a){return !latest[a]||latest[a].state!=='done'})}
+//PURE-END
 function lines(){var L=[];for(var r=0;r<5;r++)L.push([0,1,2,3,4].map(function(c){return r*5+c}));for(var c=0;c<5;c++)L.push([0,1,2,3,4].map(function(r){return r*5+c}));L.push([0,6,12,18,24]);L.push([4,8,12,16,20]);return L.filter(function(l){return l.every(function(i){return marked.indexOf(i)>=0})}).length}
-function render(){grid.innerHTML='';card.forEach(function(v,i){var d=document.createElement('div');var hit=marked.indexOf(i)>=0;d.style.cssText='aspect-ratio:1;border:2px solid '+(hit?'#c0392b':'#ccc')+';border-radius:10px;background:'+(hit?'#ffe08a':'#fff');var inp=document.createElement('input');inp.type='number';inp.min=1;inp.max=25;inp.value=v;inp.disabled=phase!=='fill'||localStorage.getItem('bingoWon')==='1';inp.style.cssText='width:100%;height:100%;border:0;background:transparent;text-align:center;font-size:20px;font-weight:800';inp.onchange=function(){card[i]=inp.value;localStorage.setItem('bingoCard',JSON.stringify(card));auto()};d.appendChild(inp);grid.appendChild(d)});
-document.getElementById('bingo-status').textContent=phase==='fill'?'開始填號！自己填 1–25，或按隨機填號。':phase==='draw'?'已截止鎖定，不能再改了，聽主持人抽號！':'主持人尚未開啟賓果，先等等喔。';
+function won(){return localStorage.getItem('bingoWon')==='1'}
+function save(){localStorage.setItem('bingoCard',JSON.stringify(card));localStorage.setItem('bingoCardAt',String(Date.now()))}
+function myName(){var who=document.getElementById('id-who'),t=localStorage.getItem('ticketNo');if(!who||!t||who.textContent.indexOf('No.'+t)<0)return '';return who.textContent.replace(/^歡迎回來，|^歡迎，/,'').trim()}
+var reportTimer=null;
+function reportState(full){var name=myName();if(!name)return;var state=full?'done':(filledCount(card)?'part':'undone');var comment=bingoComment(state,round,card);var key='bingoStateSent',val=name+'|'+comment;if(localStorage.getItem(key)===val)return;function send(){if(localStorage.getItem(key)===val)return;try{if(window.firebase&&firebase.firestore){localStorage.setItem(key,val);localStorage.setItem('bingoLastComment',comment);firebase.firestore().collection('votes').add({dish:'__bingo__',name:name,comment:comment,createdAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(function(){localStorage.removeItem(key)})}}catch(e){}}if(full){clearTimeout(reportTimer);send()}else{clearTimeout(reportTimer);reportTimer=setTimeout(send,800)}}
+function afterChange(){save();var full=isFullCard(card);wasFull=full;reportState(full);auto()}
+function unfilled(){return computeUnfilled(attendees,bingoRecords,round)}
+function render(){var full=isFullCard(card),n=filledCount(card),canFill=phase==='fill'&&!won();
+grid.innerHTML='';card.forEach(function(v,i){var d=document.createElement('button');var hit=marked.indexOf(i)>=0;d.type='button';d.textContent=v||'';d.disabled=!canFill;d.setAttribute('aria-label',v?('格子數字 '+v+'，點一下取消'):'空格，點一下填入下一個數字');d.style.cssText='aspect-ratio:1;border:2px solid '+(hit?'#c0392b':'#ccc')+';border-radius:10px;background:'+(hit?'#ffe08a':(v?'#fff3d6':'#fff'))+';text-align:center;font-size:22px;font-weight:800;padding:0;cursor:'+(canFill?'pointer':'default')+';opacity:'+(won()&&phase==='fill'?'.55':'1');d.onclick=function(){if(!canFill)return;if(card[i]){card[i]=''}else{var nx=nextNumber(card);if(!nx)return;card[i]=nx}afterChange()};grid.appendChild(d)});
+var st=document.getElementById('bingo-status');
+if(won()&&phase==='fill')st.textContent='你已經賓果拿過獎品了，這局把機會讓給別人喔。';
+else if(phase==='fill')st.textContent=full?'填好了，等主持人抽號！':'開始填號！點空格依序填 1、2、3…，或按「全部補滿」。';
+else if(phase==='draw')st.textContent=full?'已截止鎖定，不能再改了，聽主持人抽號！':'主持人已截止，你的格子未填滿，請找主持人協助（可改用紙本：畫 5×5 格寫 1–25 不重複，聽號碼圈起來）。';
+else st.textContent='主持人尚未開啟賓果，先等等喔。';
+var pg=document.getElementById('bingo-progress');
+if(phase==='fill')pg.textContent=full?'✅ 25 格全部填滿，填好了，等主持人抽號':('已填 '+n+' 格，還差 '+(25-n)+' 格'+(n?'，不想慢慢點就按「全部補滿」':''));
+else if(phase==='draw')pg.textContent=full?'✅ 已填滿，抽到你的號碼會自動圈起':('⚠ 只填了 '+n+' 格，未填滿不能玩手機版，請找主持人協助或改用紙本');
+else pg.textContent='';
 document.getElementById('bingo-drawn').textContent='已抽號碼：'+(drawn.length?drawn.join('、'):'尚未開始')+'（已連 '+lines()+' 條線）';
-var t=document.getElementById('bingo-toggle');if(t)t.textContent=phase==='fill'?'填號中…':'開始填號';}
+['bingo-fillrest','bingo-random','bingo-clear'].forEach(function(id){var b=document.getElementById(id);if(b){b.disabled=!canFill;b.style.opacity=canFill?'1':'.45'}});
+var cl=document.getElementById('bingo-claim');if(cl){cl.disabled=!full;cl.style.opacity=full?'1':'.45'}
+var t=document.getElementById('bingo-toggle');if(t)t.textContent=phase==='fill'?'填號中…':'開始填號';
+var uf=document.getElementById('bingo-unfilled');
+if(uf){var miss=unfilled();if(hostNote)uf.textContent=hostNote;else if(phase==='fill')uf.textContent=miss.length?('尚未填完（'+miss.length+' 人）：'+miss.join('、')+'。紙本玩家不列入檢核。'):('✅ 已登入玩家全部填完（共 '+attendees.length+' 人），可以截止鎖定。紙本玩家不列入檢核。');else uf.textContent='填號檢核：'+(attendees.length?('已登入 '+attendees.length+' 人'):'尚無已登入玩家')+'。紙本玩家不列入檢核。'}}
 function auto(){marked=[];card.forEach(function(v,i){if(v&&drawn.indexOf(+v)>=0)marked.push(i)});localStorage.setItem('bingoMarked',JSON.stringify(marked));render()}
 function sync(data){try{if(window.firebase&&firebase.firestore)firebase.firestore().collection('config').doc('voting').set(data,{merge:true})}catch(e){}}
-document.getElementById('bingo-random').onclick=function(){if(localStorage.getItem('bingoWon')==='1'){document.getElementById('bingo-msg').textContent='你已經賓果拿過獎品了，這局把機會讓給別人喔';return}if(phase!=='fill'){document.getElementById('bingo-msg').textContent=phase==='draw'?'已截止鎖定，不能再改了':'等主持人開啟才能填喔';return}var a=[];for(var i=1;i<=25;i++)a.push(i);a.sort(function(){return Math.random()-.5});card=a;localStorage.setItem('bingoCard',JSON.stringify(card));auto()};
-document.getElementById('bingo-claim').onclick=function(){var n=lines();document.getElementById('bingo-msg').innerHTML=n>=3?'<span style="font-size:64px;display:block">🎁</span>🎉 恭喜你！賓果！你連了 '+n+' 條線，快舉手讓主持人確認！';if(n>=3){localStorage.setItem('bingoWon','1');try{var ac=new(window.AudioContext||window.webkitAudioContext)();[523,659,784,1046].forEach(function(f,i){var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.25,ac.currentTime+i*.15);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+i*.15+.35);o.connect(g).connect(ac.destination);o.start(ac.currentTime+i*.15);o.stop(ac.currentTime+i*.15+.4)})}catch(e){}}:'目前 '+n+' 條線，要 3 條線才能喊賓果喔';};
-var tg=document.getElementById('bingo-toggle');if(tg)tg.onclick=function(){phase='fill';open=true;sync({bingoOpen:true,bingoPhase:'fill',bingoDrawn:drawn});render()};var lk=document.getElementById('bingo-lock');if(lk)lk.onclick=function(){phase='draw';sync({bingoOpen:true,bingoPhase:'draw',bingoDrawn:drawn});render()};
-var dr=document.getElementById('bingo-draw');if(dr)dr.onclick=function(){phase='draw';open=true;var left=[];for(var i=1;i<=25;i++)if(drawn.indexOf(i)<0)left.push(i);if(!left.length)return;var n=left[Math.floor(Math.random()*left.length)];drawn.push(n);sync({bingoOpen:true,bingoPhase:'draw',bingoDrawn:drawn});auto();document.getElementById('bingo-msg').textContent='抽到 '+n+' 號！'};
-var rs=document.getElementById('bingo-reset');if(rs)rs.onclick=function(){drawn=[];open=false;phase='wait';card=Array(25).fill('');localStorage.setItem('bingoCard',JSON.stringify(card));sync({bingoOpen:false,bingoPhase:'wait',bingoDrawn:[]});auto()};
-function listen(){try{if(window.firebase&&firebase.firestore){firebase.firestore().collection('config').doc('voting').onSnapshot(function(doc){var v=doc.exists?doc.data():{};if(typeof v.bingoOpen==='boolean')open=v.bingoOpen;if(v.bingoPhase)phase=v.bingoPhase;if(Array.isArray(v.bingoDrawn))drawn=v.bingoDrawn;auto()});return}}catch(e){}setTimeout(listen,1000)}
+function guardFill(){if(won()){document.getElementById('bingo-msg').textContent='你已經賓果拿過獎品了，這局把機會讓給別人喔';return false}if(phase!=='fill'){document.getElementById('bingo-msg').textContent=phase==='draw'?'已截止鎖定，不能再改了':'等主持人開啟才能填喔';return false}return true}
+document.getElementById('bingo-fillrest').onclick=function(){if(!guardFill())return;card=fillRestCard(card);afterChange();document.getElementById('bingo-msg').textContent='補滿了！25 格全部填好，等主持人抽號。'};
+document.getElementById('bingo-random').onclick=function(){if(!guardFill())return;var a=[];for(var i=1;i<=25;i++)a.push(i);a.sort(function(){return Math.random()-.5});card=a;afterChange()};
+document.getElementById('bingo-clear').onclick=function(){if(!guardFill())return;card=Array(25).fill('');afterChange();document.getElementById('bingo-msg').textContent='清除好了，點空格從 1 開始依序填。'};
+document.getElementById('bingo-claim').onclick=function(){if(!isFullCard(card)){document.getElementById('bingo-msg').textContent='格子還沒填滿（還差 '+(25-filledCount(card))+' 格），填滿才能喊賓果喔';return}var n=lines();document.getElementById('bingo-msg').innerHTML=n>=3?'<span style="font-size:64px;display:block">🎁</span>🎉 恭喜你！賓果！你連了 '+n+' 條線，快舉手讓主持人確認！':'目前 '+n+' 條線，要 3 條線才能喊賓果喔';if(n>=3){localStorage.setItem('bingoWon','1');try{var ac=new(window.AudioContext||window.webkitAudioContext)();[523,659,784,1046].forEach(function(f,i){var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.25,ac.currentTime+i*.15);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+i*.15+.35);o.connect(g).connect(ac.destination);o.start(ac.currentTime+i*.15);o.stop(ac.currentTime+i*.15+.4)})}catch(e){}render()}};
+function lockCheck(){var miss=unfilled();if(!miss.length){hostNote='✅ 全員已填完（共 '+attendees.length+' 人，紙本不列入檢核），已截止鎖定，開始抽號！';return true}if(confirm('還有 '+miss.length+' 人尚未輸入完畢：\n'+miss.join('\n')+'\n\n現在關閉輸入，他們手機版格子沒填滿就不能玩。確定要關閉輸入嗎？')){hostNote='已截止鎖定（主持人確認：尚有 '+miss.length+' 人未填完：'+miss.join('、')+'，請協助他們改用紙本）。';return true}hostNote='尚未截止：還有 '+miss.length+' 人未填完：'+miss.join('、')+'。等他們填好再按截止鎖定。';render();return false}
+var tg=document.getElementById('bingo-toggle');if(tg)tg.onclick=function(){if(phase!=='fill'){round=round+1;drawn=[];hostNote='';localStorage.setItem('bingoRoundSeen',String(round));localStorage.removeItem('bingoStateSent');wasFull=isFullCard(card);if(wasFull)reportState(true)}phase='fill';open=true;sync({bingoOpen:true,bingoPhase:'fill',bingoDrawn:drawn,bingoRound:round});render()};
+var lk=document.getElementById('bingo-lock');if(lk)lk.onclick=function(){if(phase==='fill'&&!lockCheck())return;phase='draw';sync({bingoOpen:true,bingoPhase:'draw',bingoDrawn:drawn,bingoRound:round});render()};
+var dr=document.getElementById('bingo-draw');if(dr)dr.onclick=function(){if(phase==='fill'&&!lockCheck())return;phase='draw';open=true;var left=[];for(var i=1;i<=25;i++)if(drawn.indexOf(i)<0)left.push(i);if(!left.length)return;var n=left[Math.floor(Math.random()*left.length)];drawn.push(n);sync({bingoOpen:true,bingoPhase:'draw',bingoDrawn:drawn,bingoRound:round});auto();document.getElementById('bingo-msg').textContent='抽到 '+n+' 號！'};
+var rs=document.getElementById('bingo-reset');if(rs)rs.onclick=function(){drawn=[];open=false;phase='wait';hostNote='';card=Array(25).fill('');save();wasFull=false;localStorage.removeItem('bingoStateSent');reportState(false);sync({bingoOpen:false,bingoPhase:'wait',bingoDrawn:[],bingoRound:round});auto()};
+function listen(){try{if(window.firebase&&firebase.firestore){var db=firebase.firestore();db.collection('config').doc('voting').onSnapshot(function(doc){var v=doc.exists?doc.data():{};if(typeof v.bingoOpen==='boolean')open=v.bingoOpen;if(v.bingoPhase)phase=v.bingoPhase;if(Array.isArray(v.bingoDrawn))drawn=v.bingoDrawn;if(typeof v.bingoRound==='number'&&v.bingoRound!==round){var seen=localStorage.getItem('bingoRoundSeen');round=v.bingoRound;if(seen!==null&&+seen!==round){card=Array(25).fill('');save();wasFull=false;localStorage.removeItem('bingoStateSent')}localStorage.setItem('bingoRoundSeen',String(round))}if(phase==='fill'&&isFullCard(card)&&!wasFull){wasFull=true;reportState(true)}auto()});
+db.collection('votes').onSnapshot(function(snap){var byTicket={},noTicket={};bingoRecords=[];snap.docs.forEach(function(doc){var v=doc.data();var ms=v.createdAt&&v.createdAt.toMillis?v.createdAt.toMillis():null;if(v.dish==='__bingo__'&&v.name){bingoRecords.push({name:v.name,comment:v.comment,ms:ms});return}if(v.dish!=='__attendee__'||!v.name)return;var m=String(v.comment||'').match(/^ticket:(\d+)$/)||String(v.name).match(/^No\.(\d+)\s/);if(!m){noTicket[v.name]=1;return}var t=m[1];if(!byTicket[t]||(ms!==null&&(byTicket[t].ms===null||ms<byTicket[t].ms)))byTicket[t]={name:v.name,ms:ms}});var set={};Object.keys(byTicket).forEach(function(t){set[byTicket[t].name]=1});Object.keys(noTicket).forEach(function(n){set[n]=1});attendees=Object.keys(set).sort(function(a,b){var ma=a.match(/^No\.(\d+)\s/),mb=b.match(/^No\.(\d+)\s/);if(ma&&mb)return ma[1]-mb[1];return a<b?-1:1});render()});return}}catch(e){}setTimeout(listen,1000)}
 var cw=document.getElementById('bingo-clearwon');if(cw)cw.onclick=function(){localStorage.removeItem('bingoWon');render()};var pj=document.getElementById('bingo-project');if(pj)pj.onclick=function(){document.getElementById('bingo-screen').style.display='block';big()};
 document.getElementById('bingo-close').onclick=function(){document.getElementById('bingo-screen').style.display='none'};
 document.getElementById('bingo-draw2').onclick=function(){document.getElementById('bingo-draw').click()};
 function big(){document.getElementById('bingo-big').textContent=drawn.length?drawn[drawn.length-1]:'？';document.getElementById('bingo-all').textContent='已抽：'+(drawn.join('、')||'尚未開始')}
 var _auto=auto;auto=function(){_auto();big()};
+function tryRestoreCard(){var name=myName();if(!name||!bingoRecords.length)return;var best=null;bingoRecords.forEach(function(r){if(r.name!==name)return;var m=parseBingoComment(r.comment);if(!m||m.round!==round||!m.card)return;var ms=(r.ms===null||r.ms===undefined)?0:r.ms;if(!best||ms>=best.ms)best={card:m.card,ms:ms,comment:r.comment}});if(!best)return;if(best.comment===localStorage.getItem('bingoLastComment'))return;var localAt=+localStorage.getItem('bingoCardAt')||0;var recFilled=filledCount(best.card),locFilled=filledCount(card);if(recFilled>locFilled||(recFilled>=locFilled&&best.ms>localAt+2000&&serializeCard(best.card)!==serializeCard(card))){card=best.card.slice();save();wasFull=isFullCard(card);localStorage.setItem('bingoLastComment',best.comment);auto();var msg=document.getElementById('bingo-msg');if(msg&&recFilled)msg.textContent='歡迎回來！你的賓果格子已恢復（已填 '+recFilled+' 格），已抽號碼會自動圈起。'}}
+setInterval(tryRestoreCard,1500);
+wasFull=isFullCard(card);
 render();listen();})();
 </script>
 <script>
-(function(){var attendees=[],won=JSON.parse(localStorage.getItem('attWon')||'[]'),excluded=JSON.parse(localStorage.getItem('attExcluded')||'[]'),registered=false;
+(function(){var attendees=[],existingAtt={},won=JSON.parse(localStorage.getItem('attWon')||'[]'),excluded=JSON.parse(localStorage.getItem('attExcluded')||'[]'),registered=false;
 function db(){return window.firebase&&firebase.firestore?firebase.firestore():null}
-function render(){var el=document.getElementById('att-list');if(!el)return;var left=attendees.filter(function(a){return won.indexOf(a)<0&&!excluded.some(function(x){return a.indexOf(x)>=0})});el.textContent='全場名單共 '+attendees.length+' 人（可抽 '+left.length+' 人）：'+(attendees.join('、')||'尚無')}
+var dupTickets=[];function render(){var el=document.getElementById('att-list');if(!el)return;var left=attendees.filter(function(a){return won.indexOf(a)<0&&!excluded.some(function(x){return a.indexOf(x)>=0})});el.textContent='全場名單共 '+attendees.length+' 人（可抽 '+left.length+' 人）：'+(attendees.join('、')||'尚無')+(dupTickets.length?'；⚠ 重複號碼：'+dupTickets.map(function(t){return t+' 號'}).join('、')+'（同號碼只保留先登入的一筆進抽獎名單，請主持人確認另一位是否輸錯號碼）':'')}
 function listen(){var d=db();if(!d){setTimeout(listen,1000);return}
-d.collection('votes').onSnapshot(function(snap){var set={};snap.docs.forEach(function(doc){var v=doc.data();if(v.dish==='__attendee__'&&v.name)set[v.name]=1});attendees=Object.keys(set).sort();render()});
-setInterval(function(){if(registered)return;var who=document.getElementById('id-who');var t=localStorage.getItem('ticketNo');if(who&&t&&who.textContent.indexOf('No.'+t)>=0){registered=true;var name=who.textContent.replace('歡迎，','').trim();d.collection('votes').add({dish:'__attendee__',name:name,comment:'ticket:'+t,createdAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(function(){registered=false})}},1500)}
-var add=document.getElementById('att-add');if(add)add.onclick=function(){var n=document.getElementById('att-name').value.trim(),t=document.getElementById('att-ticket').value.trim();if(!n||!t)return;var d=db();if(d)d.collection('votes').add({dish:'__attendee__',name:'No.'+t+' '+n,comment:'ticket:'+t,createdAt:firebase.firestore.FieldValue.serverTimestamp()});document.getElementById('att-name').value='';document.getElementById('att-ticket').value=''};
+d.collection('votes').onSnapshot(function(snap){var byTicket={},namesByTicket={},noTicket={};snap.docs.forEach(function(doc){var v=doc.data();if(v.dish!=='__attendee__'||!v.name)return;existingAtt[v.name]=1;var m=String(v.comment||'').match(/^ticket:(\d+)$/)||String(v.name).match(/^No\.(\d+)\s/);var ms=v.createdAt&&v.createdAt.toMillis?v.createdAt.toMillis():0;if(!m){noTicket[v.name]=1;return}var t=m[1];namesByTicket[t]=namesByTicket[t]||{};namesByTicket[t][v.name]=1;if(!byTicket[t]||(ms&&(!byTicket[t].ms||ms<byTicket[t].ms)))byTicket[t]={name:v.name,ms:ms}});dupTickets=Object.keys(namesByTicket).filter(function(t){return Object.keys(namesByTicket[t]).length>1}).sort(function(a,b){return a-b});var set={};Object.keys(byTicket).forEach(function(t){set[byTicket[t].name]=1});Object.keys(noTicket).forEach(function(n){set[n]=1});attendees=Object.keys(set).sort(function(a,b){var ma=a.match(/^No\.(\d+)\s/),mb=b.match(/^No\.(\d+)\s/);if(ma&&mb)return ma[1]-mb[1];return a<b?-1:1});render()});
+setInterval(function(){if(registered)return;var who=document.getElementById('id-who');var t=localStorage.getItem('ticketNo');if(who&&t&&who.textContent.indexOf('No.'+t)>=0){registered=true;var name=who.textContent.replace(/^歡迎回來，|^歡迎，/,'').trim();if(existingAtt[name])return;d.collection('votes').add({dish:'__attendee__',name:name,comment:'ticket:'+t,createdAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(function(){registered=false})}},1500)}
+var add=document.getElementById('att-add');if(add)add.onclick=function(){var n=document.getElementById('att-name').value.trim(),raw=document.getElementById('att-ticket').value.trim(),msg=document.getElementById('att-msg');var max=35;try{max=Math.max(1,Math.min(999,Math.round(Number(localStorage.getItem('maxTicketNo')||35))||35))}catch(e){}if(!n){if(msg)msg.textContent='請先輸入暱稱。';return}if(!/^\d+$/.test(raw)||+raw<1||+raw>max){if(msg)msg.textContent='號碼牌是 1–'+max+' 號，請確認後重新輸入';document.getElementById('att-ticket').focus();return}var t=String(+raw);var dup=attendees.some(function(a){return a.indexOf('No.'+t+' ')===0&&a!==('No.'+t+' '+n)});if(dup&&!confirm(t+' 號已經有人使用，你是不是輸錯號碼？\n按「確定」仍加入（同號碼只保留先登入的一筆進抽獎名單，並標示重複供主持人確認），按「取消」重新輸入。'))return;var d=db();if(d)d.collection('votes').add({dish:'__attendee__',name:'No.'+t+' '+n,comment:'ticket:'+t,createdAt:firebase.firestore.FieldValue.serverTimestamp()});if(msg)msg.textContent='已加入 No.'+t+' '+n;document.getElementById('att-name').value='';document.getElementById('att-ticket').value=''};
 var ex=document.getElementById('att-exclude-add');if(ex)ex.onclick=function(){var n=document.getElementById('att-exclude').value.trim();if(n){excluded.push(n);localStorage.setItem('attExcluded',JSON.stringify(excluded));document.getElementById('att-exclude').value='';render()}};var dr=document.getElementById('att-draw');if(dr)dr.onclick=function(){var left=attendees.filter(function(a){return won.indexOf(a)<0&&!excluded.some(function(x){return a.indexOf(x)>=0})});if(!left.length){document.getElementById('att-winner').textContent='名單抽完了';return}var w=left[Math.floor(Math.random()*left.length)];won.push(w);localStorage.setItem('attWon',JSON.stringify(won));document.getElementById('att-winner').innerHTML='🎁 恭喜 '+w+'！';try{var ac=new(window.AudioContext||window.webkitAudioContext)();[523,659,784,1046].forEach(function(f,i){var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.25,ac.currentTime+i*.15);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+i*.15+.35);o.connect(g).connect(ac.destination);o.start(ac.currentTime+i*.15);o.stop(ac.currentTime+i*.15+.4)})}catch(e){}render()};
 setInterval(function(){document.querySelectorAll('.winner-chips li').forEach(function(li){var n=li.textContent.replace(/^\d+/,'').trim();if(n&&excluded.indexOf(n)<0){excluded.push(n);localStorage.setItem('attExcluded',JSON.stringify(excluded));render()}})},2000);
 listen();render();})();
