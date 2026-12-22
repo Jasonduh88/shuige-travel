@@ -968,7 +968,7 @@
         <button class="small-btn danger reset-btn" data-reset="quiz">清除搶答成績</button>
         <button class="small-btn danger reset-btn" data-reset="blessings">清除祝福牆</button>
         <button class="small-btn danger reset-btn" data-reset="votes">清除菜色票數</button>
-        <button class="small-btn danger reset-btn" data-reset="lotto">清除抽獎紀錄</button>
+        <button class="small-btn danger reset-btn" data-reset="lotto">清除第一場抽獎紀錄</button><button class="small-btn danger" id="reset-bingo">清除賓果測試資料</button><button class="small-btn danger" id="reset-happy">清除第二場歡樂抽獎紀錄</button>
         <button class="small-btn danger reset-btn" data-reset="login">清除登入紀錄</button>
       </div>
       <div class="btn-row">
@@ -4463,5 +4463,10 @@ setInterval(function(){document.querySelectorAll('.winner-chips li').forEach(fun
 listen();render();})();
 </script>
 <script>document.getElementById('goto-happy-draw').addEventListener('click',function(){var b=document.querySelector('[data-goto="tongue"]');if(b)b.click();setTimeout(function(){var t=document.getElementById('att-draw');if(t)t.scrollIntoView({behavior:'smooth',block:'center'})},350)});var w=document.getElementById('winner');if(w){w.title='點一下關閉中獎畫面';w.addEventListener('click',function(){w.classList.remove('show')})}</script>
+<script>
+function twoTap(id,label,fn){var b=document.getElementById(id);if(!b)return;var armed=false;b.addEventListener('click',function(){if(!armed){armed=true;b.textContent='再按一次確認'+label;setTimeout(function(){armed=false;b.textContent=label},4000);return}armed=false;b.textContent=label;fn();var d=document.getElementById('reset-done');if(d)d.textContent='本機清除完成（'+label+'）。雲端測試資料請到 Firebase 主控台刪除 scores／blessings／votes。'})}
+twoTap('reset-bingo','清除賓果測試資料',function(){['bingoCard','bingoMarked','bingoWon','bingoStateSent','bingoLastComment','bingoCardAt'].forEach(function(k){localStorage.removeItem(k)});try{if(window.firebase&&firebase.firestore)firebase.firestore().collection('config').doc('voting').set({bingoOpen:false,bingoPhase:'wait',bingoDrawn:[]},{merge:true})}catch(e){}setTimeout(function(){location.reload()},600)});
+twoTap('reset-happy','清除第二場歡樂抽獎紀錄',function(){['attWon','attExcluded'].forEach(function(k){localStorage.removeItem(k)});setTimeout(function(){location.reload()},600)});
+</script>
 </body>
 </html>
