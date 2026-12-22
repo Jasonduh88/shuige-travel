@@ -779,7 +779,7 @@
         <button class="ghost-btn" id="projector-btn">全螢幕投影</button>
       </div>
     </div>
-    <h2 class="sec lotto-title">抽獎轉盤</h2>
+    <h2 class="sec lotto-title">抽獎轉盤（第一場・勤奮獎）</h2>
     <p class="sec-note lotto-note">全場一起倒數，好運落誰家？</p>
     <div class="lotto-stage-box">
       <div class="wheel-wrap">
@@ -798,7 +798,7 @@
         <button class="big-btn red" id="spin-btn">開始抽獎</button>
       </div>
       <div class="btn-row" style="justify-content:center;margin-top:12px">
-        <button class="ghost-btn" id="remove-winner-btn" hidden>移除這位中獎者（不再參加下一抽）</button>
+        <button class="ghost-btn" id="remove-winner-btn" hidden>移除這位中獎者（不再參加下一抽）</button><button class="big-btn" id="goto-happy-draw" style="width:100%;margin-top:10px">✅ 第一場結束 → 前往第二場「歡樂抽獎」（全場）</button>
       </div>
       <div class="winners winners-stage">
         <h3>中獎紀錄</h3>
@@ -4462,5 +4462,6 @@ var ex=document.getElementById('att-exclude-add');if(ex)ex.onclick=function(){va
 setInterval(function(){document.querySelectorAll('.winner-chips li').forEach(function(li){var n=li.textContent.replace(/^\d+/,'').trim();if(n&&excluded.indexOf(n)<0){excluded.push(n);localStorage.setItem('attExcluded',JSON.stringify(excluded));render()}})},2000);
 listen();render();})();
 </script>
+<script>document.getElementById('goto-happy-draw').addEventListener('click',function(){var b=document.querySelector('[data-goto="tongue"]');if(b)b.click();setTimeout(function(){var t=document.getElementById('att-draw');if(t)t.scrollIntoView({behavior:'smooth',block:'center'})},350)});var w=document.getElementById('winner');if(w){w.title='點一下關閉中獎畫面';w.addEventListener('click',function(){w.classList.remove('show')})}</script>
 </body>
 </html>
