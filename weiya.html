@@ -947,7 +947,7 @@
     <p class="sec-note">只有管理者看得到這一頁，來賓只能玩、不能改設定。</p>
     <div class="security-note">
       <b>先說清楚：</b>管理密碼只是防誤觸的簡易門檻，不是真正的資安防護，請不要在這裡放敏感資料。
-      成績、祝福與菜色票選會<b>即時彙整到 Firebase 雲端</b>（大家可讀；成績與票選只能新增，祝福在 1/17 晚上 11:59 截止前可用登入碼修改／刪除自己的，截止後唯讀。沒有帳號系統，靠登入碼比對，不是絕對防護）；題庫與抽獎名單設定保存在這台裝置；菜色清單（含改名、新增、刪除、排序）儲存後會同步到雲端 config/dishes、投票開放開關同步到 config/voting，來賓手機即時套用（需先發布含 dishes 與 voting 的 Firebase config 規則，見下方菜色票選設定）。請在投影主持的那台裝置上設定。
+      成績、祝福與菜色票選會<b>即時彙整到 Firebase 雲端</b>（大家可讀；成績與票選只能新增，祝福在 1/17 晚上 11:59 截止前，只有送出祝福的同一台裝置能修改／刪除自己的（Firebase 匿名登入 uid 綁定，別人手機登入同名也改不了；換手機後不能再改舊祝福，請主持人到 Firebase 主控台處理），截止後唯讀。需在 Firebase 主控台啟用 Authentication 的「匿名」登入方式）；題庫與抽獎名單設定保存在這台裝置；菜色清單（含改名、新增、刪除、排序）儲存後會同步到雲端 config/dishes、投票開放開關同步到 config/voting，來賓手機即時套用（需先發布含 dishes 與 voting 的 Firebase config 規則，見下方菜色票選設定）。請在投影主持的那台裝置上設定。
       <div class="btn-row"><button class="small-btn danger" id="restore-defaults">恢復預設（清除本機設定，回到原始題庫與名單）</button></div>
     </div>
 
@@ -1118,6 +1118,7 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script>
 (function(){
   "use strict";
@@ -1139,6 +1140,7 @@
   var BLESS_DEADLINE_MS = Date.UTC(2027, 0, 17, 15, 59, 0);
   function blessingsClosed(){ return Date.now() >= BLESS_DEADLINE_MS; }
   var myBlessIds = []; /* 本機記住自己送出的雲端祝福 doc id */
+  var myUid = ""; /* Firebase 匿名登入 uid：只有送出祝福的同一台裝置能修改／刪除自己的雲端祝福 */
   var myVotes = []; /* 一人三票本機標記：[{name, dish}]，管理 Reset 可清除 */
   var editingBless = null; /* {id, localIdx, code, from} 修改中 */
 
@@ -2314,16 +2316,19 @@
     });
   });
   function isMyBlessing(b){
-    if (!b || b.sample) return false;
-    if (b.id && myBlessIds.indexOf(b.id) >= 0) return true;
+    if (!b || b.sample || !currentName) return false;
+    /* 同一台裝置換了登入身分，也不能改前一位來賓的祝福 */
+    if (normName(b.from) !== normName(currentName)) return false;
+    /* 雲端祝福：只有送出時同一台裝置（匿名 uid 相同）能改，別人手機登入同名也改不了 */
+    if (b.cloud) return !!(b.ownerUid && myUid && String(b.ownerUid) === myUid);
     return !!(b.code && currentCode && String(b.code) === currentCode);
   }
   function blessItems(){
     var items = cloudBlessings.map(function(b){
-      return {id:b.id || null, code:b.code || "", msg:b.msg, from:b.from, sticker:b.sticker, sample:false, localIdx:null, createdMs:b.createdMs || 0};
+      return {id:b.id || null, code:b.code || "", ownerUid:b.ownerUid || "", cloud:true, msg:b.msg, from:b.from, sticker:b.sticker, sample:false, localIdx:null, createdMs:b.createdMs || 0};
     });
     blessings.forEach(function(b, i){
-      if (!b.sample && !b.sent) items.push({id:b.docId || null, code:b.code || "", msg:b.msg, from:b.from, sticker:b.sticker, sample:false, localIdx:i, createdMs:0});
+      if (!b.sample && !b.sent) items.push({id:b.docId || null, code:b.code || "", ownerUid:b.ownerUid || "", cloud:false, msg:b.msg, from:b.from, sticker:b.sticker, sample:false, localIdx:i, createdMs:0});
     });
     if (!items.length){
       blessings.forEach(function(b, i){
@@ -2420,7 +2425,7 @@
   }
   function startEditBlessing(item){
     if (blessingsClosed() || !isMyBlessing(item)) return;
-    editingBless = {id:item.id || null, localIdx:item.localIdx, code:item.code || currentCode || "", from:item.from};
+    editingBless = {id:item.id || null, localIdx:item.localIdx, code:item.code || currentCode || "", ownerUid:item.ownerUid || myUid || "", from:item.from};
     $("#bless-name").value = item.from;
     $("#bless-name").disabled = true;
     $("#bless-msg").value = item.msg;
@@ -2478,7 +2483,8 @@
         name: String(ed.from || "熱心道親").slice(0, 20),
         text: msg,
         sticker: String(sticker || "lantern"),
-        code: String(ed.code || "")
+        code: String(ed.code || ""),
+        ownerUid: String(ed.ownerUid || myUid || "")
       }).then(function(){
         blessings.forEach(function(b){
           if (b.docId === ed.id){ b.msg = msg; b.sticker = sticker; }
@@ -3141,8 +3147,8 @@
 
   /* ================= Firebase 雲端彙整 =================
      成績 scores / 祝福 blessings / 票選 votes 即時同步到主持人畫面。
-     安全規則：公開可讀、欄位受限；成績與票選只能新增，祝福帶登入碼 code，
-     截止（2027-01-17 23:59 台北）前可修改／刪除自己的，截止後唯讀。 */
+     安全規則：公開可讀、欄位受限；成績與票選只能新增，祝福綁匿名登入 ownerUid，
+     截止（2027-01-17 23:59 台北）前只有送出的同一台裝置可修改／刪除自己的，截止後唯讀。 */
   var firebaseConfig = {
     apiKey: "AIzaSyC-0aqvmJzJHvYeHLvzx3rok_PLB3ejv54",
     authDomain: "shuige-weiya.firebaseapp.com",
@@ -3194,14 +3200,26 @@
       }
     });
   }
+  function ensureAnonAuth(){
+    if (myUid) return Promise.resolve(myUid);
+    if (!window.firebase || !firebase.auth) return Promise.reject(new Error("no-auth"));
+    return firebase.auth().signInAnonymously().then(function(cred){
+      myUid = cred && cred.user ? cred.user.uid : "";
+      return myUid;
+    });
+  }
   function cloudAddBlessing(rec, done){
     if (!db){ if (done) done(false); return; }
-    db.collection("blessings").add({
-      name: String(rec.from || "熱心道親").slice(0, 20),
-      text: blessTrim300(rec.msg || ""),
-      sticker: String(rec.sticker || "lantern"),
-      code: String(rec.code || currentCode || ""),
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    ensureAnonAuth().then(function(uid){
+      if (!uid) throw new Error("no-uid");
+      return db.collection("blessings").add({
+        name: String(rec.from || "熱心道親").slice(0, 20),
+        text: blessTrim300(rec.msg || ""),
+        sticker: String(rec.sticker || "lantern"),
+        code: String(rec.code || currentCode || ""),
+        ownerUid: uid,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
     }).then(function(ref){
       rec.sent = true;
       if (ref && ref.id){
@@ -3220,6 +3238,13 @@
     try {
       firebase.initializeApp(firebaseConfig);
       db = firebase.firestore();
+      if (firebase.auth){
+        firebase.auth().onAuthStateChanged(function(user){
+          myUid = user ? user.uid : "";
+          renderWall();
+        });
+        firebase.auth().signInAnonymously().catch(function(){ /* 主控台未啟用匿名登入時，祝福送出會失敗並提示 */ });
+      }
     } catch(e){ db = null; setCloudState("off"); return; }
     db.collection("scores").onSnapshot(function(snap){
       cloudScores = snap.docs.map(function(d){
@@ -3282,7 +3307,7 @@
     db.collection("blessings").onSnapshot(function(snap){
       cloudBlessings = snap.docs.map(function(d){
         var v = d.data() || {};
-        return {id:d.id, code:String(v.code || ""), from:String(v.name || "熱心道親"), msg:String(v.text || ""),
+        return {id:d.id, code:String(v.code || ""), ownerUid:String(v.ownerUid || ""), from:String(v.name || "熱心道親"), msg:String(v.text || ""),
           sticker:String(v.sticker || "lantern"), createdMs:tsMs(v.createdAt)};
       }).filter(function(b){ return b.msg; })
         .sort(function(a,b){ return b.createdMs - a.createdMs; });
