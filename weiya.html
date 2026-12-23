@@ -733,7 +733,7 @@
       </button>
       <button class="card" data-goto="wall">
         <span class="badge b-plum">福</span>
-        <span><h3>祝福牆</h3><p>寫下你的祝福（最多 300 字），貼上牆，和大家一起迎新年。<br><span class="card-note">★ 你的留言祝福會幫你製作成精美小卡片，供您下載留存喔！</span><br><span id="home-bless-deadline">祝福留言開放到 1/17 下午 3:00，之後關閉留言，早一點上來留言祝福喔！</span><br>喜歡別人的祝福也可以下載收藏喔，每張小卡的裝飾都不一樣！</p></span>
+        <span><h3>祝福牆</h3><p>寫下你的祝福（最多 300 字），貼上牆，和大家一起迎新年。<br><span class="card-note">★ 你的留言祝福會幫你製作成精美小卡片，供您下載留存喔！</span><br><span id="home-bless-deadline">祝福留言開放到 1/17 晚上 11:59，之後關閉留言，早一點上來留言祝福喔！</span><br>喜歡別人的祝福也可以下載收藏喔，每張小卡的裝飾都不一樣！</p></span>
         <span class="go">›</span>
       </button>
       <button class="card" data-goto="vote">
@@ -816,7 +816,7 @@
       <span class="prize-medal" aria-hidden="true">福</span>
       <div>
         <strong id="bless-banner-strong">你的留言祝福會幫你製作成精美小卡片，供您下載留存喔！</strong>
-        <span id="bless-banner-span">祝福留言開放到 1/17 下午 3:00，之後關閉留言，早一點上來留言祝福喔！截止前都可以修改自己的祝福。喜歡別人的祝福也可以下載收藏喔，每張小卡裝飾都不一樣！</span>
+        <span id="bless-banner-span">祝福留言開放到 1/17 晚上 11:59，之後關閉留言，早一點上來留言祝福喔！截止前都可以修改自己的祝福。喜歡別人的祝福也可以下載收藏喔，每張小卡裝飾都不一樣！</span>
       </div>
     </div>
     <div class="panel" id="bless-form-panel">
@@ -947,7 +947,7 @@
     <p class="sec-note">只有管理者看得到這一頁，來賓只能玩、不能改設定。</p>
     <div class="security-note">
       <b>先說清楚：</b>管理密碼只是防誤觸的簡易門檻，不是真正的資安防護，請不要在這裡放敏感資料。
-      成績、祝福與菜色票選會<b>即時彙整到 Firebase 雲端</b>（大家可讀；成績與票選只能新增，祝福在 1/17 下午 3:00 截止前可用登入碼修改／刪除自己的，截止後唯讀。沒有帳號系統，靠登入碼比對，不是絕對防護）；題庫與抽獎名單設定保存在這台裝置；菜色清單（含改名、新增、刪除、排序）儲存後會同步到雲端 config/dishes、投票開放開關同步到 config/voting，來賓手機即時套用（需先發布含 dishes 與 voting 的 Firebase config 規則，見下方菜色票選設定）。請在投影主持的那台裝置上設定。
+      成績、祝福與菜色票選會<b>即時彙整到 Firebase 雲端</b>（大家可讀；成績與票選只能新增，祝福在 1/17 晚上 11:59 截止前可用登入碼修改／刪除自己的，截止後唯讀。沒有帳號系統，靠登入碼比對，不是絕對防護）；題庫與抽獎名單設定保存在這台裝置；菜色清單（含改名、新增、刪除、排序）儲存後會同步到雲端 config/dishes、投票開放開關同步到 config/voting，來賓手機即時套用（需先發布含 dishes 與 voting 的 Firebase config 規則，見下方菜色票選設定）。請在投影主持的那台裝置上設定。
       <div class="btn-row"><button class="small-btn danger" id="restore-defaults">恢復預設（清除本機設定，回到原始題庫與名單）</button></div>
     </div>
 
@@ -1135,8 +1135,8 @@
   var votePending = {};
   var votePendingAt = {}; /* 本機剛投、雲端未回來的票時間戳，同票決勝用 */
   var cloudVotesLoaded = false, voteNotice = "";
-  /* 祝福截止：2027-01-17 15:00（Asia/Taipei）＝ UTC 07:00，之後唯讀 */
-  var BLESS_DEADLINE_MS = Date.UTC(2027, 0, 17, 7, 0, 0);
+  /* 祝福截止：2027-01-17 23:59（Asia/Taipei）＝ UTC 15:59，之後唯讀 */
+  var BLESS_DEADLINE_MS = Date.UTC(2027, 0, 17, 15, 59, 0);
   function blessingsClosed(){ return Date.now() >= BLESS_DEADLINE_MS; }
   var myBlessIds = []; /* 本機記住自己送出的雲端祝福 doc id */
   var myVotes = []; /* 一人三票本機標記：[{name, dish}]，管理 Reset 可清除 */
@@ -2395,16 +2395,16 @@
     if (strong && span){
       if (closed){
         strong.textContent = "祝福留言已截止，謝謝大家的祝福，小卡仍可下載留存。";
-        span.textContent = "留言已於 1/17 下午 3:00 關閉，現在可以慢慢觀看大家的祝福，把精美小卡片下載留存喔！喜歡別人的祝福也可以下載收藏喔，每張小卡裝飾都不一樣！";
+        span.textContent = "留言已於 1/17 晚上 11:59 關閉，現在可以慢慢觀看大家的祝福，把精美小卡片下載留存喔！喜歡別人的祝福也可以下載收藏喔，每張小卡裝飾都不一樣！";
       } else {
         strong.textContent = "你的留言祝福會幫你製作成精美小卡片，供您下載留存喔！";
-        span.textContent = "祝福留言開放到 1/17 下午 3:00，之後關閉留言，早一點上來留言祝福喔！截止前都可以修改自己的祝福。喜歡別人的祝福也可以下載收藏喔，每張小卡裝飾都不一樣！";
+        span.textContent = "祝福留言開放到 1/17 晚上 11:59，之後關閉留言，早一點上來留言祝福喔！截止前都可以修改自己的祝福。喜歡別人的祝福也可以下載收藏喔，每張小卡裝飾都不一樣！";
       }
     }
     var homeLine = $("#home-bless-deadline");
     if (homeLine) homeLine.textContent = closed
       ? "祝福留言已截止，謝謝大家的祝福，小卡仍可下載留存。"
-      : "祝福留言開放到 1/17 下午 3:00，之後關閉留言，早一點上來留言祝福喔！";
+      : "祝福留言開放到 1/17 晚上 11:59，之後關閉留言，早一點上來留言祝福喔！";
     var form = $("#bless-form-panel");
     if (form) form.hidden = closed;
     if (closed && editingBless) cancelEditBlessing();
@@ -2430,7 +2430,7 @@
     $("#bless-btn").textContent = "儲存修改";
     $("#bless-edit-cancel").hidden = false;
     var st = $("#bless-status");
-    if (st) st.textContent = "正在修改你的祝福，改好文字或貼圖後按「儲存修改」。截止（1/17 下午 3:00）前都可以再改。";
+    if (st) st.textContent = "正在修改你的祝福，改好文字或貼圖後按「儲存修改」。截止（1/17 晚上 11:59）前都可以再改。";
     $("#bless-form-panel").scrollIntoView({behavior:"smooth", block:"start"});
     $("#bless-msg").focus();
   }
@@ -2442,7 +2442,7 @@
       if (item.id) myBlessIds = myBlessIds.filter(function(x){ return x !== item.id; });
       if (editingBless && editingBless.id === item.id && editingBless.localIdx === item.localIdx) cancelEditBlessing();
       saveState(); renderWall();
-      if (st) st.textContent = "你的祝福已刪除。想再留言的話，截止（1/17 下午 3:00）前都可以重新貼上。";
+      if (st) st.textContent = "你的祝福已刪除。想再留言的話，截止（1/17 晚上 11:59）前都可以重新貼上。";
     }
     if (item.id && db){
       if (btn){ btn.disabled = true; btn.textContent = "刪除中…"; }
@@ -2468,7 +2468,7 @@
         if (st) st.textContent = "✓ 祝福已更新，大家都看得到新版，也可以下載小卡留念。";
         confetti(50);
       } else if (st){
-        st.textContent = "修改沒有送出，可能是網路不穩或已過截止時間（1/17 下午 3:00），內容還在編輯框裡，請再試一次。";
+        st.textContent = "修改沒有送出，可能是網路不穩或已過截止時間（1/17 晚上 11:59），內容還在編輯框裡，請再試一次。";
       }
       renderWall();
     }
@@ -2514,7 +2514,7 @@
     if (st) st.textContent = "祝福送出中…";
     cloudAddBlessing(rec, function(ok){
       if (st) st.textContent = ok
-        ? "✓ 祝福已貼上牆，大家都看得到。截止（1/17 下午 3:00）前可以修改自己的祝福，也別忘了下載精美小卡片留存喔！"
+        ? "✓ 祝福已貼上牆，大家都看得到。截止（1/17 晚上 11:59）前可以修改自己的祝福，也別忘了下載精美小卡片留存喔！"
         : "網路不穩，祝福先貼在這台裝置，連線恢復後請再貼一次。";
       renderWall();
     });
@@ -3142,7 +3142,7 @@
   /* ================= Firebase 雲端彙整 =================
      成績 scores / 祝福 blessings / 票選 votes 即時同步到主持人畫面。
      安全規則：公開可讀、欄位受限；成績與票選只能新增，祝福帶登入碼 code，
-     截止（2027-01-17 15:00 台北）前可修改／刪除自己的，截止後唯讀。 */
+     截止（2027-01-17 23:59 台北）前可修改／刪除自己的，截止後唯讀。 */
   var firebaseConfig = {
     apiKey: "AIzaSyC-0aqvmJzJHvYeHLvzx3rok_PLB3ejv54",
     authDomain: "shuige-weiya.firebaseapp.com",
