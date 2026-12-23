@@ -1390,8 +1390,15 @@
   var quizState = "start"; /* start / playing / final / blocked */
   /* 答題中手機一頁專注模式：body.quiz-playing 時隱藏頁首/選單/橫幅/排行榜（CSS 處理），離開答題即恢復 */
   function setQuizPlaying(on){
+    var wasPlaying = document.body.classList.contains("quiz-playing");
     document.body.classList.toggle("quiz-playing", !!on);
-    if (on){ window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; }
+    /* 只在「開始答題」那一刻定位一次：手機專注模式回頂部一頁看完；
+       網頁版把題目區捲到畫面頂端。之後每一題換題不再捲動，
+       避免答完自動跳回最上面、還要拉下來找題目拖慢搶答。 */
+    if (on && !wasPlaying){
+      if (window.innerWidth <= 820){ window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; }
+      else if (quizPanel) quizPanel.scrollIntoView({block:"start"});
+    }
   }
   var quizResults = (saved && validResults(saved.quizResults)) ? deepCopy(saved.quizResults) : [];
   /* 一人一次：本機已作答紀錄（姓名＋登入碼＋成績），管理 Reset 可清除 */
@@ -1626,7 +1633,7 @@
         else { fb.textContent = "答錯了，正確答案是「" + item.answer + "」"; fb.className = "feedback bad"; }
         $("#quiz-panel .score").textContent = "答對 " + correctCount + " 題・" + score + " 分";
         $("#quiz-panel .progress i").style.width = ((qIdx+1)/total*100) + "%";
-        var next = $("#quiz-next"); next.hidden = false; next.focus();
+        var next = $("#quiz-next"); next.hidden = false; try { next.focus({preventScroll:true}); } catch(e){}
       });
     });
     $("#quiz-next").addEventListener("click", function(){
