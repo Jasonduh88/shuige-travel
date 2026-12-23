@@ -566,8 +566,8 @@
     .hero .meta{font-size:16px;line-height:1.7}
     .hero .slogan{font-size:14.5px}
     .rule{margin:8px auto}
-    nav.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 6px;margin:12px -12px 0;flex-wrap:nowrap}
-    body.is-admin nav.tabs{grid-template-columns:repeat(6,1fr)}
+    nav.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:6px;padding:10px 6px;margin:12px -12px 0;flex-wrap:nowrap}
+    body.is-admin nav.tabs{grid-template-columns:repeat(auto-fit,minmax(58px,1fr))}
     body.is-admin nav.tabs button{font-size:13.5px}
     nav.tabs button{font-size:15px;padding:8px 2px;min-height:48px;white-space:nowrap;border-width:1.5px}
     .view{padding-top:20px}
@@ -662,6 +662,19 @@
   @keyframes bingoFlash{50%{filter:brightness(1.45)}}
   #bingo-win-banner{display:none;text-align:center;background:linear-gradient(135deg,#c0392b,#e67e22);color:#fff;border-radius:18px;padding:18px 14px;margin:14px auto;max-width:640px;font-weight:900;font-size:clamp(26px,6vw,38px);line-height:1.35;box-shadow:0 8px 24px rgba(192,57,43,.45);animation:bingoFlash .6s steps(2,start) infinite}
   #bingo-win-banner small{display:block;font-size:clamp(17px,4vw,21px);margin-top:6px}
+  /* 獨立遊戲區開關：主持人開啟前，來賓看不到選單與首頁卡片（管理者永遠看得到） */
+  nav.tabs button[data-game],.card[data-game]{display:none!important}
+  body.game-bingo-on nav.tabs button[data-game="bingo"],body.game-bingo-on .card[data-game="bingo"],
+  body.game-tongue-on nav.tabs button[data-game="tongue"],body.game-tongue-on .card[data-game="tongue"],
+  body.game-rhythm-on nav.tabs button[data-game="rhythm"],body.game-rhythm-on .card[data-game="rhythm"],
+  body.is-admin nav.tabs button[data-game],body.is-admin .card[data-game]{display:block!important}
+  body.is-admin .card[data-game]{display:flex!important}
+  .card[data-game]{display:none}
+  body.game-bingo-on .card[data-game="bingo"],body.game-tongue-on .card[data-game="tongue"],body.game-rhythm-on .card[data-game="rhythm"]{display:flex!important}
+  nav.tabs button[data-game="any"],.card[data-game="any"]{display:none!important}
+  body.game-any-on nav.tabs button[data-game="any"],body.is-admin nav.tabs button[data-game="any"]{display:block!important}
+  body.game-any-on .card[data-game="any"],body.is-admin .card[data-game="any"]{display:flex!important}
+  .game-hero{border:3px solid var(--gold);background:linear-gradient(160deg,#fffaf0,#fdf3d8)}
 </style>
 </head>
 <body>
@@ -724,6 +737,7 @@
     <button role="tab" data-view="lotto" aria-selected="false">抽獎轉盤</button>
     <button role="tab" data-view="wall" aria-selected="false">祝福牆</button>
     <button role="tab" data-view="vote" aria-selected="false">菜色票選</button>
+    <button role="tab" data-view="games" data-game="any" aria-selected="false">🎮 遊戲專區</button>
     <button role="tab" data-view="admin" aria-selected="false" class="admin-only">管理</button>
   </nav>
 
@@ -750,9 +764,9 @@
         <span><h3>菜色人氣票選</h3><p>一人三票，投給你最愛的三道菜！<br><span class="prize">★ 菜色人氣前三名，我們會頒獎給提供菜色的人喔！</span><br>同一道只能投 1 票，投票時還可以留言鼓勵、幫提供菜色的人打氣加油！<br><span class="card-note" id="home-vote-status">先品嚐再投票！主持人開放後就可以投票囉，慢慢品嚐～</span></p></span>
         <span class="go">›</span>
       </button>
-      <button class="card" data-goto="tongue">
-        <span class="badge b-green">繞</span>
-        <span><h3>更多小遊戲・繞口令挑戰</h3><p>唸繞口令計時挑戰，唸得又快又順就贏！之後新遊戲也會加在這裡。</p></span>
+      <button class="card game-hero" data-goto="games" data-game="any">
+        <span class="badge b-red">遊</span>
+        <span><h3>🎮 遊戲專區</h3><p>賓果遊戲與主持人開啟的小遊戲都在這裡，進來看看今天玩什麼！</p></span>
         <span class="go">›</span>
       </button>
     </div>
@@ -814,6 +828,15 @@
         <div id="winners-list"><span class="empty">還沒有人中獎，好運在路上。</span></div>
       </div>
     </div>
+<div class="panel rhythm-admin-only" style="margin-top:16px;display:none">
+<h3>🎁 歡樂抽獎（第二場・全場）</h3>
+<p class="note">第一場「勤奮獎」用抽獎轉盤名單（入班超過 8 個月的班員）；這一場「歡樂抽獎」是現場所有人：手機登入的自動進名單，沒手機的由主持人在這裡手動加入（暱稱＋號碼牌）。</p>
+<div class="btn-row"><input id="att-name" placeholder="暱稱" style="flex:1;padding:10px"><input id="att-ticket" type="number" placeholder="號碼牌" min="1" max="35" step="1" inputmode="numeric" style="width:110px;padding:10px"><button class="big-btn" id="att-add">加入名單</button></div><p id="att-msg" class="note" aria-live="polite"></p>
+<div class="btn-row"><input id="att-exclude" placeholder="勤奮獎得主姓名（已得獎，不再抽）" style="flex:1;padding:10px"><button class="small-btn" id="att-exclude-add">加入排除</button></div><p id="att-list" class="note">名單載入中…</p>
+<div style="position:relative;width:min(92vw,520px);margin:14px auto"><div style="position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:40px;z-index:2">▼</div><canvas id="att-wheel" width="720" height="720" style="width:100%;height:auto;display:block"></canvas></div>
+<button class="big-btn red" id="att-draw" style="width:100%">🎡 歡樂抽獎：轉盤抽一位</button>
+<p id="att-winner" style="text-align:center;font-size:32px;font-weight:900;color:#c0392b"></p>
+</div>
   </section>
 
   <!-- 祝福牆 -->
@@ -894,11 +917,36 @@
 
 
 
+  <!-- 遊戲專區（主持人開關控制各遊戲是否出現） -->
+  <section class="view" id="view-games">
+    <button class="back-home" data-goto="home">‹ 回首頁</button>
+    <h2 class="sec">🎮 遊戲專區</h2>
+    <p class="sec-note">主持人開啟的遊戲會出現在這裡，點進去就能玩！</p>
+    <div class="cards">
+      <button class="card game-hero" data-goto="bingo" data-game="bingo">
+        <span class="badge b-red">賓</span>
+        <span><h3>🎱 賓果遊戲（最重要）</h3><p>填好 1–25 格，主持人抽號自動圈起，連成 3 條線按「我連線了」喊賓果，先按先贏，名次即時公布！</p></span>
+        <span class="go">›</span>
+      </button>
+      <button class="card" data-goto="tongue" data-game="tongue">
+        <span class="badge b-green">繞</span>
+        <span><h3>🗣 繞口令挑戰</h3><p>主持人出題，唸得又快又順就贏！</p></span>
+        <span class="go">›</span>
+      </button>
+      <button class="card" data-goto="rhythm" data-game="rhythm">
+        <span class="badge b-gold">節</span>
+        <span><h3>🎵 節奏挑戰</h3><p>主持人出題，跟著音樂節奏唸出亮起來的圖！</p></span>
+        <span class="go">›</span>
+      </button>
+    </div>
+    <p class="note" id="games-empty" style="text-align:center;font-weight:800">遊戲準備中，等主持人開啟喔！</p>
+  </section>
+
   <!-- 繞口令挑戰 -->
   <section class="view" id="view-tongue">
-    <button class="back-home" data-goto="home">‹ 回首頁</button>
+    <button class="back-home" data-goto="games">‹ 回遊戲專區</button>
     <h2 class="sec">繞口令挑戰</h2>
-    <p class="sec-note">選一句繞口令，按「開始」後大聲唸出來，唸完馬上按「唸完了」。唸得又快又順就贏！之後想到新小遊戲，也會加在這個入口。</p>
+    <p class="sec-note">選一句繞口令，按「開始」後大聲唸出來，唸完馬上按「唸完了」。唸得又快又順就贏！</p>
     <div class="panel">
       <div class="phrase-chips" id="phrase-chips"></div>
       <p class="tongue-phrase" id="tongue-phrase"></p>
@@ -910,13 +958,27 @@
       <p class="feedback" id="tongue-result" aria-live="polite"></p>
       <div id="tongue-records"></div>
     </div>
-    <div class="panel rhythm-admin-only" style="margin-top:16px;display:none">
+</section>
+
+  <!-- 節奏挑戰（獨立區，主持人開關） -->
+  <section class="view" id="view-rhythm">
+    <button class="back-home" data-goto="games">‹ 回遊戲專區</button>
+    <h2 class="sec">節奏挑戰</h2>
+    <p class="sec-note">開聲音，跟著音樂節奏唸出亮起來的圖，唸錯就笑一笑重來！</p>
+    <div class="panel">
       <h3>🎵 節奏挑戰（管理者開啟）・單槓鋼彈南港</h3>
       <p class="note">開聲音，跟著音樂節奏唸出亮起來的圖：單槓、鋼彈、南港。唸錯就笑一笑重來！</p>
       <select id="rhythm-theme" style="width:100%;padding:10px;font-size:16px;border-radius:10px;margin:8px 0"><option value="0">拗口版：單槓・鋼彈・南港</option><option value="1">顏色版：紅・橘・黃</option><option value="2">動物版：貓・狗・羊</option><option value="3">蔬食版：湯圓・佛跳牆・大阪燒</option><option value="4">台灣版：淡水・關渡・林口</option><option value="5">數字版：四・十・十四</option></select><div id="rhythm-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0"></div>
       <p id="rhythm-say" style="text-align:center;font-size:28px;font-weight:800;min-height:40px;color:#c0392b"></p>
       <button class="big-btn red" id="rhythm-start" style="width:100%">開始節奏挑戰（配音樂）</button>
     </div>
+  </section>
+
+  <!-- 賓果遊戲（獨立區，主持人開關） -->
+  <section class="view" id="view-bingo">
+    <button class="back-home" data-goto="games">‹ 回遊戲專區</button>
+    <h2 class="sec">賓果遊戲</h2>
+    <p class="sec-note">填好 1–25 格，主持人抽號自動圈起，連成 3 條線按「我連線了」喊賓果，先按先贏！</p>
   <div id="bingo-marquee" role="alert"><span class="track" id="bingo-marquee-text"></span></div>
   <div id="bingo-screen" style="display:none;position:fixed;inset:0;background:#fff8ec;z-index:9999;padding:24px;text-align:center">
 <h2 style="font-size:36px">🎱 賓果抽號</h2>
@@ -941,16 +1003,7 @@
 <div id="bingo-winners" style="margin:12px 0"></div>
 <p class="note">玩法：主持人開啟填號後，點一個空格就自動填入下一個數字（1、2、3…一直到 25），點已填的格子可以取消重填；填到一半不想慢慢點，按「全部補滿」系統會把剩下的數字隨機填入空格，保證 25 格填滿不重複。主持人抽號後，你的格子有該號碼就自動圈起，連成 3 條線按喊賓果。</p>
 <p class="feedback" id="bingo-msg"></p></div>
-<div class="panel rhythm-admin-only" style="margin-top:16px;display:none">
-<h3>🎁 歡樂抽獎（第二場・全場）</h3>
-<p class="note">第一場「勤奮獎」用抽獎轉盤名單（入班超過 8 個月的班員）；這一場「歡樂抽獎」是現場所有人：手機登入的自動進名單，沒手機的由主持人在這裡手動加入（暱稱＋號碼牌）。</p>
-<div class="btn-row"><input id="att-name" placeholder="暱稱" style="flex:1;padding:10px"><input id="att-ticket" type="number" placeholder="號碼牌" min="1" max="35" step="1" inputmode="numeric" style="width:110px;padding:10px"><button class="big-btn" id="att-add">加入名單</button></div><p id="att-msg" class="note" aria-live="polite"></p>
-<div class="btn-row"><input id="att-exclude" placeholder="勤奮獎得主姓名（已得獎，不再抽）" style="flex:1;padding:10px"><button class="small-btn" id="att-exclude-add">加入排除</button></div><p id="att-list" class="note">名單載入中…</p>
-<div style="position:relative;width:min(92vw,520px);margin:14px auto"><div style="position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:40px;z-index:2">▼</div><canvas id="att-wheel" width="720" height="720" style="width:100%;height:auto;display:block"></canvas></div>
-<button class="big-btn red" id="att-draw" style="width:100%">🎡 歡樂抽獎：轉盤抽一位</button>
-<p id="att-winner" style="text-align:center;font-size:32px;font-weight:900;color:#c0392b"></p>
-</div>
-</section>
+  </section>
 
   <!-- 管理介面 -->
   <section class="view" id="view-admin">
@@ -963,6 +1016,26 @@
       <div class="btn-row"><button class="small-btn danger" id="restore-defaults">恢復預設（清除本機設定，回到原始題庫與名單）</button></div>
     </div>
 
+
+    <div class="panel admin-sec">
+      <h3>🎮 遊戲區開關（主持人控制）</h3>
+      <p class="note">賓果、繞口令、節奏挑戰各是獨立區。關閉時來賓完全看不到選單和首頁卡片（不先洩梗），你開啟後來賓手機即時出現。預設：賓果開啟、繞口令與節奏挑戰關閉；會場上不玩就保持關閉。</p>
+      <div class="btn-row">
+        <button class="big-btn" id="game-toggle-bingo" style="flex:1">🎱 賓果：載入中</button>
+        <button class="big-btn" id="game-toggle-tongue" style="flex:1">🗣 繞口令：載入中</button>
+        <button class="big-btn" id="game-toggle-rhythm" style="flex:1">🎵 節奏：載入中</button>
+      </div>
+      <p class="note" id="game-toggle-status" aria-live="polite"></p>
+      <h4 style="margin:18px 0 6px">🗣 繞口令出題（管理端設定）</h4>
+      <p class="note">一行一題，儲存後即時同步到來賓手機。</p>
+      <textarea id="admin-tongue-phrases" style="min-height:110px" placeholder="一行一題繞口令"></textarea>
+      <div class="btn-row"><button class="big-btn" id="admin-tongue-save" style="flex:1">儲存繞口令題目</button></div>
+      <h4 style="margin:18px 0 6px">🎵 節奏挑戰出題（管理端設定）</h4>
+      <p class="note">一行一組，格式：主題：詞1、詞2、詞3（例如「蔬食版：湯圓、佛跳牆、大阪燒」），儲存後即時同步。</p>
+      <textarea id="admin-rhythm-sets" style="min-height:140px" placeholder="主題：詞1、詞2、詞3"></textarea>
+      <div class="btn-row"><button class="big-btn" id="admin-rhythm-save" style="flex:1">儲存節奏題目</button></div>
+      <p class="note" id="game-questions-status" aria-live="polite"></p>
+    </div>
 
     <div class="panel admin-sec">
       <h3>號碼牌設定</h3>
@@ -1271,6 +1344,8 @@
   function showView(name){
     if (name === "lotto" && role !== "admin"){ showLockToast(); return; }
     if (name === "admin" && role !== "admin") name = "home";
+    if ((name === "bingo" || name === "tongue" || name === "rhythm") && role !== "admin" &&
+        !(window.__gameState && window.__gameState[name])) name = "home";
     /* 抽獎轉盤是獨立投影操作畫面：隱藏頁首、身分列與選單，只留大轉盤 */
     document.body.classList.toggle("lotto-stage", name === "lotto");
     document.body.classList.toggle("quiz-playing", name === "quiz" && typeof quizState !== "undefined" && quizState === "playing");
@@ -1861,2634 +1936,8 @@
       syncProjectorBtn();
     }
   });
-  function renderWinners(){
-    var html = winners.length
-      ? '<ol class="winner-chips">' + winners.map(function(w,i){ return "<li><b>" + (i+1) + "</b>" + esc(w) + "</li>"; }).join("") + "</ol>"
-      : '<span class="empty">還沒有人中獎，好運在路上。</span>';
-    $("#winners-list").innerHTML = html;
-    var adminBox = $("#admin-winners-list");
-    if (adminBox) adminBox.innerHTML = html;
-  }
-  /* ================= 抽獎音效（Web Audio 合成，不需外部音檔） ================= */
-  var soundOn = !(saved && saved.soundOn === false);
-  var audioCtx = null, masterGain = null, noiseBuffer = null;
-  function syncSoundBtn(){
-    var b = $("#sound-btn");
-    if (!b) return;
-    b.textContent = soundOn ? "🔊 音效開" : "🔇 音效關";
-    b.setAttribute("aria-pressed", soundOn ? "true" : "false");
-  }
-  function ensureAudio(){
-    if (!soundOn) return null;
-    try {
-      if (!audioCtx){
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return null;
-        audioCtx = new AC();
-        masterGain = audioCtx.createGain();
-        masterGain.gain.value = 0.9;
-        masterGain.connect(audioCtx.destination);
-        var len = audioCtx.sampleRate * 2;
-        noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-        var data = noiseBuffer.getChannelData(0);
-        for (var i=0;i<len;i++) data[i] = Math.random()*2 - 1;
-      }
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      return audioCtx;
-    } catch(e){ return null; }
-  }
-  /* 轉盤滴滴聲：指針每經過一格響一下，轉速漸慢、滴聲自然漸慢 */
-  function playTick(strength){
-    var ac = ensureAudio(); if (!ac) return;
-    try {
-      var t = ac.currentTime;
-      var osc = ac.createOscillator(), g = ac.createGain();
-      osc.type = "square";
-      osc.frequency.setValueAtTime(1150 + strength*450, t);
-      osc.frequency.exponentialRampToValueAtTime(720, t + 0.035);
-      g.gain.setValueAtTime(0.05 + strength*0.05, t);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
-      osc.connect(g); g.connect(masterGain);
-      osc.start(t); osc.stop(t + 0.05);
-    } catch(e){}
-  }
-  function playNote(freq, startAt, dur, vol){
-    var ac = audioCtx; if (!ac) return;
-    [1, 2, 3].forEach(function(h, hi){
-      var osc = ac.createOscillator(), g = ac.createGain();
-      osc.type = hi === 0 ? "triangle" : "sine";
-      osc.frequency.value = freq * h;
-      var v = vol / (hi + 1);
-      g.gain.setValueAtTime(0.0001, startAt);
-      g.gain.exponentialRampToValueAtTime(v, startAt + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, startAt + dur);
-      osc.connect(g); g.connect(masterGain);
-      osc.start(startAt); osc.stop(startAt + dur + 0.05);
-    });
-  }
-  /* 一次拍手：短促噪聲經帶通濾波，隨機左右聲道 */
-  function playClap(startAt, vol){
-    var ac = audioCtx; if (!ac || !noiseBuffer) return;
-    var src = ac.createBufferSource(); src.buffer = noiseBuffer;
-    src.playbackRate.value = 0.9 + Math.random()*0.25;
-    var bp = ac.createBiquadFilter(); bp.type = "bandpass";
-    bp.frequency.value = 1100 + Math.random()*900; bp.Q.value = 1.1;
-    var g = ac.createGain();
-    g.gain.setValueAtTime(0.0001, startAt);
-    g.gain.exponentialRampToValueAtTime(vol, startAt + 0.008);
-    g.gain.exponentialRampToValueAtTime(0.0001, startAt + 0.09 + Math.random()*0.05);
-    src.connect(bp); bp.connect(g);
-    if (ac.createStereoPanner){
-      var pan = ac.createStereoPanner();
-      pan.pan.value = Math.random()*1.4 - 0.7;
-      g.connect(pan); pan.connect(masterGain);
-    } else {
-      g.connect(masterGain);
-    }
-    src.start(startAt, Math.random()*1.2); src.stop(startAt + 0.18);
-  }
-  /* 中獎公布：燈燈燈登～上行音階＋拍手鼓掌歡呼（頒獎畫面共用） */
-  function playWinnerSound(){
-    var ac = ensureAudio(); if (!ac) return;
-    try {
-      var t = ac.currentTime + 0.02;
-      /* 燈、燈、燈、登～（C5 E5 G5 C6） */
-      playNote(523.25, t,        0.30, 0.30);
-      playNote(659.25, t + 0.17, 0.30, 0.30);
-      playNote(783.99, t + 0.34, 0.30, 0.32);
-      playNote(1046.5, t + 0.55, 1.15, 0.38);
-      playNote(1318.5, t + 0.72, 0.80, 0.16);
-      playNote(1568.0, t + 0.90, 0.70, 0.12);
-      /* 歡呼底噪：濾波噪聲漸強再漸弱，像全場歡呼 */
-      if (noiseBuffer){
-        var cheer = ac.createBufferSource(); cheer.buffer = noiseBuffer; cheer.loop = true;
-        var cf = ac.createBiquadFilter(); cf.type = "bandpass";
-        cf.frequency.setValueAtTime(650, t + 0.45);
-        cf.frequency.linearRampToValueAtTime(1050, t + 1.1);
-        cf.frequency.linearRampToValueAtTime(750, t + 2.4);
-        cf.Q.value = 0.55;
-        var cg = ac.createGain();
-        cg.gain.setValueAtTime(0.0001, t + 0.45);
-        cg.gain.exponentialRampToValueAtTime(0.10, t + 0.95);
-        cg.gain.exponentialRampToValueAtTime(0.0001, t + 2.7);
-        cheer.connect(cf); cf.connect(cg); cg.connect(masterGain);
-        cheer.start(t + 0.45); cheer.stop(t + 2.8);
-      }
-      /* 拍手鼓掌：約 80 下，密度由密漸疏 */
-      var clapT = t + 0.5;
-      for (var i=0;i<80;i++){
-        playClap(clapT, 0.10 + Math.random()*0.16);
-        clapT += 0.012 + Math.random()*0.045 + i*0.00035;
-        if (clapT > t + 2.9) break;
-      }
-    } catch(e){}
-  }
-  syncSoundBtn();
-  $("#sound-btn").addEventListener("click", function(){
-    soundOn = !soundOn;
-    syncSoundBtn();
-    saveState();
-    if (soundOn){
-      var ac = ensureAudio();
-      if (ac) playNote(783.99, ac.currentTime + 0.02, 0.35, 0.22);
-    }
-  });
-  $("#remove-winner-btn").addEventListener("click", function(){
-    if (!lastWinner) return;
-    var i = names.indexOf(lastWinner);
-    if (i >= 0) names.splice(i,1);
-    lastWinner = null; this.hidden = true;
-    saveState(); syncNamesUI(); drawWheel();
-  });
-  $("#spin-btn").addEventListener("click", function(){
-    if (role !== "admin" || spinning || !names.length) return;
-    spinning = true; lastWinner = null;
-    ensureAudio(); /* 在使用者點擊當下啟動音訊，iOS 才有聲音 */
-    $("#winner").classList.remove("show"); $("#remove-winner-btn").hidden = true;
-    syncNamesUI();
-    var winnerIdx = Math.floor(Math.random() * names.length);
-    var arc = Math.PI*2 / names.length;
-    var target = -Math.PI/2 - winnerIdx*arc - arc/2;
-    while (target < rotation + Math.PI*2*5) target += Math.PI*2;
-    var from = rotation, startT = null, dur = 5200;
-    var lastTickSeg = Math.floor(rotation / arc);
-    function frame(t){
-      if (!startT) startT = t;
-      var p = Math.min(1, (t - startT)/dur);
-      var ease = 1 - Math.pow(1-p, 4);
-      rotation = from + (target - from) * ease;
-      drawWheel();
-      var seg = Math.floor(rotation / arc);
-      if (seg !== lastTickSeg){ lastTickSeg = seg; playTick(1 - p); }
-      if (p < 1){ requestAnimationFrame(frame); return; }
-      spinning = false;
-      lastWinner = names[winnerIdx];
-      winners.push(lastWinner); renderWinners();
-      $("#winner-name").textContent = lastWinner;
-      $("#winner").classList.add("show");
-      confetti(220);
-      playWinnerSound();
-      if (autoRemove){
-        names.splice(winnerIdx, 1);
-        lastWinner = null;
-        setTimeout(drawWheel, 900);
-      } else {
-        $("#remove-winner-btn").hidden = false;
-      }
-      saveState();
-      syncNamesUI();
-    }
-    requestAnimationFrame(frame);
-  });
-  syncNamesUI(); drawWheel(); renderWinners();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawWheel);
-
-  /* ================= 祝福牆 ================= */
-  var DEFAULT_BLESSINGS = [
-    {msg:"新年平安健康，闔家吉祥！", from:"全體道親", sample:true, sticker:"lantern"},
-    {msg:"感恩一年來的陪伴，道業精進、福慧增長。", from:"尾牙籌備組", sample:true, sticker:"heart"},
-    {msg:"羊年行大運，三「羊」開泰、喜氣羊羊！", from:"祝福牆範例", sample:true, sticker:"ingot"},
-    {msg:"吃得飽、睡得好，天天都是好日子。", from:"祝福牆範例", sample:true, sticker:"orange"}
-  ];
-  var blessings = (saved && validBlessings(saved.blessings)) ? deepCopy(saved.blessings) : deepCopy(DEFAULT_BLESSINGS);
-  /* 舊裝置本機存的舊生肖範例，換成羊年版（只換範例，不動使用者自己的祝福） */
-  blessings.forEach(function(b){
-    if (b && b.sample && typeof b.msg === "string" && b.msg.indexOf("\u99ac\u5e74") >= 0){
-      b.msg = "羊年行大運，三「羊」開泰、喜氣羊羊！";
-    }
-  });
-  /* 懶得打字範例：6 款羊年諧音祝福（每款都在 300 字內），點選帶入輸入框可再修改 */
-  var QUICK = [
-    {label:"修心去脾氣款", text:[
-      "各位前賢大德新春快樂！🙏",
-      "迎接 2027 丁未羊年，祝福大家：",
-      "🐑 煩惱執著通通「咩」有",
-      "🐑 脾氣毛病「羊」長而去",
-      "🐑 慈悲智慧「羊」眉吐氣",
-      "🐑 每天法喜「羊」溢、笑口常開！",
-      "新的一年，我們繼續一起快快樂樂修辦道喔！✨"
-    ].join("\n")},
-    {label:"精進聽課充電款", text:[
-      "道親們新年好！恭賀羊年行大運 🎊",
-      "新的一年祝大家回佛堂：",
-      "✨ 聽課精神百倍，絕不當「睡羊羊」😴",
-      "✨ 經典義理一點就通，智慧「羊」溢",
-      "✨ 身體健康勇健，活力「羊」光燦爛",
-      "祝各位前賢新的一年平安順心、道氣滿滿！🙏😊"
-    ].join("\n")},
-    {label:"佛堂美食素食款", text:[
-      "各位前賢、大廚們新年如意！🧧",
-      "2027 羊年祝福大家：",
-      "🥗 佛堂料理色香味「羊羊」精通",
-      "🥗 吃素健康又年輕，青春永「羊」（Forever Young）",
-      "🥗 荷包跟福氣都「羊羊」得億",
-      "新的一年常回佛堂聚聚，一起吃得健康、修得歡喜！🙏✨"
-    ].join("\n")},
-    {label:"渡人辦道宏展款", text:[
-      "前賢們新春大吉！祝福 2027 三「羊」開泰 🎉",
-      "願新的一年：",
-      "🌟 佛堂道務「發羊」光大",
-      "🌟 成全渡人「羊」帆起航、順順利利",
-      "🌟 功德法財「羊」入虎口（通通收進功德簿裡啦😆）",
-      "祝大家闔家安康，天天都「喜氣羊羊」！🙏💛"
-    ].join("\n")},
-    {label:"超短句貼圖搭配款", text:[
-      "恭賀 2027 羊年到！🐑✨",
-      "祝各位道親前賢：",
-      "業障「咩」有、煩惱「咩」有，",
-      "福慧「羊羊」得意、道氣「羊」溢！",
-      "新春平安、法喜充滿 🙏🎊"
-    ].join("\n")},
-    {label:"水哥推薦款", text:[
-      "迎接 2027 丁未羊年，祝福大家：",
-      "🐑 三「羊」開泰，正氣滿滿",
-      "🐑 智慧「羊」溢，心性光亮",
-      "🐑 煩惱「咩」有，法喜充滿",
-      "🐑 願力「發羊」光大，渡人「羊羊」得意！",
-      "新的一年，我們繼續一起在佛堂快樂修辦、慈悲喜捨，天天都「喜氣羊羊」喔！✨"
-    ].join("\n")}
-  ];
-  var STICKERS = {
-    lantern:{label:"燈籠", svg:'<svg viewBox="0 0 48 48" aria-hidden="true"><line x1="24" y1="2" x2="24" y2="8" stroke="#8a6d24" stroke-width="2.5"/><rect x="18" y="8" width="12" height="4" rx="1.5" fill="#c9a24b"/><ellipse cx="24" cy="23" rx="15" ry="13" fill="#c0392b"/><path d="M13 16 Q24 22 35 16 M10 23 H38 M13 30 Q24 24 35 30" stroke="#e8a13a" stroke-width="1.8" fill="none"/><rect x="18" y="35" width="12" height="4" rx="1.5" fill="#c9a24b"/><path d="M21 39 h6 l-1.5 7 h-3 z" fill="#c0392b"/></svg>'},
-    plum:{label:"梅花", svg:'<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="#e59db0"><circle cx="24" cy="13" r="9"/><circle cx="35" cy="21" r="9"/><circle cx="31" cy="34" r="9"/><circle cx="17" cy="34" r="9"/><circle cx="13" cy="21" r="9"/></g><circle cx="24" cy="24" r="6" fill="#f7d774"/><g fill="#b13a2e"><circle cx="21" cy="22" r="1.6"/><circle cx="27" cy="22" r="1.6"/><circle cx="24" cy="27" r="1.6"/></g></svg>'},
-    heart:{label:"愛心", svg:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 42 C8 30 5 20 10 12 C14 6 22 7 24 14 C26 7 34 6 38 12 C43 20 40 30 24 42 Z" fill="#d4576b"/><ellipse cx="16" cy="16" rx="4" ry="6" fill="#f2a9b8" transform="rotate(-24 16 16)"/></svg>'},
-    star:{label:"星星", svg:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 L30 18 L45 19 L33 29 L37 44 L24 35 L11 44 L15 29 L3 19 L18 18 Z" fill="#e8c96a" stroke="#b08a35" stroke-width="2" stroke-linejoin="round"/></svg>'},
-    ingot:{label:"元寶", svg:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 30 Q24 40 42 30 L38 42 Q24 47 10 42 Z" fill="#d9a83c"/><ellipse cx="24" cy="28" rx="18" ry="8" fill="#f0cd6e"/><ellipse cx="24" cy="25" rx="9" ry="6" fill="#f7d774" stroke="#c9a24b" stroke-width="1.6"/></svg>'},
-    orange:{label:"橘子", svg:'<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="28" r="16" fill="#e8912d"/><circle cx="18" cy="22" r="4.5" fill="#f5b25e"/><path d="M24 13 Q24 6 30 4 Q31 12 24 13 Z" fill="#2e7d46"/><line x1="24" y1="14" x2="24" y2="10" stroke="#7a5a2e" stroke-width="2.5"/></svg>'}
-  };
-  var selectedSticker = "lantern";
-  function stickerHTML(key, side){
-    var st = STICKERS[key] || STICKERS.lantern;
-    var pos = side === "l" ? ' style="left:12px;right:auto"' : "";
-    return '<span class="sticker stk-' + (STICKERS[key] ? key : "lantern") + '"' + pos + ' aria-hidden="true">' + st.svg + '</span>';
-  }
-  /* ---- 每張小卡裝飾不同、同風格：以姓名+內容+貼圖為種子 deterministic 產生 ----
-     同一張卡每次預覽/下載都長一樣；不同卡換宮廷配色、角落裝飾、Q版小道親與貼圖位置。
-     風格對應邀請函：米白底、墨綠淡金、梅花紅燈籠祥雲、宮廷Q版可愛。 */
-  var CARD_PALETTES = [
-    {name:"墨綠金", bg:"#fffaf0", tint:"rgba(220,232,216,.85)", frame:"#2e5d45", inner:"rgba(201,162,75,.75)", accent:"#b13a2e", robe:"#2e5d45"},
-    {name:"梅紅金", bg:"#fff8f3", tint:"rgba(251,231,228,.9)", frame:"#9c4256", inner:"rgba(201,162,75,.75)", accent:"#b13a2e", robe:"#9c4256"},
-    {name:"藏青金", bg:"#f8f9fc", tint:"rgba(232,238,247,.9)", frame:"#2c3e6b", inner:"rgba(201,162,75,.8)", accent:"#b13a2e", robe:"#2c3e6b"},
-    {name:"紫金",   bg:"#fcf8fd", tint:"rgba(243,233,247,.9)", frame:"#5b3a7a", inner:"rgba(201,162,75,.8)", accent:"#9c4256", robe:"#5b3a7a"},
-    {name:"朱紅金", bg:"#fffaf0", tint:"rgba(253,240,226,.9)", frame:"#b13a2e", inner:"rgba(201,162,75,.8)", accent:"#2e5d45", robe:"#b13a2e"},
-    {name:"青瓷金", bg:"#f7fbf8", tint:"rgba(224,240,236,.9)", frame:"#2f6f6a", inner:"rgba(201,162,75,.8)", accent:"#b13a2e", robe:"#2f6f6a"}
-  ];
-  var CARD_LANTERN_PAIRS = [["福","春"],["吉","祥"],["平","安"],["如","意"],["喜","樂"],["福","祿"]];
-  var CARD_MOTIFS = ["plum","cloud","ingot","orange","star","heart"];
-  function cardSeedRand(str){
-    var h = 2166136261;
-    for (var i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
-    var a = h >>> 0;
-    return function(){
-      a |= 0; a = a + 0x6D2B79F5 | 0;
-      var t = Math.imul(a ^ a >>> 15, 1 | a);
-      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-      return ((t ^ t >>> 14) >>> 0) / 4294967296;
-    };
-  }
-  function cardTheme(item){
-    var seed = String(item.from || "") + "|" + String(item.msg || "") + "|" + String(item.sticker || "lantern");
-    var rnd = cardSeedRand(seed);
-    function pick(arr){ return arr[Math.floor(rnd() * arr.length)]; }
-    var palette = pick(CARD_PALETTES);
-    var motifs = CARD_MOTIFS.slice();
-    for (var i=motifs.length-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)); var tmp=motifs[i]; motifs[i]=motifs[j]; motifs[j]=tmp; }
-    return {
-      palette:palette,
-      lanternPair:pick(CARD_LANTERN_PAIRS),
-      lanterns: rnd() < 0.45 ? 1 : 2,
-      lanternSide: rnd() < 0.5 ? "l" : "r",
-      female: rnd() < 0.5,
-      charSide: rnd() < 0.5 ? "l" : "r",
-      stickerSide: rnd() < 0.5 ? "l" : "r",
-      hold: pick(["ingot","orange","plum","star"]),
-      motifs: motifs.filter(function(m){ return m !== item.sticker; }).slice(0, 3),
-      plumCount: 1 + Math.floor(rnd() * 3),
-      cloudY: 0.55 + rnd() * 0.3,
-      jitter: [rnd(), rnd(), rnd(), rnd()]
-    };
-  }
-  var DECOR_SVG = {
-    plum: STICKERS.plum.svg, ingot: STICKERS.ingot.svg, orange: STICKERS.orange.svg,
-    star: STICKERS.star.svg, heart: STICKERS.heart.svg,
-    cloud:'<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#c9a24b" stroke-width="3.4" stroke-linecap="round"><path d="M14 30 a9 9 0 1 1 9-13 a7 7 0 1 1 8 10"/><path d="M6 38 q10 5 22 1"/></g></svg>'
-  };
-  function miniCharSVG(theme){
-    var robe = theme.palette.robe, accent = theme.palette.accent;
-    var hair = theme.female
-      ? '<circle cx="15" cy="12" r="7" fill="#3a2a22"/><circle cx="45" cy="12" r="7" fill="#3a2a22"/>' +
-        '<circle cx="15" cy="10" r="3" fill="#e59db0"/><circle cx="45" cy="10" r="3" fill="#e59db0"/>'
-      : '<circle cx="30" cy="6" r="6" fill="#3a2a22"/><line x1="22" y1="6" x2="38" y2="6" stroke="#c9a24b" stroke-width="2.6" stroke-linecap="round"/>';
-    return '<svg viewBox="0 0 60 72" aria-hidden="true">' +
-      '<path d="M14 70 L19 40 Q30 33 41 40 L46 70 Z" fill="' + robe + '"/>' +
-      '<path d="M14 70 L46 70 L45 64 L15 64 Z" fill="#c9a24b"/>' +
-      '<path d="M23 38 L30 50 L37 38 L33 36 L30 42 L27 36 Z" fill="#fffaf0"/>' +
-      '<rect x="19" y="53" width="22" height="5" rx="2.5" fill="' + accent + '"/>' +
-      '<circle cx="30" cy="24" r="15" fill="#ffe3c2"/>' +
-      '<path d="M15 24 a15 15 0 0 1 30 0 l0-4 a15 12 0 0 0-30 0 Z" fill="#3a2a22"/>' + hair +
-      '<circle cx="24.5" cy="26" r="1.9" fill="#173325"/><circle cx="35.5" cy="26" r="1.9" fill="#173325"/>' +
-      '<path d="M26 31 q4 3.4 8 0" fill="none" stroke="#b13a2e" stroke-width="2" stroke-linecap="round"/>' +
-      '<ellipse cx="20" cy="30" rx="3.4" ry="2.2" fill="#f2a9b8"/><ellipse cx="40" cy="30" rx="3.4" ry="2.2" fill="#f2a9b8"/>' +
-      '</svg>';
-  }
-  function blessDecorHTML(theme){
-    /* 預覽：底部一邊 Q版小道親、另一邊吉祥物裝飾，加上配色/邊框/貼圖位置差異 */
-    var spot = theme.charSide === "l" ? "right:10px;bottom:70px" : "left:10px;bottom:70px";
-    return '<span class="decor decor-b" style="' + spot + '" aria-hidden="true">' +
-      (DECOR_SVG[theme.motifs[0]] || DECOR_SVG.plum) + '</span>' +
-      '<span class="mini-char" style="' + (theme.charSide === "l" ? "left:8px" : "right:8px") + '" aria-hidden="true">' + miniCharSVG(theme) + '</span>';
-  }
-  function renderStickerPicker(){
-    $("#sticker-picker").innerHTML = Object.keys(STICKERS).map(function(k){
-      return '<button class="sticker-pick stk-' + k + '" data-sticker="' + k + '" aria-pressed="' + (k === selectedSticker) + '">' +
-        STICKERS[k].svg + '<span>' + STICKERS[k].label + '</span></button>';
-    }).join("");
-    $$("#sticker-picker [data-sticker]").forEach(function(b){
-      b.addEventListener("click", function(){ selectedSticker = b.dataset.sticker; renderStickerPicker(); });
-    });
-  }
-  renderStickerPicker();
-  var BLESS_MAX = 300;
-  function blessCharCount(s){ return Array.from(String(s || "")).length; }
-  function blessTrim300(s){ return Array.from(String(s || "")).slice(0, BLESS_MAX).join(""); }
-  function updateBlessCount(){
-    var n = blessCharCount($("#bless-msg").value);
-    $("#bless-count").textContent = n;
-    $("#bless-count-wrap").classList.toggle("full", n >= BLESS_MAX);
-  }
-  $("#bless-msg").addEventListener("input", updateBlessCount);
-  updateBlessCount();
-  /* 懶得打字詞語池：23 句羊年諧音祝福（原 24 句去重），每次隨機輪轉顯示 8 句 */
-  var BLESS_PHRASES = [
-    "「吉羊」如意、福慧雙修",
-    "法喜「羊」溢！",
-    "煩惱「咩」有",
-    "闔家平安，道氣長存",
-    "荷包跟福氣都「羊羊」得億",
-    "佛堂料理色香味「羊羊」精通",
-    "脾氣毛病通通「咩」有",
-    "三「羊」開泰，正氣滿滿",
-    "佛堂道務「發羊」光大",
-    "成全渡人「羊」帆起航",
-    "功德法財「羊」入虎口",
-    "業障「咩」有",
-    "青春永「羊」（Forever Young）",
-    "聽課精神百倍，絕不當「睡羊羊」",
-    "經典義理一點就通，智慧「羊」溢",
-    "身體健康勇健，活力「羊」光燦爛",
-    "脾氣毛病「羊」長而去",
-    "慈悲智慧「羊」眉吐氣",
-    "每天法喜「羊」溢、笑口常開！",
-    "願力「發羊」光大，渡人「羊羊」得意！",
-    "智慧「羊」溢，心性光亮",
-    "道務宏展、平安健康",
-    "快樂修辦、慈悲喜捨"
-  ];
-  var BLESS_PHRASE_HINT_DEFAULT = "點一句就加進上面的祝福框，可以連點多句組合（每句一行），再點一次同一句可取消；加入後也能自己改字。沒看到喜歡的，按「換一批」看另外 8 句。";
-  function shuffledIdx(exclude){
-    var arr = [];
-    for (var i = 0; i < BLESS_PHRASES.length; i++) if (!exclude || exclude.indexOf(i) < 0) arr.push(i);
-    for (var j = arr.length - 1; j > 0; j--){
-      var k = Math.floor(Math.random() * (j + 1)), t = arr[j]; arr[j] = arr[k]; arr[k] = t;
-    }
-    return arr;
-  }
-  /* 洗牌發牌式輪轉：一輪內不重複，換一批必是與上一批不同的另外 8 句 */
-  var phraseDeck = shuffledIdx(null), phrasePrevBatch = [], phraseBatch = [];
-  function syncPhraseButtons(){
-    var lines = $("#bless-msg").value.split("\n").map(function(s){ return s.trim(); });
-    $$("#phrase-pool button").forEach(function(b){
-      var on = lines.indexOf(BLESS_PHRASES[Number(b.dataset.phrase)]) >= 0;
-      b.classList.toggle("active", on);
-      b.setAttribute("aria-pressed", on ? "true" : "false");
-    });
-  }
-  function togglePhrase(text){
-    var ta = $("#bless-msg"), hint = $("#phrase-hint");
-    var lines = ta.value.split("\n");
-    var at = -1;
-    for (var i = 0; i < lines.length; i++) if (lines[i].trim() === text){ at = i; break; }
-    if (at >= 0){
-      lines.splice(at, 1);
-      ta.value = lines.join("\n").replace(/^\n+/, "").replace(/\n{3,}/g, "\n\n");
-      hint.textContent = "已取消「" + text + "」，可以再點其他句組合。";
-    } else {
-      var cur = ta.value.replace(/\s+$/, "");
-      var next = cur ? cur + "\n" + text : text;
-      if (blessCharCount(next) > BLESS_MAX){
-        hint.textContent = "祝福框快滿 300 字了，這句加不進去，先刪掉一些字再點喔。";
-        return;
-      }
-      ta.value = next;
-      hint.textContent = "已加入「" + text + "」，可以再點其他句組合，或按「換一批」看更多。";
-    }
-    updateBlessCount();
-    syncPhraseButtons();
-  }
-  function nextPhraseBatch(){
-    var batch;
-    if (phraseDeck.length >= 8){
-      batch = phraseDeck.splice(0, 8);
-    } else {
-      batch = phraseDeck.splice(0, phraseDeck.length);
-      var refill = shuffledIdx(batch.concat(phrasePrevBatch));
-      batch = batch.concat(refill.splice(0, 8 - batch.length));
-      phraseDeck = refill;
-    }
-    phrasePrevBatch = batch.slice();
-    phraseBatch = batch;
-    $("#phrase-pool").innerHTML = batch.map(function(pi){
-      return '<button type="button" data-phrase="' + pi + '" aria-pressed="false" aria-label="加入祝福句：' +
-        esc(BLESS_PHRASES[pi]) + '，再點一次取消">🐑 ' + esc(BLESS_PHRASES[pi]) + "</button>";
-    }).join("");
-    $$("#phrase-pool button").forEach(function(b){
-      b.addEventListener("click", function(){ togglePhrase(BLESS_PHRASES[Number(b.dataset.phrase)]); });
-    });
-    syncPhraseButtons();
-  }
-  nextPhraseBatch();
-  $("#phrase-shuffle").addEventListener("click", function(){
-    nextPhraseBatch();
-    $("#phrase-hint").textContent = "換好了，這是另外 8 句，點喜歡的加進祝福框，可以連點多句組合。";
-  });
-  $("#bless-msg").addEventListener("input", syncPhraseButtons);
-  /* 6 款完整祝福範例（摺疊區）：點選整段帶入輸入框可再修改 */
-  $("#quick-phrases").innerHTML = QUICK.map(function(q, i){
-    return '<button type="button" data-quick="' + i + '" aria-pressed="false" aria-label="帶入' + esc(q.label) + '羊年祝福範例，帶入後可再修改">🐑 ' + esc(q.label) + "</button>";
-  }).join("");
-  $$("#quick-phrases button").forEach(function(b){
-    b.addEventListener("click", function(){
-      var q = QUICK[Number(b.dataset.quick)];
-      if (!q) return;
-      $$("#quick-phrases button").forEach(function(x){
-        var on = x === b;
-        x.classList.toggle("active", on);
-        x.setAttribute("aria-pressed", on ? "true" : "false");
-      });
-      var ta = $("#bless-msg");
-      ta.value = blessTrim300(q.text);
-      updateBlessCount();
-      syncPhraseButtons();
-      $("#phrase-hint").textContent = BLESS_PHRASE_HINT_DEFAULT;
-      ta.focus();
-      try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch(e){}
-    });
-  });
-  function isMyBlessing(b){
-    if (!b || b.sample || !currentName) return false;
-    /* 同一台裝置換了登入身分，也不能改前一位來賓的祝福 */
-    if (normName(b.from) !== normName(currentName)) return false;
-    /* 雲端祝福：只有送出時同一台裝置（匿名 uid 相同）能改，別人手機登入同名也改不了 */
-    if (b.cloud) return !!(b.ownerUid && myUid && String(b.ownerUid) === myUid);
-    return !!(b.code && currentCode && String(b.code) === currentCode);
-  }
-  function blessItems(){
-    var items = cloudBlessings.map(function(b){
-      return {id:b.id || null, code:b.code || "", ownerUid:b.ownerUid || "", cloud:true, msg:b.msg, from:b.from, sticker:b.sticker, sample:false, localIdx:null, createdMs:b.createdMs || 0};
-    });
-    blessings.forEach(function(b, i){
-      if (!b.sample && !b.sent) items.push({id:b.docId || null, code:b.code || "", ownerUid:b.ownerUid || "", cloud:false, msg:b.msg, from:b.from, sticker:b.sticker, sample:false, localIdx:i, createdMs:0});
-    });
-    if (!items.length){
-      blessings.forEach(function(b, i){
-        if (b.sample) items.push({id:null, code:"", msg:b.msg, from:b.from, sticker:b.sticker, sample:true, localIdx:i, createdMs:0});
-      });
-    }
-    return items;
-  }
-  /* 祝福卡自動縮字：一句（一個換行）盡量一行顯示，不被卡片寬度切到下一行。
-     依最長一行的實際寬度縮小字級；下限 15px，真的很長的一句才自然換行。 */
-  var blessFitCtx = null;
-  function fitBlessMessages(){
-    if (!blessFitCtx){
-      var c = document.createElement("canvas");
-      blessFitCtx = c.getContext("2d");
-    }
-    if (!blessFitCtx) return;
-    blessFitCtx.font = '700 100px "Noto Serif TC", serif';
-    $$("#wall-grid .bless .msg").forEach(function(el){
-      var cs = window.getComputedStyle(el);
-      var avail = el.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
-      if (!avail || avail < 80) return;
-      var lines = String(el.textContent || "").split("\n");
-      var maxEm = 0;
-      lines.forEach(function(line){
-        var t = line.trim();
-        if (t) maxEm = Math.max(maxEm, blessFitCtx.measureText(t).width / 100);
-      });
-      if (!maxEm) return;
-      var base = window.innerWidth <= 640 ? 20 : 24;
-      if (el.classList.contains("msg-long")) base = Math.min(base, window.innerWidth <= 640 ? 17.5 : 19.5);
-      var size = Math.min(base, avail / maxEm);
-      size = Math.max(15, Math.floor(size * 10) / 10);
-      el.style.fontSize = size + "px";
-    });
-  }
-  var blessFitTimer = null;
-  window.addEventListener("resize", function(){
-    clearTimeout(blessFitTimer);
-    blessFitTimer = setTimeout(fitBlessMessages, 150);
-  });
-  function renderWall(){
-    var items = blessItems();
-    lastWallItems = items;
-    var closed = blessingsClosed();
-    $("#wall-grid").innerHTML = items.length ? items.map(function(b,i){
-      var mine = isMyBlessing(b);
-      var theme = cardTheme(b);
-      var pal = theme.palette;
-      return '<article class="bless' + (mine && !closed ? " has-own" : "") +
-        (theme.charSide === "r" ? " char-r" : "") + (theme.stickerSide === "l" ? " stk-l" : "") +
-        '" style="background:linear-gradient(160deg,' + pal.bg + ',' + pal.tint + ');--card-frame:' + pal.frame + ';--card-inner:' + pal.inner + '">' +
-        blessDecorHTML(theme) +
-        stickerHTML(b.sticker, theme.stickerSide) +
-        (b.sample ? '<div class="tag">範例祝福</div>' : mine ? '<div class="mine-tag">你的祝福</div>' : "") +
-        (role === "admin" && b.localIdx != null ? '<button class="del" data-del="' + b.localIdx + '" aria-label="刪除這則祝福">×</button>' : "") +
-        '<div class="msg' + (blessCharCount(b.msg) > 60 ? " msg-long" : "") + '">' + esc(b.msg) + '</div>' +
-        '<div class="from">— ' + esc(b.from) + '</div>' +
-        (mine && !closed
-          ? '<div class="own-row"><button class="own-btn" data-edit="' + i + '">修改</button>' +
-            '<button class="own-btn del-own" data-del-own="' + i + '">刪除</button></div>'
-          : "") +
-        '<button class="card-btn" data-card="' + i + '">' + (mine ? "下載我的小卡" : "下載這張小卡收藏") + '</button></article>';
-    }).join("") : '<p style="color:var(--muted);font-weight:700;text-align:center;grid-column:1/-1">' +
-      (closed ? "祝福留言已截止，謝謝大家的祝福。" : "祝福牆還空著，寫下第一句祝福吧！你的留言祝福會幫你製作成精美小卡片，供您下載留存喔！") + '</p>';
-    $$("#wall-grid [data-del]").forEach(function(btn){
-      btn.addEventListener("click", function(){
-        if (role !== "admin") return;
-        blessings.splice(Number(btn.dataset.del), 1); saveState(); renderWall();
-      });
-    });
-    $$("#wall-grid [data-card]").forEach(function(btn){
-      btn.addEventListener("click", function(){
-        var item = lastWallItems[Number(btn.dataset.card)];
-        if (item) downloadBlessCard(item, btn);
-      });
-    });
-    $$("#wall-grid [data-edit]").forEach(function(btn){
-      btn.addEventListener("click", function(){
-        var item = lastWallItems[Number(btn.dataset.edit)];
-        if (item) startEditBlessing(item);
-      });
-    });
-    $$("#wall-grid [data-del-own]").forEach(function(btn){
-      btn.addEventListener("click", function(){
-        var item = lastWallItems[Number(btn.dataset.delOwn)];
-        if (!item || blessingsClosed()) return;
-        if (!btn.classList.contains("armed")){
-          btn.classList.add("armed");
-          btn.textContent = "確定刪除？再按一次";
-          setTimeout(function(){ if (document.body.contains(btn)){ btn.classList.remove("armed"); btn.textContent = "刪除"; } }, 4000);
-          return;
-        }
-        deleteOwnBlessing(item, btn);
-      });
-    });
-    fitBlessMessages();
-    renderAdminBlessings();
-  }
-  function applyBlessDeadline(){
-    var closed = blessingsClosed();
-    var strong = $("#bless-banner-strong"), span = $("#bless-banner-span");
-    if (strong && span){
-      if (closed){
-        strong.textContent = "祝福留言已截止，謝謝大家的祝福，小卡仍可下載留存。";
-        span.textContent = "留言已於 1/17 晚上 11:59 關閉，現在可以慢慢觀看大家的祝福，把精美小卡片下載留存喔！喜歡別人的祝福也可以下載收藏喔，每張小卡裝飾都不一樣！";
-      } else {
-        strong.textContent = "你的留言祝福會幫你製作成精美小卡片，供您下載留存喔！";
-        span.textContent = "祝福留言開放到 1/17 晚上 11:59，之後關閉留言，早一點上來留言祝福喔！截止前都可以修改自己的祝福。喜歡別人的祝福也可以下載收藏喔，每張小卡裝飾都不一樣！";
-      }
-    }
-    var homeLine = $("#home-bless-deadline");
-    if (homeLine) homeLine.textContent = closed
-      ? "祝福留言已截止，謝謝大家的祝福，小卡仍可下載留存。"
-      : "祝福留言開放到 1/17 晚上 11:59，之後關閉留言，早一點上來留言祝福喔！";
-    var form = $("#bless-form-panel");
-    if (form) form.hidden = closed;
-    if (closed && editingBless) cancelEditBlessing();
-    return closed;
-  }
-  function cancelEditBlessing(){
-    editingBless = null;
-    $("#bless-btn").textContent = "貼上祝福牆";
-    $("#bless-edit-cancel").hidden = true;
-    $("#bless-name").disabled = false;
-    $("#bless-msg").value = "";
-    updateBlessCount();
-  }
-  function startEditBlessing(item){
-    if (blessingsClosed() || !isMyBlessing(item)) return;
-    editingBless = {id:item.id || null, localIdx:item.localIdx, code:item.code || currentCode || "", ownerUid:item.ownerUid || myUid || "", from:item.from};
-    $("#bless-name").value = item.from;
-    $("#bless-name").disabled = true;
-    $("#bless-msg").value = item.msg;
-    selectedSticker = STICKERS[item.sticker] ? item.sticker : "lantern";
-    renderStickerPicker();
-    updateBlessCount();
-    $("#bless-btn").textContent = "儲存修改";
-    $("#bless-edit-cancel").hidden = false;
-    var st = $("#bless-status");
-    if (st) st.textContent = "正在修改你的祝福，改好文字或貼圖後按「儲存修改」。截止（1/17 晚上 11:59）前都可以再改。";
-    $("#bless-form-panel").scrollIntoView({behavior:"smooth", block:"start"});
-    $("#bless-msg").focus();
-  }
-  function deleteOwnBlessing(item, btn){
-    if (blessingsClosed() || !isMyBlessing(item)) return;
-    var st = $("#bless-status");
-    function finishLocal(){
-      if (item.localIdx != null && blessings[item.localIdx]) blessings.splice(item.localIdx, 1);
-      if (item.id) myBlessIds = myBlessIds.filter(function(x){ return x !== item.id; });
-      if (editingBless && editingBless.id === item.id && editingBless.localIdx === item.localIdx) cancelEditBlessing();
-      saveState(); renderWall();
-      if (st) st.textContent = "你的祝福已刪除。想再留言的話，截止（1/17 晚上 11:59）前都可以重新貼上。";
-    }
-    if (item.id && db){
-      if (btn){ btn.disabled = true; btn.textContent = "刪除中…"; }
-      db.collection("blessings").doc(item.id).delete().then(function(){
-        /* 同步本機那筆（若還在） */
-        blessings = blessings.filter(function(b){ return b.docId !== item.id; });
-        finishLocal();
-      }).catch(function(){
-        if (btn){ btn.disabled = false; btn.classList.remove("armed"); btn.textContent = "刪除"; }
-        if (st) st.textContent = "刪除沒有成功，可能是網路不穩或已過截止時間，請再試一次。";
-      });
-    } else {
-      finishLocal();
-    }
-  }
-  function saveEditBlessing(msg){
-    var ed = editingBless;
-    var st = $("#bless-status");
-    var sticker = selectedSticker;
-    function done(ok){
-      if (ok){
-        cancelEditBlessing();
-        if (st) st.textContent = "✓ 祝福已更新，大家都看得到新版，也可以下載小卡留念。";
-        confetti(50);
-      } else if (st){
-        st.textContent = "修改沒有送出，可能是網路不穩或已過截止時間（1/17 晚上 11:59），內容還在編輯框裡，請再試一次。";
-      }
-      renderWall();
-    }
-    if (ed.id && db){
-      if (st) st.textContent = "修改送出中…";
-      db.collection("blessings").doc(ed.id).update({
-        name: String(ed.from || "熱心道親").slice(0, 20),
-        text: msg,
-        sticker: String(sticker || "lantern"),
-        code: String(ed.code || ""),
-        ownerUid: String(ed.ownerUid || myUid || "")
-      }).then(function(){
-        blessings.forEach(function(b){
-          if (b.docId === ed.id){ b.msg = msg; b.sticker = sticker; }
-        });
-        saveState(); done(true);
-      }).catch(function(){ done(false); });
-    } else if (ed.localIdx != null && blessings[ed.localIdx]){
-      blessings[ed.localIdx].msg = msg;
-      blessings[ed.localIdx].sticker = sticker;
-      saveState(); done(true);
-    } else {
-      done(false);
-    }
-  }
-  function postBlessing(){
-    if (applyBlessDeadline()){
-      var stc = $("#bless-status");
-      if (stc) stc.textContent = "祝福留言已截止，謝謝大家的祝福，小卡仍可下載留存。";
-      renderWall();
-      return;
-    }
-    var name = $("#bless-name").value.trim() || "熱心道親";
-    var msg = blessTrim300($("#bless-msg").value.trim());
-    if (!msg){ $("#bless-msg").focus(); $("#bless-msg").placeholder = "先寫下你的祝福，或點下面的現成句子"; return; }
-    if (editingBless){ saveEditBlessing(msg); return; }
-    var rec = {msg:msg, from:name, sample:false, sticker:selectedSticker, sent:false, code:currentCode || ""};
-    blessings.unshift(rec);
-    saveState();
-    $("#bless-msg").value = "";
-    updateBlessCount();
-    renderWall(); confetti(70);
-    var st = $("#bless-status");
-    if (st) st.textContent = "祝福送出中…";
-    cloudAddBlessing(rec, function(ok){
-      if (st) st.textContent = ok
-        ? "✓ 祝福已貼上牆，大家都看得到。截止（1/17 晚上 11:59）前可以修改自己的祝福，也別忘了下載精美小卡片留存喔！"
-        : "網路不穩，祝福先貼在這台裝置，連線恢復後請再貼一次。";
-      renderWall();
-    });
-    $("#wall-grid").scrollIntoView({behavior:"smooth", block:"start"});
-  }
-  $("#bless-edit-cancel").addEventListener("click", function(){
-    cancelEditBlessing();
-    var st = $("#bless-status");
-    if (st) st.textContent = "已取消修改，祝福維持原樣。";
-  });
-  $("#bless-btn").addEventListener("click", postBlessing);
-  /* textarea 裡 Enter 是換行排版，不送出；Ctrl/Cmd+Enter 才送出 */
-  $("#bless-msg").addEventListener("keydown", function(e){
-    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) postBlessing();
-  });
-  applyBlessDeadline();
-  renderWall();
-  var blessClosedSeen = blessingsClosed();
-  setInterval(function(){
-    var closed = applyBlessDeadline();
-    if (closed !== blessClosedSeen){ blessClosedSeen = closed; renderWall(); }
-  }, 20000);
-
-  /* ================= 菜色票選 ================= */
-  var DEFAULT_DISHES = [
-    {name:"三色拼盤", chef:""},
-    {name:"炸物、滷蛋、豆乾", chef:"張衛華"},
-    {name:"壽司、芋頭巧", chef:"陳枝和"},
-    {name:"補湯", chef:"李燕青"},
-    {name:"芥藍菜、沙拉", chef:"李燕青"},
-    {name:"甜點、佛跳牆", chef:"陳玉兒"},
-    {name:"牛蒡絲、炒米粉", chef:"林秀琴"},
-    {name:"南瓜糕", chef:"鄭月容"},
-    {name:"水果", chef:"顏密雪、陳芃樺"},
-    {name:"大阪燒", chef:"王瑞娥・現場教學"},
-    {name:"麻油猴頭菇", chef:"賀敏敏"},
-    {name:"一道菜（菜名待定）", chef:"蔡評"}
-  ];
-  var dishes = normalizeDishes((saved && validDishes(saved.dishes)) ? deepCopy(saved.dishes) : deepCopy(DEFAULT_DISHES));
-  var votes = dishes.map(function(_, i){
-    var v = (saved && Array.isArray(saved.votes)) ? saved.votes[i] : 0;
-    return (typeof v === "number" && isFinite(v) && v >= 0) ? v : 0;
-  });
-  function dishNames(d){
-    var out = [d.name];
-    (d.aliases || []).forEach(function(x){ if (out.indexOf(x) < 0) out.push(x); });
-    return out;
-  }
-  /* 舊菜名（改名前投的票）對應到目前菜名，讓已投標記與票數不因改名消失 */
-  function canonicalDishName(name){
-    for (var i = 0; i < dishes.length; i++){
-      if (dishNames(dishes[i]).indexOf(name) >= 0) return dishes[i].name;
-    }
-    return name;
-  }
-  function dishCounts(){
-    var tally = {}, cloudKeys = {};
-    cloudVotes.forEach(function(v){
-      tally[v.dish] = (tally[v.dish] || 0) + 1;
-      cloudKeys[normName(v.name) + "\u0001" + v.dish] = true;
-      cloudKeys[normName(v.name) + "\u0001" + canonicalDishName(v.dish)] = true;
-    });
-    /* 背景同步中的票先計入顯示，雲端快照到達後改由雲端計算，不重複計 */
-    var pendingByDish = {};
-    Object.keys(votePending).forEach(function(k){
-      if (!cloudKeys[k]) pendingByDish[canonicalDishName(votePending[k])] =
-        (pendingByDish[canonicalDishName(votePending[k])] || 0) + 1;
-    });
-    return dishes.map(function(d, i){
-      var cloud = dishNames(d).reduce(function(sum, n){ return sum + (tally[n] || 0); }, 0);
-      return cloud + (votes[i] || 0) + (pendingByDish[d.name] || 0);
-    });
-  }
-
-  /* 同票決勝（2026-12-22 水哥定案）：票數高優先；同票數以「最先被投票」
-     （第一票時間早）優先，例如 3 道菜都 6 票爭銅獎，第一票最早者贏。
-     每道菜同時記錄第一票與最後一票（達到目前票數）時間。
-     時間來源：雲端 votes createdAt 為準；本機剛投、雲端未回來的票用
-     本機時間戳參與排序，雲端快照到達後以雲端時間去重取代。 */
-  function fmtVoteTime(ms){
-    if (!ms) return "";
-    var d = new Date(ms), p = function(n){ return (n < 10 ? "0" : "") + n; };
-    return p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
-  }
-  function dishVoteTimes(){
-    var cloudKeys = {}, seen = {};
-    var times = dishes.map(function(){ return {firstMs:0, lastMs:0}; });
-    function addTime(dishName, ms){
-      if (!ms) return;
-      var canon = canonicalDishName(dishName);
-      for (var i = 0; i < dishes.length; i++){
-        if (dishes[i].name !== canon) continue;
-        if (!times[i].firstMs || ms < times[i].firstMs) times[i].firstMs = ms;
-        if (ms > times[i].lastMs) times[i].lastMs = ms;
-        return;
-      }
-    }
-    cloudVotes.forEach(function(v){
-      cloudKeys[normName(v.name) + "\u0001" + v.dish] = true;
-      cloudKeys[normName(v.name) + "\u0001" + canonicalDishName(v.dish)] = true;
-      addTime(v.dish, v.createdMs || 0);
-    });
-    Object.keys(votePending).forEach(function(k){
-      if (cloudKeys[k] || seen[k]) return;
-      seen[k] = true;
-      addTime(votePending[k], votePendingAt[k] || 0);
-    });
-    myVotes.forEach(function(v){
-      var k = normName(v.name) + "\u0001" + v.dish;
-      var k2 = normName(v.name) + "\u0001" + canonicalDishName(v.dish);
-      if (cloudKeys[k] || cloudKeys[k2] || seen[k] || seen[k2]) return;
-      seen[k] = true;
-      addTime(v.dish, v.createdMs || 0);
-    });
-    return times;
-  }
-  function compareDishRank(a, b){
-    if (b.votes !== a.votes) return b.votes - a.votes;
-    var af = a.firstMs || Infinity, bf = b.firstMs || Infinity;
-    if (af !== bf) return af - bf;
-    var al = a.lastMs || Infinity, bl = b.lastMs || Infinity;
-    if (al !== bl) return al - bl;
-    return a.idx - b.idx;
-  }
-  function rankedDishes(counts){
-    var times = dishVoteTimes();
-    return dishes.map(function(d, i){
-      return {name:d.name, chef:d.chef, provider:dishProvider(d), votes:counts[i] || 0, idx:i,
-        firstMs:times[i].firstMs, lastMs:times[i].lastMs};
-    }).sort(compareDishRank);
-  }
-  /* 提供者姓名；舊資料裡「開胃迎賓第一道」是菜色描述不是人名，視為待確認 */
-  function dishProvider(d){
-    var c = String((d && d.chef) || "").trim();
-    return (!c || c === "開胃迎賓第一道") ? "" : c;
-  }
-  /* 菜色清單雲端同步：管理者儲存後寫入 config/dishes，來賓手機即時套用（含改名與舊名對照） */
-  var dishCloudOk = false;
-  function setDishCloudStatus(text){
-    var el = $("#admin-dish-cloud-status");
-    if (el) el.textContent = text;
-  }
-  function syncDishesToCloud(done){
-    if (!db || !window.firebase || !firebase.firestore){
-      setDishCloudStatus("菜色雲端同步：尚未連上，修改先存在這台裝置；連上網路並發布含 dishes 與 voting 的 Firebase config 規則後，再儲存一次即可同步到來賓手機。");
-      if (done) done(false);
-      return;
-    }
-    db.collection("config").doc("dishes").set({
-      items: normalizeDishes(dishes),
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-    }).then(function(){
-      dishCloudOk = true;
-      setDishCloudStatus("菜色雲端同步：已連線，菜色修改（改名／新增／刪除／排序）會即時同步到來賓手機。");
-      if (done) done(true);
-    }).catch(function(){
-      dishCloudOk = false;
-      setDishCloudStatus("菜色雲端同步：尚未連上，修改先存在這台裝置。請依下方說明發布含 dishes 與 voting 的 Firebase config 規則後，再儲存一次。");
-      if (done) done(false);
-    });
-  }
-  function applyCloudDishes(items){
-    if (!validDishes(items)) return;
-    var next = normalizeDishes(deepCopy(items));
-    if (JSON.stringify(next) === JSON.stringify(normalizeDishes(dishes))) return;
-    /* 本機離線票數依菜名／舊名對照搬到新清單，改名不遺失 */
-    var localByName = {};
-    dishes.forEach(function(d, i){
-      dishNames(d).forEach(function(n){ localByName[n] = Math.max(localByName[n] || 0, votes[i] || 0); });
-    });
-    dishes = next;
-    votes = dishes.map(function(d){
-      return dishNames(d).reduce(function(m, n){ return Math.max(m, localByName[n] || 0); }, 0);
-    });
-    pendingVoteIdx = -1; pendingComment = "";
-    saveState(); renderDishes();
-    var active = document.activeElement;
-    var typingInAdmin = active && active.closest && active.closest("#admin-dishes");
-    if (!typingInAdmin) renderAdminDishes();
-  }
-  /* 投票開放開關畫面：未開放時來賓可看菜色清單與長條圖，但不能投票 */
-  function renderVoteGate(){
-    var gate = $("#vote-gate");
-    if (gate){
-      gate.classList.toggle("open", votingOpen);
-      gate.classList.toggle("closed", !votingOpen);
-      $("#vote-gate-badge").textContent = votingOpen ? "投" : "菜";
-      $("#vote-gate-title").textContent = votingOpen ? "品嚐完了嗎？投票開始！一人三票" : "先品嚐再投票！";
-      $("#vote-gate-sub").textContent = votingOpen
-        ? "投給你最愛的三道菜，同一道只能投 1 票，還可以留言打氣加油！"
-        : "沒吃怎麼知道哪道菜好吃呢？主持人開放後就可以投票囉，先看看今天有什麼好菜，慢慢品嚐～";
-    }
-    var chartNote = $("#vote-chart-note");
-    if (chartNote) chartNote.textContent = votingOpen
-      ? "票選進行中，長條圖依票數由高到低排序、即時更新；同票數以第一票時間早的排前面，前三名有金、銀、銅標示。百分比是該菜占全場總票數的比例。"
-      : "先品嚐再投票！菜色收集彙整中，先看看今天有什麼好菜，慢慢品嚐～主持人開放投票後，長條圖會依票數由高到低排序、即時更新，同票數以第一票時間早的排前面，前三名有金、銀、銅標示。";
-    var secNote = $("#vote-sec-note");
-    if (secNote) secNote.textContent = votingOpen
-      ? "一人三票，投給你最愛的三道菜！菜色人氣前三名，我們會頒獎給提供菜色的人喔。每人共 3 票，可投給三道不同菜，同一道只能投 1 票；投滿 3 票後就不能再投囉。投票時還可以留一句鼓勵的話，幫提供菜色的人打氣加油！上方的即時統計長條圖會跟著全場票數一起更新，誰領先一目了然。"
-      : "先品嚐再投票！沒吃怎麼知道哪道菜好吃呢？今天的好菜陸續上桌中，主持人收集彙整好菜色後就會開放投票。先看看下方菜色清單、慢慢品嚐，想好你要投給哪三道；菜色人氣前三名，我們會頒獎給提供菜色的人喔！";
-    var listTitle = $("#vote-list-title");
-    if (listTitle) listTitle.textContent = votingOpen ? "點一道菜投票（可留言打氣）" : "今天的好菜清單（收集彙整中，尚未開放投票）";
-    var homeStatus = $("#home-vote-status");
-    if (homeStatus) homeStatus.textContent = votingOpen
-      ? "品嚐完了嗎？投票開始！一人三票，投給你最愛的三道菜！"
-      : "先品嚐再投票！主持人開放後就可以投票囉，慢慢品嚐～";
-    var state = $("#admin-vote-state"), toggle = $("#admin-vote-toggle");
-    if (state){
-      state.textContent = votingOpen
-        ? "目前狀態：投票開放中（來賓可以投票）"
-        : "目前狀態：尚未開放投票（菜色收集彙整中）";
-      state.classList.toggle("open", votingOpen);
-    }
-    if (toggle){
-      toggle.textContent = votingOpen ? "暫停投票" : "開放投票";
-      toggle.classList.toggle("red", !votingOpen);
-    }
-  }
-  function setVoteSyncStatus(text){
-    var el = $("#admin-vote-sync");
-    if (el) el.textContent = text;
-  }
-  function syncVotingToCloud(done){
-    if (!db || !window.firebase || !firebase.firestore){
-      setVoteSyncStatus("投票開放狀態：尚未連上雲端，先存在這台裝置；連上網路並發布含 voting 的 Firebase config 規則後，再按一次開關即可同步到來賓手機。");
-      if (done) done(false);
-      return;
-    }
-    db.collection("config").doc("voting").set({
-      open: votingOpen,
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-    },{merge:true}).then(function(){
-      setVoteSyncStatus(votingOpen
-        ? "投票開放狀態：已同步雲端，來賓手機現在可以投票了 ✓"
-        : "投票開放狀態：已同步雲端，來賓手機已暫停投票 ✓");
-      if (done) done(true);
-    }).catch(function(){
-      setVoteSyncStatus("投票開放狀態：雲端同步未連上，先存在這台裝置。請依下方說明發布含 voting 的 Firebase config 規則後，再按一次開關。");
-      if (done) done(false);
-    });
-  }
-  function publishDishTop3(){
-    var ranked = rankedDishes(dishCounts());
-    var top = ranked.slice(0,3);
-    /* 有同票（前三名內或與第四名同票）時標示決勝依據，方便主持人解釋 */
-    var hasTie = top.some(function(d, i){
-      return d.votes > 0 && ranked.some(function(o, j){ return j !== i && o.votes === d.votes; });
-    });
-    /* 頒獎給提供菜色的人：大字呈現提供者，旁邊寫菜名、票數與第一票時間 */
-    showAward("菜色人氣前三名", top.map(function(d){
-      var provider = d.provider;
-      return {name:(provider || d.name),
-        detail:"菜色：" + d.name + "・" + d.votes + " 票" +
-          (d.firstMs ? "・第一票 " + fmtVoteTime(d.firstMs) : "") +
-          (provider ? "" : "・提供者待確認")};
-    }), hasTie ? "同票以第一票時間先後排序・頒獎給提供菜色的人" : "頒 獎 給 提 供 菜 色 的 人");
-  }
-  /* 一人三票：每人共 3 票、可投三道不同菜、同一道只能投 1 票，投滿不能再投。
-     已投票數 = 本機標記 myVotes 與雲端 votes（以姓名計算，換裝置同名也擋）合併計算；
-     同一道在兩邊都出現只算 1 票。改名重投無法完全防堵，主持人彙整時人工判讀。
-     每票可選填一句鼓勵留言（<=100 字），隨 votes 的 comment 欄位寫入；
-     沒留言就不帶 comment 欄位（hasOnly 允許少欄位），留言顯示在菜色下方即時同步。 */
-  var VOTE_LIMIT = 3;
-  function myVoteInfo(){
-    var info = {count:0, dishes:{}, full:false};
-    if (!currentName) return info;
-    var name = normName(currentName), cloudCount = 0, seenCloud = {};
-    cloudVotes.forEach(function(v){
-      if (normName(v.name) === name){
-        var canon = canonicalDishName(v.dish);
-        if (!seenCloud[canon]){ seenCloud[canon] = true; cloudCount++; }
-        info.dishes[canon] = true;
-      }
-    });
-    myVotes.forEach(function(v){
-      if (normName(v.name) === name) info.dishes[canonicalDishName(v.dish)] = true;
-    });
-    var used = Math.max(cloudCount, Object.keys(info.dishes).length);
-    info.count = Math.min(VOTE_LIMIT, used);
-    info.full = used >= VOTE_LIMIT;
-    return info;
-  }
-  function recordMyVote(dishName, comment){
-    if (!currentName) return;
-    var name = normName(currentName), exists = false;
-    myVotes.forEach(function(v){
-      if (normName(v.name) === name && v.dish === dishName){
-        exists = true;
-        if (comment && !v.comment) v.comment = comment;
-      }
-    });
-    if (!exists) myVotes.push({name:currentName, dish:dishName, comment:comment || "", createdMs:Date.now()});
-  }
-  /* 投票留言：點菜先展開留言欄（選填），確認後才送出這一票 */
-  var pendingVoteIdx = -1, pendingComment = "";
-  var QUICK_CHEERS = ["太好吃了，辛苦了！", "加油加油，感謝付出！", "色香味俱全，太厲害了！"];
-  function dishComments(dish){
-    var names = (dish && typeof dish === "object") ? dishNames(dish) : [dish];
-    var list = [], seen = {};
-    cloudVotes.forEach(function(v){
-      if (names.indexOf(v.dish) >= 0 && v.comment){
-        list.push({name:v.name || "熱心道親", comment:v.comment, createdMs:v.createdMs || 0});
-        seen[(v.name || "") + "\u0001" + v.comment] = true;
-      }
-    });
-    /* 本機留言（離線或雲端尚未同步時）也顯示，與雲端重複的不重覆列 */
-    myVotes.forEach(function(v){
-      if (names.indexOf(v.dish) >= 0 && v.comment && !seen[v.name + "\u0001" + v.comment]){
-        list.push({name:v.name, comment:v.comment, createdMs:0});
-      }
-    });
-    return list.sort(function(a,b){ return (a.createdMs || 0) - (b.createdMs || 0); });
-  }
-  function voteDoneNotice(prefix){
-    var info = myVoteInfo();
-    return prefix + "已投 " + info.count + "/" + VOTE_LIMIT + " 票" +
-      (info.full ? "，三票投滿囉，謝謝你的投票！" : "，還剩 " + (VOTE_LIMIT - info.count) + " 票。");
-  }
-  /* 即時統計長條圖：一般使用者看得到，依票數由高到低排序，
-     前三名金銀銅標示（同票以第一票時間決勝）；雲端 votes onSnapshot 或本機投票
-     都經 renderDishes 重畫，長條從上一寬度伸縮到新寬度，即時更新。 */
-  var prevChartWidths = {};
-  var MEDALS = ["🥇", "🥈", "🥉"];
-  var MEDAL_NAMES = ["金牌", "銀牌", "銅牌"];
-  function renderVoteChart(counts, total){
-    var rowsEl = $("#vote-chart-rows");
-    if (!rowsEl) return;
-    var max = Math.max.apply(null, counts.concat([0]));
-    var ranked = rankedDishes(counts);
-    $("#vote-chart-total").textContent = "目前共 " + total + " 票";
-    $("#vote-chart-empty").hidden = total > 0;
-    $("#vote-chart-empty").textContent = votingOpen
-      ? "還沒有人投票，第一票投給誰？投下去長條馬上長出來！"
-      : "先品嚐再投票！主持人開放投票後，這裡會即時顯示票數長條圖，慢慢品嚐～";
-    var nextWidths = {};
-    rowsEl.innerHTML = ranked.map(function(d, pos){
-      /* 名次：票數高優先，同票以第一票時間早者優先（決勝），名次不並列；
-         還沒得票的菜依清單順序編號 */
-      var rank = pos + 1;
-      var rankLabel = rank;
-      var medal = (d.votes > 0 && rank <= 3) ? rank : 0;
-      var tied = d.votes > 0 && ranked.some(function(o){ return o.idx !== d.idx && o.votes === d.votes; });
-      var share = total > 0 ? d.votes / total * 100 : 0;
-      var shareText = (Math.round(share * 10) / 10).toString().replace(/\.0$/, "") + "%";
-      /* 長條寬度以領先者為滿格，方便比較差距；標示的百分比是占全場比例 */
-      var width = max > 0 ? Math.round(d.votes / max * 1000) / 10 : 0;
-      var fromWidth = (typeof prevChartWidths[d.name] === "number") ? prevChartWidths[d.name] : 0;
-      nextWidths[d.name] = width;
-      return '<div class="chart-row' + (medal ? " top" + medal : "") + '" role="img" aria-label="' +
-        (d.votes > 0 ? "第 " + rank + " 名，" : "尚未得票，") + esc(d.name) + "，提供者 " + esc(d.provider || "待確認") +
-        "，" + d.votes + " 票，占全場 " + shareText + (tied && d.firstMs ? "，同票以第一票時間排序，第一票 " + fmtVoteTime(d.firstMs) : "") + '">' +
-        '<div class="chart-row-head" aria-hidden="true">' +
-        '<span class="chart-rank' + (medal ? " medal medal-" + medal : "") + '">' +
-          (medal ? MEDALS[medal - 1] : rankLabel) + '</span>' +
-        '<span><span class="chart-name">' + esc(d.name) +
-          (medal ? '<span class="medal-tag medal-tag-' + medal + '">' + MEDAL_NAMES[medal - 1] + '</span>' : "") +
-          '</span><span class="chart-chef">提供者：' + esc(d.provider || "待確認") + (tied && d.firstMs ? '・同票決勝：第一票 ' + fmtVoteTime(d.firstMs) : "") + '</span></span>' +
-        '<span class="chart-stat"><span class="n">' + d.votes + ' <small>票</small></span>' +
-        '<span class="pct">' + shareText + '</span></span></div>' +
-        '<div class="chart-track" aria-hidden="true"><div class="chart-fill' +
-          (medal ? " fill-" + medal : "") + (d.votes > 0 ? " has-votes" : "") +
-          '" data-target-width="' + width + '" style="width:' + fromWidth + '%"></div></div></div>';
-    }).join("");
-    prevChartWidths = nextWidths;
-    /* 先以舊寬度畫出，下一幀再設新寬度，transition 才會伸縮動畫 */
-    var fills = $$("#vote-chart-rows .chart-fill");
-    requestAnimationFrame(function(){
-      requestAnimationFrame(function(){
-        fills.forEach(function(f){ f.style.width = f.dataset.targetWidth + "%"; });
-      });
-    });
-  }
-  function renderDishes(){
-    var counts = dishCounts();
-    var max = Math.max.apply(null, counts.concat([0]));
-    var total = counts.reduce(function(a,b){ return a+b; }, 0);
-    renderVoteChart(counts, total);
-    renderVoteGate();
-    var mine = myVoteInfo();
-    var remaining = VOTE_LIMIT - mine.count;
-    var waitingCloud = !!(db && !cloudVotesLoaded);
-    var statusEl = $("#vote-my-status");
-    if (statusEl){
-      var dots = "";
-      for (var d = 0; d < VOTE_LIMIT; d++) dots += (d < mine.count ? "●" : "○");
-      statusEl.classList.toggle("full", mine.full);
-      statusEl.innerHTML = !votingOpen
-        ? "先品嚐再投票！沒吃怎麼知道哪道菜好吃呢？主持人開放後就可以投票囉，先看看今天有什麼好菜，慢慢品嚐～"
-        : !currentName
-        ? "品嚐完了嗎？投票開始！一人三票，登入後投給你最愛的三道菜！"
-        : '<span class="dots" aria-hidden="true">' + dots + '</span><span>' +
-          (waitingCloud ? "雲端票數載入中，稍等一下再投票喔…" :
-           mine.full ? "已投 " + mine.count + "/" + VOTE_LIMIT + " 票，三票投滿囉，謝謝你的投票！不能再投了。" :
-           "已投 " + mine.count + "/" + VOTE_LIMIT + " 票，還剩 " + remaining + " 票" +
-             (mine.count ? "，再投給你最愛的菜吧！" : "，投給你最愛的三道菜！")) +
-          "</span>";
-    }
-    /* 雲端即時同步會重畫清單；若正在打留言，先記住內容與游標，重畫後還原 */
-    var activeEl = document.activeElement;
-    var commentFocused = !!(activeEl && activeEl.id === "vote-comment-input");
-    var selStart = commentFocused ? activeEl.selectionStart : null;
-    var selEnd = commentFocused ? activeEl.selectionEnd : null;
-    if (pendingVoteIdx >= dishes.length || !votingOpen){ pendingVoteIdx = -1; pendingComment = ""; }
-    $("#dish-list").innerHTML = dishes.map(function(d,i){
-      var leader = max > 0 && counts[i] === max;
-      var pct = max > 0 ? Math.round(counts[i]/max*100) : 0;
-      var isMine = !!mine.dishes[d.name];
-      var disabled = !votingOpen || waitingCloud || !currentName || isMine || mine.full;
-      var comments = dishComments(d);
-      var html = '<div class="dish-wrap"><button class="dish' + (leader ? " leader" : "") + (isMine ? " mine" : "") +
-        (i === pendingVoteIdx ? " selected" : "") + '" data-dish="' + i + '"' +
-        (disabled ? " disabled" : "") +
-        ' aria-label="' + (!votingOpen ? "尚未開放投票，" : isMine ? "你已投給" : "投給") + esc(d.name) + '">' +
-        '<span class="fill" style="width:' + pct + '%"></span>' +
-        (isMine ? '<span class="my-check" aria-hidden="true">✓</span>' : "") +
-        '<span class="info"><span class="dname">' + (leader ? '<span class="crown" aria-hidden="true">★ </span>' : "") + esc(d.name) +
-        (isMine ? '<span class="mine-tag">已投 ✓</span>' : "") + '</span><br>' +
-        '<span class="chef">提供者：' + esc(dishProvider(d) || "待確認") + '</span></span>' +
-        '<span class="votes">' + counts[i] + ' <small>票</small></span></button>';
-      if (i === pendingVoteIdx && !disabled){
-        html += '<div class="vote-comment-panel">' +
-          '<h4>投給「' + esc(d.name) + '」，留一句鼓勵的話吧！</h4>' +
-          '<p class="vc-note">幫提供菜色的人' + (dishProvider(d) ? "（" + esc(dishProvider(d)) + "）" : "") + '打氣加油，留言會顯示在這道菜下方給大家看（選填，最多 100 字）。沒留言也可以直接投票喔！</p>' +
-          '<textarea id="vote-comment-input" maxlength="100" rows="3" aria-label="鼓勵留言（選填，最多 100 字）" ' +
-          'placeholder="例如：太好吃了，辛苦了，加油加油！"></textarea>' +
-          '<p class="char-count" aria-live="polite"><span id="vote-comment-count">0</span>/100 字</p>' +
-          '<div class="quick">' + QUICK_CHEERS.map(function(q, qi){
-            return '<button type="button" data-cheer="' + qi + '">' + esc(q) + '</button>';
-          }).join("") + '</div>' +
-          '<div class="vc-actions">' +
-          '<button type="button" class="big-btn red" id="vote-confirm">確認投票，送出留言</button>' +
-          '<button type="button" class="ghost-btn" id="vote-no-comment">不留言，直接投票</button>' +
-          '<button type="button" class="ghost-btn" id="vote-cancel">取消</button>' +
-          '</div></div>';
-      }
-      if (comments.length){
-        html += '<div class="dish-comments"><h4>大家的打氣留言（' + comments.length + '）</h4><ul>' +
-          comments.map(function(c){
-            return '<li><span class="c-name">' + esc(c.name) + '：</span>' + esc(c.comment) + '</li>';
-          }).join("") + '</ul></div>';
-      }
-      return html + '</div>';
-    }).join("");
-    function castVote(i, comment){
-      if (!votingOpen) return;
-      var dishName = dishes[i].name;
-      comment = String(comment || "").trim().slice(0, 100);
-      pendingVoteIdx = -1; pendingComment = "";
-      /* 先在本機記下這一票並立刻重畫：已投的菜打勾、其他菜保持可點，
-         雲端同步在背景進行，不等雲端回覆才解鎖（回覆卡住時不會整排反灰）。 */
-      recordMyVote(dishName, comment);
-      if (!db){
-        votes[i]++; saveState();
-        voteNotice = voteDoneNotice("目前離線，這票先記在這台裝置。");
-        renderDishes();
-        if (myVoteInfo().full) confetti(90);
-        return;
-      }
-      saveState();
-      var pendingKey = normName(currentName) + "\u0001" + dishName;
-      votePending[pendingKey] = dishName;
-      votePendingAt[pendingKey] = Date.now();
-      voteNotice = voteDoneNotice("已投給「" + dishName + "」！" + (comment ? "鼓勵留言也送出囉！" : ""));
-      renderDishes();
-      if (myVoteInfo().full) confetti(90);
-      var payload = {
-        dish: String(dishName).slice(0, 30),
-        name: String(currentName || "熱心道親").slice(0, 20),
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-      };
-      if (comment) payload.comment = comment;
-      function synced(){
-        delete votePending[pendingKey]; delete votePendingAt[pendingKey];
-        renderDishes();
-      }
-      function failed(){
-        /* 雲端真的寫不進去才改記本機票數；若快照已含這一票就不重複計 */
-        delete votePending[pendingKey]; delete votePendingAt[pendingKey];
-        var inCloud = cloudVotes.some(function(v){
-          return v.dish === dishName && normName(v.name) === normName(currentName);
-        });
-        if (!inCloud){ votes[i]++; saveState(); }
-        voteNotice = voteDoneNotice("網路不穩，這票先記在這台裝置。");
-        renderDishes();
-      }
-      db.collection("votes").add(payload).then(synced).catch(function(){
-        if (!comment){ failed(); return; }
-        /* 帶留言寫入失敗（例如雲端規則尚未允許 comment）時，改不帶留言重送，
-           確保這一票先進雲端；留言仍保留在本機顯示。 */
-        var retry = {
-          dish: payload.dish, name: payload.name,
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        };
-        db.collection("votes").add(retry).then(function(){
-          voteNotice = voteDoneNotice("已投給「" + dishName + "」！留言暫時只顯示在這台裝置。");
-          synced();
-        }).catch(failed);
-      });
-    }
-    $$("#dish-list [data-dish]").forEach(function(b){
-      b.addEventListener("click", function(){
-        var i = Number(b.dataset.dish);
-        if (!votingOpen || !currentName) return;
-        var dishName = dishes[i].name;
-        var info = myVoteInfo();
-        if (info.dishes[dishName]){
-          voteNotice = "「" + dishName + "」你已經投過囉，同一道只能投 1 票，換一道你也愛的菜吧！";
-          renderDishes(); return;
-        }
-        if (info.full){
-          voteNotice = "你已經投滿 3 票囉，一人三票，不能再投了，謝謝你的投票！";
-          renderDishes(); return;
-        }
-        /* 先展開留言欄，讓大家順手留一句鼓勵的話；再點同一道可收起 */
-        if (pendingVoteIdx === i){ pendingVoteIdx = -1; pendingComment = ""; }
-        else { pendingVoteIdx = i; pendingComment = ""; }
-        voteNotice = "";
-        renderDishes();
-        var input = $("#vote-comment-input");
-        if (input && pendingVoteIdx === i){
-          input.scrollIntoView({block:"nearest", behavior:"smooth"});
-        }
-      });
-    });
-    var commentInput = $("#vote-comment-input");
-    if (commentInput){
-      commentInput.value = pendingComment;
-      $("#vote-comment-count").textContent = pendingComment.length;
-      commentInput.addEventListener("input", function(){
-        pendingComment = commentInput.value.slice(0, 100);
-        $("#vote-comment-count").textContent = pendingComment.length;
-      });
-      if (commentFocused){
-        commentInput.focus();
-        try { commentInput.setSelectionRange(selStart, selEnd); } catch (e) {}
-      }
-      $$("#dish-list [data-cheer]").forEach(function(btn){
-        btn.addEventListener("click", function(){
-          pendingComment = QUICK_CHEERS[Number(btn.dataset.cheer)].slice(0, 100);
-          commentInput.value = pendingComment;
-          $("#vote-comment-count").textContent = pendingComment.length;
-          commentInput.focus();
-        });
-      });
-      $("#vote-confirm").addEventListener("click", function(){
-        if (pendingVoteIdx < 0) return;
-        castVote(pendingVoteIdx, pendingComment);
-      });
-      $("#vote-no-comment").addEventListener("click", function(){
-        if (pendingVoteIdx < 0) return;
-        castVote(pendingVoteIdx, "");
-      });
-      $("#vote-cancel").addEventListener("click", function(){
-        pendingVoteIdx = -1; pendingComment = ""; renderDishes();
-      });
-    }
-    $("#vote-total").textContent = voteNotice ? voteNotice
-      : !votingOpen ? "先品嚐再投票！主持人開放後就可以投票囉，慢慢品嚐～"
-      : total ? "目前共 " + total + " 票（全場即時彙整）" : "品嚐完了嗎？投票開始！還沒有人投票，第一票投給誰？";
-  }
-  $("#vote-reset").addEventListener("click", function(){
-    if (role !== "admin") return;
-    votes = dishes.map(function(){ return 0; }); myVotes = []; votePending = {}; votePendingAt = {}; voteNotice = ""; pendingVoteIdx = -1; pendingComment = "";
-    saveState(); renderDishes(); renderAdminDishes();
-  });
-  $("#vote-publish").addEventListener("click", function(){ if (role === "admin") publishDishTop3(); });
-  renderDishes();
-
-  /* ================= 繞口令挑戰 ================= */
-  var PHRASES = [
-    "吃葡萄不吐葡萄皮，不吃葡萄倒吐葡萄皮",
-    "四十四隻石獅子",
-    "黑化肥發灰，灰化肥發黑"
-  ];
-  var tongueRecords = (saved && Array.isArray(saved.tongueRecords)) ? deepCopy(saved.tongueRecords) : [];
-  var tongueIdx = 0, tongueStartAt = 0, tongueTimerId = null;
-  function renderTongueRecords(){
-    var box = $("#tongue-records");
-    box.innerHTML = tongueRecords.length
-      ? '<h3 style="font-family:\'Noto Serif TC\',serif;margin:18px 0 8px">挑戰紀錄（這台裝置）</h3><ol class="rank-list">' +
-        tongueRecords.slice().sort(function(a,b){ return a.seconds - b.seconds; }).slice(0,10).map(function(r,i){
-          return '<li><span class="rk">' + (i+1) + '</span><span class="who2">' + esc(r.name) + '</span><span class="det">' + esc(r.phrase) + '・' + fmtTime(r.seconds) + '</span></li>';
-        }).join("") + '</ol>'
-      : '<p class="count-note" style="text-align:center">還沒有挑戰紀錄，來唸第一句吧！</p>';
-  }
-  function renderPhraseChips(){
-    $("#phrase-chips").innerHTML = PHRASES.map(function(ph,i){
-      return '<button data-phrase="' + i + '" aria-pressed="' + (i === tongueIdx) + '">第 ' + (i+1) + ' 句</button>';
-    }).join("");
-    $$("#phrase-chips [data-phrase]").forEach(function(b){
-      b.addEventListener("click", function(){
-        tongueIdx = Number(b.dataset.phrase);
-        $("#tongue-phrase").textContent = PHRASES[tongueIdx];
-        renderPhraseChips();
-      });
-    });
-  }
-  $("#tongue-phrase").textContent = PHRASES[0];
-  renderPhraseChips(); renderTongueRecords();
-  $("#tongue-start").addEventListener("click", function(){
-    tongueStartAt = Date.now();
-    $("#tongue-result").textContent = "唸吧！唸完馬上按「唸完了」";
-    $("#tongue-result").className = "feedback";
-    this.disabled = true; $("#tongue-finish").disabled = false;
-    if (tongueTimerId) clearInterval(tongueTimerId);
-    tongueTimerId = setInterval(function(){
-      $("#tongue-timer").textContent = ((Date.now() - tongueStartAt)/1000).toFixed(1) + " 秒";
-    }, 100);
-  });
-  $("#tongue-finish").addEventListener("click", function(){
-    if (!tongueStartAt) return;
-    var seconds = Math.round((Date.now() - tongueStartAt)/100) / 10;
-    tongueStartAt = 0;
-    if (tongueTimerId){ clearInterval(tongueTimerId); tongueTimerId = null; }
-    $("#tongue-timer").textContent = seconds.toFixed(1) + " 秒";
-    this.disabled = true; $("#tongue-start").disabled = false;
-    tongueRecords.push({name: currentName || "熱心道親", phrase: PHRASES[tongueIdx], seconds: seconds});
-    saveState(); renderTongueRecords();
-    var fb = $("#tongue-result");
-    fb.textContent = (currentName || "您") + " 用了 " + fmtTime(seconds) + " 唸完，掌聲鼓勵！";
-    fb.className = "feedback good";
-    confetti(90);
-  });
-
-  /* ================= Firebase 雲端彙整 =================
-     成績 scores / 祝福 blessings / 票選 votes 即時同步到主持人畫面。
-     安全規則：公開可讀、欄位受限；成績與票選只能新增，祝福綁匿名登入 ownerUid，
-     截止（2027-01-17 23:59 台北）前只有送出的同一台裝置可修改／刪除自己的，截止後唯讀。 */
-  var firebaseConfig = {
-    apiKey: "AIzaSyC-0aqvmJzJHvYeHLvzx3rok_PLB3ejv54",
-    authDomain: "shuige-weiya.firebaseapp.com",
-    projectId: "shuige-weiya",
-    storageBucket: "shuige-weiya.firebasestorage.app",
-    messagingSenderId: "23773591364",
-    appId: "1:23773591364:web:ea75e10996417880928911"
-  };
-  function setCloudState(state){
-    cloudState = state;
-    var pill = $("#cloud-pill");
-    if (!pill) return;
-    if (state === "ok"){ pill.textContent = "已連線・即時彙整"; pill.className = "cloud-pill ok"; }
-    else if (state === "off"){ pill.textContent = "離線・本機模式"; pill.className = "cloud-pill off"; }
-    else { pill.textContent = "雲端連線中…"; pill.className = "cloud-pill"; }
-  }
-  function tsMs(v){
-    if (v && typeof v.toMillis === "function") return v.toMillis();
-    if (typeof v === "number" && isFinite(v)) return v;
-    return Date.now(); /* serverTimestamp 尚未回填（自己剛送出的）視為最新 */
-  }
-  function sendScore(rec, done){
-    if (!db){ if (done) done(false); return; }
-    db.collection("scores").add({
-      name: String(rec.name || "熱心道親").slice(0, 20),
-      code: String(rec.code || ""),
-      correct: Math.max(0, Math.min(20, Math.round(rec.correct || 0))),
-      seconds: Math.max(0, Math.min(3600, Math.round(rec.seconds || 0))),
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
-    }).then(function(){
-      rec.sent = true; saveState(); renderQuizLeaderboard();
-      if (done) done(true);
-    }).catch(function(){ if (done) done(false); });
-  }
-  function sendScoreUI(rec){
-    var st = $("#send-status"), btn = $("#send-retry");
-    if (!st) return;
-    st.textContent = "成績送出中，彙整到主持人那邊…";
-    st.className = "send-status";
-    if (btn) btn.hidden = true;
-    sendScore(rec, function(ok){
-      if (!document.body.contains(st)) return;
-      if (ok){
-        st.textContent = "✓ 成績已送出，主持人會統一公布前三名頒獎";
-      } else {
-        st.textContent = "成績還沒送出（網路不穩），成績卡先留著，請按重新送出，或給主持人看這張卡。";
-        st.className = "send-status fail";
-        if (btn) btn.hidden = false;
-      }
-    });
-  }
-  function ensureAnonAuth(){
-    if (myUid) return Promise.resolve(myUid);
-    if (!window.firebase || !firebase.auth) return Promise.reject(new Error("no-auth"));
-    return firebase.auth().signInAnonymously().then(function(cred){
-      myUid = cred && cred.user ? cred.user.uid : "";
-      return myUid;
-    });
-  }
-  function cloudAddBlessing(rec, done){
-    if (!db){ if (done) done(false); return; }
-    ensureAnonAuth().then(function(uid){
-      if (!uid) throw new Error("no-uid");
-      return db.collection("blessings").add({
-        name: String(rec.from || "熱心道親").slice(0, 20),
-        text: blessTrim300(rec.msg || ""),
-        sticker: String(rec.sticker || "lantern"),
-        code: String(rec.code || currentCode || ""),
-        ownerUid: uid,
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-      });
-    }).then(function(ref){
-      rec.sent = true;
-      if (ref && ref.id){
-        rec.docId = ref.id;
-        if (myBlessIds.indexOf(ref.id) < 0) myBlessIds.push(ref.id);
-      }
-      saveState();
-      if (done) done(true);
-    }).catch(function(){ if (done) done(false); });
-  }
-  function cloudError(){ setCloudState("off"); }
-  function startCloud(){
-    if (!window.firebase || !firebase.firestore || !firebase.initializeApp){
-      setCloudState("off"); return;
-    }
-    try {
-      firebase.initializeApp(firebaseConfig);
-      db = firebase.firestore();
-      if (firebase.auth){
-        firebase.auth().onAuthStateChanged(function(user){
-          myUid = user ? user.uid : "";
-          renderWall();
-        });
-        firebase.auth().signInAnonymously().catch(function(){ /* 主控台未啟用匿名登入時，祝福送出會失敗並提示 */ });
-      }
-    } catch(e){ db = null; setCloudState("off"); return; }
-    db.collection("scores").onSnapshot(function(snap){
-      cloudScores = snap.docs.map(function(d){
-        var v = d.data() || {};
-        return {name:String(v.name || "熱心道親"), code:String(v.code || ""),
-          correct:(typeof v.correct === "number" ? v.correct : 0),
-          seconds:(typeof v.seconds === "number" ? v.seconds : 0),
-          createdMs:tsMs(v.createdAt)};
-      });
-      setCloudState("ok"); if (window.__weiyaAdoptCode) window.__weiyaAdoptCode(); renderQuizLeaderboard();
-      if (quizState === "start" || quizState === "blocked") renderQuizStart();
-    }, cloudError);
-    /* 抽題數雲端同步：管理者在管理介面改抽題數，來賓手機即時套用（?draw= 連結參數優先） */
-    db.collection("config").doc("quiz").onSnapshot(function(doc){
-      cloudConfigOk = true;
-      var st = $("#quiz-draw-cloud-status");
-      if (st) st.textContent = "雲端抽題數同步：已連線，管理者改抽題數會即時套用到來賓手機。";
-      var v = doc && doc.exists ? (doc.data() || {}) : {};
-      if (!drawParam && typeof v.drawCount === "number" && isFinite(v.drawCount)){
-        var next = Math.max(1, Math.min(20, Math.round(v.drawCount)));
-        if (next !== quizDrawCount){
-          quizDrawCount = next;
-          saveState();
-          var drawInput = $("#quiz-draw-count");
-          if (drawInput && document.activeElement !== drawInput) drawInput.value = quizDrawCount;
-          if (quizState === "start" || quizState === "blocked") renderQuizStart();
-        }
-      }
-    }, function(){
-      cloudConfigOk = false;
-      var st = $("#quiz-draw-cloud-status");
-      if (st) st.textContent = "雲端抽題數同步：尚未連上（來賓先抽預設 10 題）。請依下方說明補上 Firebase 規則後重新整理，即可全場同步。";
-    });
-    /* 菜色清單雲端同步：管理者改名／新增／刪除後，來賓手機即時看到新清單 */
-    db.collection("config").doc("dishes").onSnapshot(function(doc){
-      dishCloudOk = true;
-      setDishCloudStatus("菜色雲端同步：已連線，菜色修改（改名／新增／刪除／排序）會即時同步到來賓手機。");
-      var v = doc && doc.exists ? (doc.data() || {}) : {};
-      if (Array.isArray(v.items)) applyCloudDishes(v.items);
-    }, function(){
-      dishCloudOk = false;
-      setDishCloudStatus("菜色雲端同步：尚未連上（來賓先看預設菜色）。請依下方說明發布含 dishes 與 voting 的 Firebase config 規則後重新整理，即可全場同步。");
-    });
-    /* 投票開放開關雲端同步：管理者按「開放投票／暫停投票」，來賓手機即時生效。
-       雲端尚無設定時維持預設未開放，等主持人收集齊菜色再開。 */
-    db.collection("config").doc("voting").onSnapshot(function(doc){
-      var v = doc && doc.exists ? (doc.data() || {}) : null;
-      if (v && typeof v.maxTicket === "number") applyMaxTicket(v.maxTicket, true);
-      if (v && typeof v.open === "boolean" && v.open !== votingOpen){
-        votingOpen = v.open;
-        voteNotice = "";
-        saveState(); renderDishes();
-      }
-      if (v) setVoteSyncStatus(votingOpen
-        ? "投票開放狀態：已連線雲端，目前開放投票中，來賓手機即時同步。"
-        : "投票開放狀態：已連線雲端，目前尚未開放，收集好菜色後按「開放投票」即可。");
-    }, function(){
-      setVoteSyncStatus("投票開放狀態：雲端同步尚未連上（來賓先維持未開放）。請依菜色票選設定下方說明發布含 voting 的 Firebase config 規則後重新整理。");
-    });
-    db.collection("blessings").onSnapshot(function(snap){
-      cloudBlessings = snap.docs.map(function(d){
-        var v = d.data() || {};
-        return {id:d.id, code:String(v.code || ""), ownerUid:String(v.ownerUid || ""), from:String(v.name || "熱心道親"), msg:String(v.text || ""),
-          sticker:String(v.sticker || "lantern"), createdMs:tsMs(v.createdAt)};
-      }).filter(function(b){ return b.msg; })
-        .sort(function(a,b){ return b.createdMs - a.createdMs; });
-      setCloudState("ok"); if (window.__weiyaAdoptCode) window.__weiyaAdoptCode(); renderWall();
-    }, cloudError);
-    db.collection("votes").onSnapshot(function(snap){
-      cloudVotes = snap.docs.map(function(d){
-        var v = d.data() || {};
-        return {dish:String(v.dish || ""), name:String(v.name || ""), comment:String(v.comment || "").slice(0,100), createdMs:tsMs(v.createdAt)};
-      }).filter(function(v){ return v.dish; });
-      cloudVotes.forEach(function(v){ delete votePending[normName(v.name) + "\u0001" + v.dish]; delete votePending[normName(v.name) + "\u0001" + canonicalDishName(v.dish)]; delete votePendingAt[normName(v.name) + "\u0001" + v.dish]; delete votePendingAt[normName(v.name) + "\u0001" + canonicalDishName(v.dish)]; });
-      cloudVotesLoaded = true;
-      setCloudState("ok"); renderDishes();
-    }, function(){ cloudVotesLoaded = true; cloudError(); renderDishes(); });
-    /* 雲端票數若遲遲載入不完（網路慢），6 秒後先開放投票，避免卡住不能投；
-       本機標記仍會擋同一道與超過 3 票，雲端快照到達後再以姓名合併計算。 */
-    setTimeout(function(){
-      if (!cloudVotesLoaded){ cloudVotesLoaded = true; renderDishes(); }
-    }, 6000);
-  }
-  addEventListener("online", function(){
-    if (lastScoreRecord && !lastScoreRecord.sent && $("#send-status")) sendScoreUI(lastScoreRecord);
-  });
-
-  /* ================= 匯出存檔（供上傳 Google 雲端硬碟備份） ================= */
-  function downloadFile(filename, content, type){
-    var blob = new Blob([content], {type:type});
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url; a.download = filename;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
-  }
-  function csvCell(v){ return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; }
-  function exportDone(text){
-    var el = $("#export-done");
-    if (el) el.textContent = text;
-  }
-  var exportScoresBtn = $("#export-scores");
-  if (exportScoresBtn) exportScoresBtn.addEventListener("click", function(){
-    var rows = [["名次","姓名","登入碼","答對題數","用時秒數","用時","來源"]];
-    sortedResults().forEach(function(r, i){
-      rows.push([i+1, r.name, r.code || "", r.correct, r.seconds, fmtTime(r.seconds),
-        r.cloud ? "雲端彙整" : r.manual ? "主持人登記" : "本機待送出"]);
-    });
-    downloadFile("尾牙搶答成績.csv",
-      "\ufeff" + rows.map(function(r){ return r.map(csvCell).join(","); }).join("\r\n"),
-      "text/csv;charset=utf-8");
-    exportDone("成績 CSV 已下載，記得上傳到 Google 雲端硬碟備份。");
-  });
-  var exportBlessBtn = $("#export-blessings");
-  if (exportBlessBtn) exportBlessBtn.addEventListener("click", function(){
-    var rows = [["姓名","祝福","貼圖","時間"]];
-    blessItems().filter(function(b){ return !b.sample; }).forEach(function(b){
-      rows.push([b.from, b.msg, (STICKERS[b.sticker] ? STICKERS[b.sticker].label : b.sticker),
-        b.createdMs ? new Date(b.createdMs).toLocaleString("zh-TW", {hour12:false}) : ""]);
-    });
-    downloadFile("尾牙祝福牆.csv",
-      "\ufeff" + rows.map(function(r){ return r.map(csvCell).join(","); }).join("\r\n"),
-      "text/csv;charset=utf-8");
-    exportDone("祝福 CSV 已下載，記得上傳到 Google 雲端硬碟備份。");
-  });
-  var exportAllBtn = $("#export-all");
-  if (exportAllBtn) exportAllBtn.addEventListener("click", function(){
-    var data = {
-      exportedAt: new Date().toISOString(),
-      event: "丙午年年終尾牙餐會",
-      scores: sortedResults().map(function(r){
-        return {name:r.name, code:r.code, correct:r.correct, seconds:r.seconds,
-          source:r.cloud ? "cloud" : r.manual ? "manual" : "local"};
-      }),
-      blessings: blessItems().filter(function(b){ return !b.sample; }).map(function(b){
-        return {name:b.from, text:b.msg, sticker:b.sticker,
-          createdAt:b.createdMs ? new Date(b.createdMs).toISOString() : null};
-      }),
-      votes: cloudVotes,
-      dishCounts: dishes.map(function(d, i){ return {dish:d.name, chef:d.chef, votes:dishCounts()[i]}; }),
-      dishes: dishes
-    };
-    downloadFile("尾牙全部資料.json", JSON.stringify(data, null, 2), "application/json;charset=utf-8");
-    exportDone("全部資料 JSON 已下載，記得上傳到 Google 雲端硬碟備份。");
-  });
-
-  /* ================= 祝福小卡（宮廷古典可愛風，canvas 產生圖片） ================= */
-  function cardPlum(x, ctx, cx, cy, r){
-    x.save(); x.translate(cx, cy);
-    x.fillStyle = "#e59db0";
-    for (var i=0;i<5;i++){
-      var a = -Math.PI/2 + i * Math.PI*2/5;
-      x.beginPath();
-      x.arc(Math.cos(a)*r*0.62, Math.sin(a)*r*0.62, r*0.55, 0, Math.PI*2);
-      x.fill();
-    }
-    x.fillStyle = "#f7d774";
-    x.beginPath(); x.arc(0, 0, r*0.36, 0, Math.PI*2); x.fill();
-    x.fillStyle = "#b13a2e";
-    [[-0.14,-0.1],[0.14,-0.1],[0,0.16]].forEach(function(p){
-      x.beginPath(); x.arc(p[0]*r, p[1]*r, r*0.09, 0, Math.PI*2); x.fill();
-    });
-    x.restore();
-  }
-  function cardCloud(x, cx, cy, s, color, flip){
-    x.save(); x.translate(cx, cy); x.scale(flip ? -1 : 1, 1);
-    x.strokeStyle = color; x.lineWidth = s*0.09; x.lineCap = "round";
-    x.beginPath(); x.arc(0, 0, s*0.42, Math.PI*0.9, Math.PI*2.6); x.stroke();
-    x.beginPath(); x.arc(s*0.55, s*0.18, s*0.3, Math.PI*1.1, Math.PI*2.9); x.stroke();
-    x.beginPath(); x.moveTo(-s*0.42, s*0.05); x.quadraticCurveTo(-s*0.9, s*0.3, -s*1.25, s*0.12); x.stroke();
-    x.restore();
-  }
-  function cardLantern(x, cx, top, s, ch){
-    x.save(); x.translate(cx, top);
-    x.strokeStyle = "#8a6d24"; x.lineWidth = 4;
-    x.beginPath(); x.moveTo(0, 0); x.lineTo(0, s*0.22); x.stroke();
-    x.fillStyle = "#c9a24b";
-    x.fillRect(-s*0.2, s*0.22, s*0.4, s*0.1);
-    x.fillStyle = "#c0392b";
-    x.beginPath(); x.ellipse(0, s*0.72, s*0.52, s*0.42, 0, 0, Math.PI*2); x.fill();
-    x.strokeStyle = "#e8a13a"; x.lineWidth = 3.5;
-    [-0.24, 0, 0.24].forEach(function(off){
-      x.beginPath(); x.ellipse(0, s*0.72 + off*s, s*0.52, s*0.16, 0, 0.15*Math.PI, 0.85*Math.PI); x.stroke();
-      x.beginPath(); x.ellipse(0, s*0.72 + off*s, s*0.52, s*0.16, 0, 1.15*Math.PI, 1.85*Math.PI); x.stroke();
-    });
-    x.fillStyle = "#f7d774";
-    x.font = "900 " + Math.round(s*0.52) + "px 'Noto Serif TC',serif";
-    x.textAlign = "center"; x.textBaseline = "middle";
-    x.fillText(ch, 0, s*0.74);
-    x.fillStyle = "#c9a24b";
-    x.fillRect(-s*0.2, s*1.12, s*0.4, s*0.1);
-    x.fillStyle = "#c0392b";
-    x.beginPath();
-    x.moveTo(-s*0.11, s*1.22); x.lineTo(s*0.11, s*1.22); x.lineTo(s*0.06, s*1.62); x.lineTo(-s*0.06, s*1.62);
-    x.closePath(); x.fill();
-    x.restore();
-  }
-  function cardSticker(x, key, cx, cy, s){
-    x.save(); x.translate(cx, cy);
-    if (key === "heart"){
-      x.fillStyle = "#d4576b";
-      x.beginPath();
-      x.moveTo(0, s*0.42);
-      x.bezierCurveTo(-s*0.62, s*0.05, -s*0.5, -s*0.45, -s*0.22, -s*0.45);
-      x.bezierCurveTo(-s*0.07, -s*0.45, 0, -s*0.32, 0, -s*0.2);
-      x.bezierCurveTo(0, -s*0.32, s*0.07, -s*0.45, s*0.22, -s*0.45);
-      x.bezierCurveTo(s*0.5, -s*0.45, s*0.62, s*0.05, 0, s*0.42);
-      x.fill();
-      x.fillStyle = "#f2a9b8";
-      x.beginPath(); x.ellipse(-s*0.2, -s*0.22, s*0.09, s*0.15, -0.5, 0, Math.PI*2); x.fill();
-    } else if (key === "star"){
-      x.fillStyle = "#e8c96a"; x.strokeStyle = "#b08a35"; x.lineWidth = s*0.035; x.lineJoin = "round";
-      x.beginPath();
-      for (var i=0;i<10;i++){
-        var r = i % 2 ? s*0.21 : s*0.48;
-        var a = -Math.PI/2 + i * Math.PI/5;
-        var px = Math.cos(a)*r, py = Math.sin(a)*r;
-        if (i === 0) x.moveTo(px, py); else x.lineTo(px, py);
-      }
-      x.closePath(); x.fill(); x.stroke();
-    } else if (key === "ingot"){
-      x.fillStyle = "#d9a83c";
-      x.beginPath();
-      x.moveTo(-s*0.5, -s*0.05);
-      x.quadraticCurveTo(0, s*0.22, s*0.5, -s*0.05);
-      x.lineTo(s*0.38, s*0.34);
-      x.quadraticCurveTo(0, s*0.48, -s*0.38, s*0.34);
-      x.closePath(); x.fill();
-      x.fillStyle = "#f0cd6e";
-      x.beginPath(); x.ellipse(0, -s*0.08, s*0.5, s*0.2, 0, 0, Math.PI*2); x.fill();
-      x.fillStyle = "#f7d774"; x.strokeStyle = "#c9a24b"; x.lineWidth = s*0.03;
-      x.beginPath(); x.ellipse(0, -s*0.18, s*0.24, s*0.16, 0, 0, Math.PI*2); x.fill(); x.stroke();
-    } else if (key === "orange"){
-      x.fillStyle = "#e8912d";
-      x.beginPath(); x.arc(0, s*0.08, s*0.42, 0, Math.PI*2); x.fill();
-      x.fillStyle = "#f5b25e";
-      x.beginPath(); x.arc(-s*0.16, -s*0.08, s*0.12, 0, Math.PI*2); x.fill();
-      x.strokeStyle = "#7a5a2e"; x.lineWidth = s*0.045; x.lineCap = "round";
-      x.beginPath(); x.moveTo(0, -s*0.3); x.lineTo(0, -s*0.42); x.stroke();
-      x.fillStyle = "#2e7d46";
-      x.beginPath();
-      x.moveTo(0, -s*0.38);
-      x.quadraticCurveTo(s*0.05, -s*0.62, s*0.34, -s*0.6);
-      x.quadraticCurveTo(s*0.32, -s*0.34, 0, -s*0.38);
-      x.fill();
-    } else if (key === "plum"){
-      cardPlum(x, x, 0, 0, s*0.52);
-    } else { /* lantern */
-      x.restore();
-      cardLantern(x, cx, cy - s*0.62, s*0.78, "福");
-      return;
-    }
-    x.restore();
-  }
-  function wrapCardText(x, text, maxW){
-    /* 尊重作者的換行；用 Array.from 逐字，避免把 emoji 拆成亂碼 */
-    var lines = [];
-    String(text).split("\n").forEach(function(para){
-      if (!para){ lines.push(""); return; }
-      var line = "";
-      Array.from(para).forEach(function(ch){
-        /* 避頭尾：標點不單獨落在下一行行首，寧可這行稍微寬一點 */
-        var noBreakBefore = "」』）】，。！？：；、…％".indexOf(ch) >= 0;
-        if (line && !noBreakBefore && x.measureText(line + ch).width > maxW){ lines.push(line); line = ch === " " ? "" : ch; }
-        else line += ch;
-      });
-      lines.push(line);
-    });
-    while (lines.length && lines[lines.length - 1] === "") lines.pop();
-    return lines.length ? lines : [""];
-  }
-  function cardMotif(x, key, cx, cy, s, theme){
-    if (key === "plum") cardPlum(x, x, cx, cy, s*0.52);
-    else if (key === "cloud") cardCloud(x, cx, cy, s*0.62, "rgba(201,162,75,.85)", cx > 540);
-    else cardSticker(x, key, cx, cy, s);
-  }
-  /* Q版小道親：男女交替（依種子），宮廷袍色跟著該卡配色，手上捧著吉祥物 */
-  function cardCharacter(x, cx, cy, s, theme){
-    var robe = theme.palette.robe, accent = theme.palette.accent;
-    x.save(); x.translate(cx, cy);
-    var u = s / 100;
-    /* 袍身 */
-    x.fillStyle = robe;
-    x.beginPath();
-    x.moveTo(-30*u, 50*u); x.lineTo(-20*u, -2*u);
-    x.quadraticCurveTo(0, -10*u, 20*u, -2*u);
-    x.lineTo(30*u, 50*u); x.closePath(); x.fill();
-    x.fillStyle = "#c9a24b"; x.fillRect(-29*u, 43*u, 58*u, 5*u);
-    /* 袖子 */
-    x.fillStyle = robe;
-    x.beginPath(); x.ellipse(-26*u, 16*u, 10*u, 16*u, 0.5, 0, Math.PI*2); x.fill();
-    x.beginPath(); x.ellipse(26*u, 16*u, 10*u, 16*u, -0.5, 0, Math.PI*2); x.fill();
-    /* 衣領 */
-    x.fillStyle = "#fffaf0";
-    x.beginPath(); x.moveTo(-11*u,-6*u); x.lineTo(0,10*u); x.lineTo(11*u,-6*u);
-    x.lineTo(5*u,-8*u); x.lineTo(0,2*u); x.lineTo(-5*u,-8*u); x.closePath(); x.fill();
-    x.strokeStyle = "#c9a24b"; x.lineWidth = 2.4*u;
-    x.beginPath(); x.moveTo(-11*u,-6*u); x.lineTo(0,10*u); x.lineTo(11*u,-6*u); x.stroke();
-    /* 腰帶 */
-    x.fillStyle = accent; x.fillRect(-21*u, 24*u, 42*u, 7*u);
-    x.fillStyle = "#f7d774"; x.beginPath(); x.arc(0, 27.5*u, 4*u, 0, Math.PI*2); x.fill();
-    /* 鞋 */
-    x.fillStyle = "#173325";
-    x.beginPath(); x.ellipse(-13*u, 52*u, 9*u, 4*u, 0, 0, Math.PI*2); x.fill();
-    x.beginPath(); x.ellipse(13*u, 52*u, 9*u, 4*u, 0, 0, Math.PI*2); x.fill();
-    /* 頭 */
-    x.fillStyle = "#ffe3c2";
-    x.beginPath(); x.arc(0, -26*u, 24*u, 0, Math.PI*2); x.fill();
-    /* 頭髮 */
-    x.fillStyle = "#3a2a22";
-    x.beginPath(); x.arc(0, -29*u, 24*u, Math.PI*1.02, Math.PI*1.98);
-    x.quadraticCurveTo(0, -40*u, -24*u, -29*u); x.closePath(); x.fill();
-    if (theme.female){
-      x.beginPath(); x.arc(-23*u, -44*u, 10*u, 0, Math.PI*2); x.fill();
-      x.beginPath(); x.arc(23*u, -44*u, 10*u, 0, Math.PI*2); x.fill();
-      x.restore();
-      cardPlum(x, x, cx - 23*u, cy - 46*u, 8*u);
-      cardPlum(x, x, cx + 23*u, cy - 46*u, 8*u);
-      x.save(); x.translate(cx, cy);
-    } else {
-      x.beginPath(); x.arc(0, -52*u, 9*u, 0, Math.PI*2); x.fill();
-      x.strokeStyle = "#c9a24b"; x.lineWidth = 3*u; x.lineCap = "round";
-      x.beginPath(); x.moveTo(-13*u, -52*u); x.lineTo(13*u, -52*u); x.stroke();
-    }
-    /* 臉 */
-    x.fillStyle = "#173325";
-    x.beginPath(); x.arc(-8.5*u, -24*u, 2.6*u, 0, Math.PI*2); x.fill();
-    x.beginPath(); x.arc(8.5*u, -24*u, 2.6*u, 0, Math.PI*2); x.fill();
-    x.strokeStyle = "#b13a2e"; x.lineWidth = 2.6*u; x.lineCap = "round";
-    x.beginPath(); x.arc(0, -18*u, 6.5*u, Math.PI*0.15, Math.PI*0.85); x.stroke();
-    x.fillStyle = "rgba(242,169,184,.85)";
-    x.beginPath(); x.ellipse(-15*u, -17*u, 5*u, 3.2*u, 0, 0, Math.PI*2); x.fill();
-    x.beginPath(); x.ellipse(15*u, -17*u, 5*u, 3.2*u, 0, 0, Math.PI*2); x.fill();
-    /* 手捧吉祥物 */
-    x.fillStyle = "#ffe3c2";
-    x.beginPath(); x.arc(-13*u, 16*u, 5.5*u, 0, Math.PI*2); x.fill();
-    x.beginPath(); x.arc(13*u, 16*u, 5.5*u, 0, Math.PI*2); x.fill();
-    x.restore();
-    cardMotif(x, theme.hold, cx, cy + 12*u, 44*u, theme);
-  }
-  function drawBlessCard(item){
-    var W = 1080;
-    var msg = String(item.msg || "");
-    /* 先量測排版：字級由大到小試，長祝福自動縮小字級並加高卡片，完整顯示不截斷 */
-    var probe = document.createElement("canvas").getContext("2d");
-    var layout = null;
-    [76, 68, 60, 54, 48, 44, 40, 38].forEach(function(size){
-      if (layout) return;
-      probe.font = "700 " + size + "px 'Noto Serif TC',serif";
-      var ls = wrapCardText(probe, msg, 740);
-      var needH = Math.max(1350, 560 + ls.length * size * 1.5 + 340);
-      if (needH <= 1700) layout = {size:size, lines:ls, H:needH};
-    });
-    if (!layout){
-      [38, 34, 30, 26].forEach(function(size){
-        if (layout) return;
-        probe.font = "700 " + size + "px 'Noto Serif TC',serif";
-        var ls = wrapCardText(probe, msg, 740);
-        var needH = Math.max(1350, 560 + ls.length * size * 1.5 + 340);
-        if (needH <= 2400 || size === 26) layout = {size:size, lines:ls, H:needH};
-      });
-    }
-    var H = Math.round(layout.H);
-    var theme = cardTheme(item), pal = theme.palette, jit = theme.jitter;
-    var c = document.createElement("canvas");
-    c.width = W; c.height = H;
-    var x = c.getContext("2d");
-    x.fillStyle = pal.bg; x.fillRect(0, 0, W, H);
-    var grad = x.createRadialGradient(W/2, H*0.32, 80, W/2, H*0.32, 760);
-    grad.addColorStop(0, pal.tint);
-    grad.addColorStop(1, "rgba(232,213,164,0)");
-    x.fillStyle = grad; x.fillRect(0, 0, W, H);
-    /* 宮廷雙框（配色依該卡種子） */
-    x.strokeStyle = pal.frame; x.lineWidth = 7; x.strokeRect(34, 34, W-68, H-68);
-    x.strokeStyle = "#c9a24b"; x.lineWidth = 2.5; x.strokeRect(56, 56, W-112, H-112);
-    x.strokeStyle = pal.inner; x.lineWidth = 1.5; x.strokeRect(68, 68, W-136, H-136);
-    /* 四角菱紋 */
-    x.fillStyle = "#c9a24b";
-    [[34,34],[W-34,34],[34,H-34],[W-34,H-34],[W/2,34],[W/2,H-34]].forEach(function(p){
-      x.save(); x.translate(p[0], p[1]); x.rotate(Math.PI/4);
-      x.fillRect(-11, -11, 22, 22); x.restore();
-    });
-    /* 燈籠：字對與單/雙盞依種子；單盞時另一邊換梅花簇 */
-    if (theme.lanterns === 2){
-      cardLantern(x, 168, 66, 118, theme.lanternPair[0]);
-      cardLantern(x, W-168, 66, 118, theme.lanternPair[1]);
-    } else if (theme.lanternSide === "l"){
-      cardLantern(x, 168, 66, 118, theme.lanternPair[0]);
-      cardPlum(x, x, W-168, 150, 58); cardPlum(x, x, W-238, 210, 40); cardPlum(x, x, W-104, 222, 34);
-    } else {
-      cardLantern(x, W-168, 66, 118, theme.lanternPair[1]);
-      cardPlum(x, x, 168, 150, 58); cardPlum(x, x, 238, 210, 40); cardPlum(x, x, 104, 222, 34);
-    }
-    /* 底部梅花簇：朵數依種子 */
-    for (var pi=0; pi<theme.plumCount; pi++){
-      cardPlum(x, x, 140 + pi*76, H-196 + (pi%2)*58, 50 - pi*7);
-      cardPlum(x, x, W-140 - pi*76, H-196 + ((pi+1)%2)*58, 50 - pi*7);
-    }
-    /* 祥雲高度依種子 */
-    cardCloud(x, 190, H*theme.cloudY, 60, "rgba(201,162,75,.7)", false);
-    cardCloud(x, W-190, H*(1.08-theme.cloudY), 60, "rgba(201,162,75,.7)", true);
-    /* 角落吉祥物組合依種子（避開中央文字） */
-    cardMotif(x, theme.motifs[0], 122 + jit[0]*18, 338 + jit[1]*44, 78, theme);
-    cardMotif(x, theme.motifs[1], W-122 - jit[2]*18, 338 + jit[3]*44, 78, theme);
-    cardMotif(x, theme.motifs[2], theme.charSide === "l" ? W-125 : 125, Math.round(H*0.52), 84, theme);
-    /* 標題 */
-    x.textAlign = "center"; x.textBaseline = "middle";
-    x.fillStyle = "#173325";
-    x.font = "900 62px 'Noto Serif TC',serif";
-    x.fillText("丙午年年終尾牙餐會", W/2, 168);
-    x.fillStyle = pal.accent;
-    x.font = "900 44px 'Noto Serif TC',serif";
-    x.fillText("祝　福　小　卡", W/2, 246);
-    x.strokeStyle = "#c9a24b"; x.lineWidth = 3;
-    x.beginPath(); x.moveTo(W/2-190, 292); x.lineTo(W/2-34, 292); x.stroke();
-    x.beginPath(); x.moveTo(W/2+34, 292); x.lineTo(W/2+190, 292); x.stroke();
-    x.fillStyle = "#c9a24b";
-    x.save(); x.translate(W/2, 292); x.rotate(Math.PI/4); x.fillRect(-10, -10, 20, 20); x.restore();
-    /* 貼圖位置與Q版小道親左右依種子，兩者分站兩邊 */
-    var stickerX = W/2 + (theme.stickerSide === "l" ? -110 : 110);
-    var charX = theme.charSide === "l" ? 245 : W-245;
-    if (Math.abs(stickerX - charX) < 300) stickerX = W/2 + (theme.charSide === "l" ? 110 : -110);
-    cardSticker(x, item.sticker || "lantern", stickerX, 428, 180);
-    cardCharacter(x, charX, 438, 205, theme);
-    /* 祝福文字（多行完整顯示，區塊在貼圖與落款之間置中） */
-    var size = layout.size, lines = layout.lines;
-    x.fillStyle = "#234434";
-    x.font = "700 " + size + "px 'Noto Serif TC',serif";
-    var lineH = size * 1.5;
-    var areaTop = 560, areaBottom = H - 340;
-    var startY = areaTop + Math.max(0, (areaBottom - areaTop - lines.length * lineH) / 2) + lineH / 2;
-    lines.forEach(function(ln, i){ if (ln) x.fillText(ln, W/2, startY + i * lineH); });
-    /* 落款 */
-    var fromY = startY + (lines.length - 1) * lineH + lineH / 2 + 58;
-    x.fillStyle = pal.frame;
-    x.font = "900 50px 'Noto Serif TC',serif";
-    x.fillText("— " + String(item.from || "熱心道親"), W/2, fromY);
-    /* 頁腳 */
-    x.fillStyle = "#6b6a5e";
-    x.font = "700 36px 'Noto Sans TC',sans-serif";
-    x.fillText("116年1月17日・杜氏佛堂", W/2, H-118);
-    return c;
-  }
-  function downloadBlessCard(item, btn){
-    var orig = btn ? btn.textContent : "";
-    if (btn) btn.textContent = "小卡製作中…";
-    var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
-    ready.then(function(){
-      var c = drawBlessCard(item);
-      var safeName = String(item.from || "祝福").replace(/[\\/:*?"<>|]/g, "");
-      var filename = "祝福小卡-" + safeName + ".png";
-      if (c.toBlob){
-        c.toBlob(function(blob){
-          if (!blob){ if (btn) btn.textContent = orig; return; }
-          var url = URL.createObjectURL(blob);
-          var a = document.createElement("a");
-          a.href = url; a.download = filename;
-          document.body.appendChild(a); a.click(); a.remove();
-          setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
-          if (btn){ btn.textContent = "已下載，可列印留念 ✓"; setTimeout(function(){ btn.textContent = orig; }, 2400); }
-        }, "image/png");
-      } else {
-        var a2 = document.createElement("a");
-        a2.href = c.toDataURL("image/png"); a2.download = filename;
-        document.body.appendChild(a2); a2.click(); a2.remove();
-        if (btn) btn.textContent = orig;
-      }
-    }).catch(function(){ if (btn) btn.textContent = orig; });
-  }
-  startCloud();
-
-  /* ================= 登入（來賓 / 管理者） ================= */
-  function deviceName(){
-    var ua = navigator.userAgent || "";
-    var m;
-    if (/iPhone/i.test(ua)){ m = ua.match(/OS (\d+)[_.]/); return "iPhone（iOS" + (m ? " " + m[1] : "") + "）"; }
-    if (/iPad/i.test(ua)) return "iPad（iPadOS）";
-    if (/Android/i.test(ua)){
-      var brand = "";
-      if (/SM-|SAMSUNG|Galaxy/i.test(ua)) brand = "Samsung ";
-      else if (/Pixel/i.test(ua)) brand = "Google Pixel ";
-      else if (/Redmi|Mi |Xiaomi|POCO/i.test(ua)) brand = "小米/Redmi ";
-      else if (/OPPO|CPH/i.test(ua)) brand = "OPPO ";
-      else if (/vivo|V2\d{3}/i.test(ua)) brand = "vivo ";
-      else if (/realme|RMX/i.test(ua)) brand = "realme ";
-      else if (/HUAWEI|HONOR/i.test(ua)) brand = "華為/榮耀 ";
-      else if (/Xperia/i.test(ua)) brand = "Sony ";
-      else if (/ASUS|Zenfone/i.test(ua)) brand = "ASUS ";
-      else if (/HTC/i.test(ua)) brand = "HTC ";
-      m = ua.match(/Android (\d+)/);
-      return brand + "Android 手機" + (m ? "（Android " + m[1] + "）" : "");
-    }
-    if (/Windows/i.test(ua)) return "Windows 電腦";
-    if (/Macintosh|Mac OS/i.test(ua)) return "Mac 電腦";
-    if (/Linux/i.test(ua)) return "Linux 裝置";
-    return "未知裝置";
-  }
-  function makeCode(){
-    var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", out = "";
-    for (var i=0;i<6;i++) out += chars.charAt(Math.floor(Math.random()*chars.length));
-    return out;
-  }
-  var myDevice = deviceName();
-  var LOGIN_KEY = "bingwu-weiya-login-records-v1";
-  function loadLoginRecords(){
-    try {
-      var a = JSON.parse(localStorage.getItem(LOGIN_KEY) || "[]");
-      return Array.isArray(a) ? a.filter(function(r){
-        return r && typeof r.name === "string" && typeof r.code === "string" &&
-          typeof r.device === "string" && typeof r.time === "string";
-      }) : [];
-    } catch(e){ return []; }
-  }
-  function recordLogin(name, code, loginRole){
-    try {
-      var records = loadLoginRecords();
-      records.unshift({name:name, code:code, device:myDevice, role:loginRole, time:new Date().toISOString()});
-      localStorage.setItem(LOGIN_KEY, JSON.stringify(records.slice(0, 100)));
-    } catch(e){}
-  }
-  function renderLoginRecords(){
-    var box = $("#admin-login-records");
-    if (!box) return;
-    var records = loadLoginRecords();
-    box.innerHTML = records.length ? records.map(function(r){
-      var when = new Date(r.time);
-      var whenText = isNaN(when.getTime()) ? r.time : when.toLocaleString("zh-TW", {hour12:false});
-      return '<div class="bless-admin-row"><div class="txt"><b>' + esc(r.name) + '</b>' +
-        (r.role === "admin" ? "（管理者）" : "（來賓）") +
-        '<small>登入碼 ' + esc(r.code) + '・' + esc(r.device) + '・' + esc(whenText) + '</small></div></div>';
-    }).join("") : '<p class="note">這台裝置還沒有登入紀錄。</p>';
-  }
-
-  var SESSION_KEY = "bingwu-weiya-guest-session-v1";
-  function loadGuestSession(){
-    try { var d = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-      return (d && typeof d.name === "string" && d.name && +d.ticket >= 1) ? d : null; } catch(e){ return null; }
-  }
-  function saveGuestSession(name, ticket, code){
-    try { localStorage.setItem(SESSION_KEY, JSON.stringify({name:name, ticket:+ticket, code:code || ""})); } catch(e){}
-  }
-  /* 換手機重新登入：從雲端成績/祝福找回原登入碼，祝福牆自己的仍可編輯 */
-  function cloudCodeFor(displayName){
-    var found = "";
-    cloudBlessings.concat(cloudScores).forEach(function(r){
-      var n = r.from || r.name;
-      if (!found && normName(n) === normName(displayName) && r.code) found = String(r.code);
-    });
-    return found;
-  }
-  window.__weiyaAdoptCode = function(){
-    if (role !== "guest" || !currentName) return;
-    var code = cloudCodeFor(currentName);
-    if (code && code !== currentCode){
-      currentCode = code;
-      $("#id-code").textContent = "登入碼 " + code;
-      var sess = loadGuestSession();
-      if (sess) saveGuestSession(sess.name, sess.ticket, code);
-      renderWall();
-      if (quizState === "start" || quizState === "blocked") renderQuizStart();
-    }
-  };
-  function enterApp(newRole, displayName, opts){
-    opts = opts || {};
-    role = newRole;
-    document.body.classList.toggle("is-admin", role === "admin");
-    $("#login-screen").hidden = true;
-    $("#main-wrap").hidden = false;
-    $("#identity-bar").hidden = false;
-    $("#id-who").textContent = (role === "admin" ? "管理者：" : (opts.welcomeBack ? "歡迎回來，" : "歡迎，")) + displayName;
-    var code = opts.code || makeCode();
-    currentName = displayName; currentCode = code; voteNotice = "";
-    $("#id-code").textContent = "登入碼 " + code;
-    recordLogin(displayName, code, role);
-    $("#bless-name").value = displayName;
-    applyBlessDeadline();
-    renderWall(); renderDishes(); syncNamesUI(); drawWheel(); renderQuizStart(); renderQuizLeaderboard();
-    showView("home");
-  }
-  var pendingGuest = null, guestChecking = false;
-  function finishGuestEnter(name, ticket){
-    pendingGuest = null;
-    var box = $("#ticket-dup-box"); if (box) box.hidden = true;
-    try { localStorage.setItem("ticketNo", String(ticket)); } catch(e){}
-    var displayName = "No." + ticket + " " + name;
-    var sess = loadGuestSession();
-    var sameSession = !!(sess && sess.name === name && +sess.ticket === +ticket);
-    var knownInCloud = cloudVotes.some(function(v){
-      return v.dish === "__attendee__" && normName(v.name) === normName(displayName);
-    });
-    var code = (sameSession && sess.code) ? sess.code : cloudCodeFor(displayName);
-    enterApp("guest", displayName, {code:code || undefined, welcomeBack:sameSession || knownInCloud});
-    saveGuestSession(name, ticket, currentCode);
-  }
-  function attendeeNickname(fullName, ticket){
-    var text = String(fullName || "").trim();
-    var prefix = "No." + ticket + " ";
-    return text.indexOf(prefix) === 0 ? text.slice(prefix.length).trim() : text;
-  }
-  function findDuplicateTicket(name, ticket, records){
-    var others = [];
-    (records || []).forEach(function(v){
-      if (!v || v.dish !== "__attendee__") return;
-      var sameTicket = String(v.comment || "") === "ticket:" + ticket ||
-        String(v.name || "").indexOf("No." + ticket + " ") === 0;
-      if (!sameTicket) return;
-      var nick = attendeeNickname(v.name, ticket);
-      if (nick && nick !== name && others.indexOf(nick) < 0) others.push(nick);
-    });
-    return others;
-  }
-  window.__weiyaTicket.findDuplicateTicket = findDuplicateTicket;
-  function checkDuplicateThenEnter(name, ticket){
-    /* 先用已載入的雲端名單；再直接查一次雲端（逾時/離線就放行，不卡登入）。 */
-    var cached = findDuplicateTicket(name, ticket, cloudVotes);
-    function decide(others){
-      guestChecking = false;
-      var btn = $("#guest-enter"); if (btn) btn.disabled = false;
-      if (others && others.length){
-        pendingGuest = {name:name, ticket:ticket};
-        $("#ticket-dup-msg").textContent = ticket + " 號已經有人使用（暱稱：" + others.join("、") + "），你是不是輸錯號碼？";
-        $("#ticket-dup-box").hidden = false;
-        $("#ticket-dup-retry").focus();
-        return;
-      }
-      finishGuestEnter(name, ticket);
-    }
-    if (cached.length){ decide(cached); return; }
-    if (!db || !window.firebase || !firebase.firestore){ decide([]); return; }
-    guestChecking = true;
-    var btn2 = $("#guest-enter"); if (btn2) btn2.disabled = true;
-    $("#guest-error").textContent = "正在確認號碼牌有沒有重複…";
-    var settled = false;
-    var timer = setTimeout(function(){ if (!settled){ settled = true; $("#guest-error").textContent = ""; decide([]); } }, 3500);
-    try {
-      db.collection("votes").where("comment", "==", "ticket:" + ticket).get()
-        .then(function(snap){
-          if (settled) return; settled = true; clearTimeout(timer);
-          $("#guest-error").textContent = "";
-          var records = snap.docs.map(function(d){ return d.data() || {}; });
-          decide(findDuplicateTicket(name, ticket, records));
-        })
-        .catch(function(){
-          if (settled) return; settled = true; clearTimeout(timer);
-          $("#guest-error").textContent = "";
-          decide([]);
-        });
-    } catch(e){
-      if (!settled){ settled = true; clearTimeout(timer); $("#guest-error").textContent = ""; decide([]); }
-    }
-  }
-  function guestEnter(){
-    if (guestChecking) return;
-    var name = $("#guest-name").value.trim();
-    if (!name){ $("#guest-error").textContent = "請先輸入姓名或暱稱，再按進入。"; $("#guest-name").focus(); return; }
-    var raw = ($("#guest-ticket").value || "").trim();
-    if (!raw){ $("#guest-error").textContent = "請輸入號碼牌號碼，再按進入。"; $("#guest-ticket").focus(); return; }
-    var checked = validateTicket(raw);
-    if (!checked.ok){
-      $("#guest-error").textContent = checked.error;
-      $("#ticket-dup-box").hidden = true;
-      $("#guest-ticket").focus(); $("#guest-ticket").select();
-      return;
-    }
-    $("#guest-error").textContent = "";
-    $("#guest-ticket").value = checked.ticket;
-    checkDuplicateThenEnter(name, checked.ticket);
-  }
-  $("#ticket-dup-retry").addEventListener("click", function(){
-    pendingGuest = null;
-    $("#ticket-dup-box").hidden = true;
-    $("#guest-error").textContent = ticketRangeText();
-    $("#guest-ticket").focus(); $("#guest-ticket").select();
-  });
-  $("#ticket-dup-confirm").addEventListener("click", function(){
-    if (pendingGuest) finishGuestEnter(pendingGuest.name, pendingGuest.ticket);
-  });
-  $("#guest-ticket").addEventListener("keydown", function(e){ if (e.key === "Enter") guestEnter(); });
-  applyMaxTicket(maxTicket);
-  /* 同一支手機重開：自動回到原畫面，不用重新輸入；登入欄也先填好方便手動重登 */
-  (function restoreSession(){
-    var sess = loadGuestSession();
-    if (!sess) return;
-    $("#guest-name").value = sess.name;
-    $("#guest-ticket").value = sess.ticket;
-    finishGuestEnter(sess.name, +sess.ticket);
-  })();
-  $("#guest-enter").addEventListener("click", guestEnter);
-  $("#guest-name").addEventListener("keydown", function(e){ if (e.key === "Enter") guestEnter(); });
-
-  var adminMode = false;
-  $("#toggle-admin").addEventListener("click", function(){
-    adminMode = !adminMode;
-    $("#guest-login").hidden = adminMode;
-    $("#admin-login").hidden = !adminMode;
-    this.textContent = adminMode ? "回到來賓登入" : "管理者登入";
-    if (adminMode) $("#admin-pass").focus(); else $("#guest-name").focus();
-  });
-  function gateHash(str){
-    var h1 = 0xdeadbeef ^ 20260117, h2 = 0x41c6ce57 ^ 20260117;
-    for (var i=0;i<str.length;i++){ var ch = str.charCodeAt(i);
-      h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
-    h1 = Math.imul(h1 ^ (h1>>>16), 2246822507) ^ Math.imul(h2 ^ (h2>>>13), 3266489909);
-    h2 = Math.imul(h2 ^ (h2>>>16), 2246822507) ^ Math.imul(h1 ^ (h1>>>13), 3266489909);
-    return 4294967296 * (2097151 & h2) + (h1>>>0);
-  }
-  function adminEnter(){
-    if (gateHash($("#admin-pass").value) !== 8322997070162593){
-      $("#admin-error").textContent = "管理密碼不正確，請再試一次。";
-      $("#admin-pass").select();
-      return;
-    }
-    $("#admin-error").textContent = "";
-    $("#admin-pass").value = "";
-    enterApp("admin", "水哥");
-  }
-  $("#admin-enter").addEventListener("click", adminEnter);
-  $("#admin-pass").addEventListener("keydown", function(e){ if (e.key === "Enter") adminEnter(); });
-
-  $("#logout-btn").addEventListener("click", function(){
-    try { localStorage.removeItem(SESSION_KEY); } catch(e){}
-    role = null; currentName = ""; currentCode = ""; voteNotice = ""; stopQuizTimer(); quizState = "start";
-    if (editingBless) cancelEditBlessing();
-    document.body.classList.remove("is-admin");
-    document.body.classList.remove("lotto-stage");
-    document.body.classList.remove("quiz-playing");
-    document.body.classList.remove("projector");
-    if (document.fullscreenElement && document.exitFullscreen){
-      try { var xp2 = document.exitFullscreen(); if (xp2 && xp2.catch) xp2.catch(function(){}); } catch(e){}
-    }
-    $("#main-wrap").hidden = true;
-    $("#identity-bar").hidden = true;
-    $("#login-screen").hidden = false;
-    renderWall(); syncNamesUI();
-    window.scrollTo(0,0);
-  });
-
-  /* ================= 管理介面 ================= */
-  function renderAdminQuestions(){
-    var box = $("#admin-questions");
-    if (!box) return;
-    var countEl = $("#admin-q-count");
-    if (countEl) countEl.textContent = QUESTIONS.length;
-    var drawInput = $("#quiz-draw-count");
-    if (drawInput && document.activeElement !== drawInput) drawInput.value = quizDrawCount;
-    if (!QUESTIONS.length){ box.innerHTML = '<p class="note">題庫是空的，按下方「新增一題」開始。</p>'; return; }
-    box.innerHTML = QUESTIONS.map(function(item, i){
-      var ansIdx = Math.max(0, item.options.indexOf(item.answer));
-      return '<div class="q-edit" data-qi="' + i + '">' +
-        '<div class="q-head"><span>第 ' + (i+1) + ' 題' + (item.hard ? '<span class="hard-tag">挑戰題</span>' : '') + '</span>' +
-        '<button class="small-btn danger" data-qdel="' + i + '">刪除這題</button></div>' +
-        '<input type="text" data-qtext value="' + esc(item.q) + '" aria-label="題目" maxlength="80">' +
-        '<div class="opt-grid">' + item.options.map(function(o, j){
-          return '<input type="text" data-qopt="' + j + '" value="' + esc(o) + '" aria-label="選項' + "ABCD"[j] + '" maxlength="40">';
-        }).join("") + '</div>' +
-        '<label class="field" style="margin-top:10px">正確答案</label>' +
-        '<select data-qans>' + ["A","B","C","D"].map(function(L, j){
-          return '<option value="' + j + '"' + (j === ansIdx ? " selected" : "") + '>選項 ' + L + '</option>';
-        }).join("") + '</select>' +
-        '<label class="field" style="margin-top:10px">難度標記</label>' +
-        '<select data-qhard>' +
-        '<option value="0"' + (item.hard ? '' : ' selected') + '>一般題</option>' +
-        '<option value="1"' + (item.hard ? ' selected' : '') + '>挑戰題（困難陷阱題，每人固定抽 1–3 題）</option>' +
-        '</select>' +
-        '<div class="btn-row"><button class="small-btn" data-qsave="' + i + '">儲存這題</button></div></div>';
-    }).join("");
-    $$("#admin-questions [data-qsave]").forEach(function(btn){
-      btn.addEventListener("click", function(){
-        var card = btn.closest(".q-edit"), i = Number(btn.dataset.qsave);
-        var q = card.querySelector("[data-qtext]").value.trim();
-        var opts = Array.prototype.map.call(card.querySelectorAll("[data-qopt]"), function(inp){ return inp.value.trim(); });
-        var ans = Number(card.querySelector("[data-qans]").value);
-        if (!q || opts.some(function(o){ return !o; })){ btn.textContent = "題目和選項都要填"; return; }
-        QUESTIONS[i] = {q:q, options:opts, answer:opts[ans], hard:card.querySelector("[data-qhard]").value === "1"};
-        card.querySelector(".q-head span").innerHTML = "第 " + (i+1) + " 題" +
-          (QUESTIONS[i].hard ? '<span class="hard-tag">挑戰題</span>' : "");
-        var countEl2 = $("#admin-q-count"); if (countEl2) countEl2.textContent = QUESTIONS.length;
-        saveState();
-        renderQuizStart();
-        btn.textContent = "已儲存 ✓";
-        setTimeout(function(){ btn.textContent = "儲存這題"; }, 1600);
-      });
-    });
-    $$("#admin-questions [data-qdel]").forEach(function(btn){
-      btn.addEventListener("click", function(){
-        QUESTIONS.splice(Number(btn.dataset.qdel), 1);
-        saveState();
-        renderQuizStart(); renderAdminQuestions();
-      });
-    });
-  }
-  var maxTicketSaveBtn = $("#max-ticket-save");
-  if (maxTicketSaveBtn) maxTicketSaveBtn.addEventListener("click", function(){
-    var input = $("#max-ticket");
-    var val = Math.round(Number(input.value));
-    if (!isFinite(val) || val < 1 || val > 999){
-      $("#max-ticket-status").textContent = "最大號碼請輸入 1–999 的整數。";
-      input.focus(); return;
-    }
-    applyMaxTicket(val);
-    input.value = maxTicket;
-    var status = $("#max-ticket-status");
-    if (db && window.firebase && firebase.firestore){
-      status.textContent = "儲存中…";
-      db.collection("config").doc("voting").set({
-        maxTicket: maxTicket,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      }, {merge:true}).then(function(){
-        status.textContent = "已儲存並同步雲端：號碼牌接受 1–" + maxTicket + " 號，來賓手機即時套用 ✓";
-      }).catch(function(){
-        status.textContent = "已儲存本機：號碼牌接受 1–" + maxTicket + " 號（雲端同步未連上，請發布最新 Firebase config 規則後再儲存一次；本機檢核不受影響）。";
-      });
-    } else {
-      status.textContent = "已儲存本機：號碼牌接受 1–" + maxTicket + " 號（尚未連上雲端，本機檢核不受影響）。";
-    }
-  });
-  $("#quiz-draw-save").addEventListener("click", function(){
-    var input = $("#quiz-draw-count");
-    var val = Math.round(Number(input.value));
-    if (!isFinite(val) || val < 1){ input.value = quizDrawCount; input.focus(); return; }
-    quizDrawCount = Math.max(1, Math.min(20, val));
-    input.value = quizDrawCount;
-    saveState();
-    if (quizState !== "playing" && quizState !== "final") renderQuizStart();
-    var btn = this;
-    btn.textContent = "儲存中…";
-    function drawSaved(ok){
-      btn.textContent = ok
-        ? "已儲存並同步全場：每人抽 " + effectiveDrawCount() + " 題 ✓"
-        : "已儲存本機：每人抽 " + effectiveDrawCount() + " 題（雲端同步未連上，來賓仍抽預設 10 題，請補 Firebase 規則）";
-      setTimeout(function(){ btn.textContent = "儲存抽題數"; }, 3600);
-    }
-    if (db && window.firebase && firebase.firestore){
-      db.collection("config").doc("quiz").set({
-        drawCount: quizDrawCount,
-        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-      }).then(function(){ drawSaved(true); }).catch(function(){ drawSaved(false); });
-    } else {
-      drawSaved(false);
-    }
-  });
-  $("#admin-add-q").addEventListener("click", function(){
-    QUESTIONS.push({q:"新題目（請修改）", options:["選項一","選項二","選項三","選項四"], answer:"選項一", hard:false});
-    saveState();
-    renderAdminQuestions();
-    var cards = $$("#admin-questions .q-edit");
-    if (cards.length) cards[cards.length-1].scrollIntoView({behavior:"smooth", block:"center"});
-  });
-  $("#admin-reset-quiz").addEventListener("click", function(){
-    renderQuizStart();
-    this.textContent = "已重新開始 ✓";
-    var b = this; setTimeout(function(){ b.textContent = "搶答重新開始（分數歸零）"; }, 1600);
-  });
-  $("#admin-reset-lotto").addEventListener("click", function(){
-    names = DEMO.slice(); winners = []; lastWinner = null;
-    $("#winner").classList.remove("show"); $("#remove-winner-btn").hidden = true;
-    saveState();
-    renderWinners(); syncNamesUI(); drawWheel();
-    this.textContent = "抽獎已重置 ✓";
-    var b = this; setTimeout(function(){ b.textContent = "抽獎重置（示範名單＋清除中獎紀錄）"; }, 1800);
-  });
-  function renderAdminBlessings(){
-    var box = $("#admin-blessings");
-    if (!box) return;
-    var rows = cloudBlessings.map(function(b){
-      return '<div class="bless-admin-row"><div class="txt">' + esc(b.msg) +
-        '<small>— ' + esc(b.from) + '（雲端・到 Firebase 主控台刪除）</small></div></div>';
-    });
-    blessings.forEach(function(b, i){
-      if (b.sent && !b.sample) return;
-      rows.push('<div class="bless-admin-row"><div class="txt">' + esc(b.msg) +
-        '<small>— ' + esc(b.from) + (b.sample ? "（範例）" : "（本機未送出）") + '</small></div>' +
-        '<button class="small-btn danger" data-bdel="' + i + '">刪除</button></div>');
-    });
-    box.innerHTML = rows.length ? rows.join("") : '<p class="note">祝福牆目前沒有祝福。</p>';
-    $$("#admin-blessings [data-bdel]").forEach(function(btn){
-      btn.addEventListener("click", function(){
-        if (role !== "admin") return;
-        blessings.splice(Number(btn.dataset.bdel), 1);
-        saveState();
-        renderWall();
-      });
-    });
-  }
-  $("#admin-reset-vote").addEventListener("click", function(){
-    votes = dishes.map(function(){ return 0; }); myVotes = []; votePending = {}; votePendingAt = {}; voteNotice = ""; pendingVoteIdx = -1; pendingComment = "";
-    saveState(); renderDishes(); renderAdminDishes();
-    this.textContent = "本機票數已歸零 ✓（雲端票數請到 Firebase 主控台刪除）";
-    var b = this; setTimeout(function(){ b.textContent = "本機票數歸零"; }, 2600);
-  });
-
-  /* ---------- 搶答成績彙整（手動登記） ---------- */
-  $("#agg-add").addEventListener("click", function(){
-    var name = $("#agg-name").value.trim();
-    var correct = Number($("#agg-correct").value);
-    var seconds = Number($("#agg-seconds").value);
-    var err = $("#agg-error");
-    if (!name){ err.textContent = "請先輸入來賓姓名。"; $("#agg-name").focus(); return; }
-    if (!isFinite(correct) || correct < 0 || correct > effectiveDrawCount()){
-      err.textContent = "答對題數請填 0 到 " + effectiveDrawCount() + " 之間（每人抽 " + effectiveDrawCount() + " 題）。"; $("#agg-correct").focus(); return;
-    }
-    if (!isFinite(seconds) || seconds <= 0){
-      err.textContent = "用時秒數請填大於 0 的數字（例如 85 或 85.5）。"; $("#agg-seconds").focus(); return;
-    }
-    err.textContent = "";
-    var rec = {name:name, code:"", correct:Math.round(correct), total:effectiveDrawCount(),
-      seconds:Math.round(seconds*10)/10, manual:true, sent:false, time:new Date().toISOString()};
-    quizResults.push(rec);
-    saveState(); renderQuizLeaderboard();
-    sendScore(rec, function(ok){
-      if (!ok) err.textContent = "已登記在本機排名；雲端送出失敗，網路恢復後這筆仍以本機為準。";
-    });
-    $("#agg-name").value = ""; $("#agg-correct").value = ""; $("#agg-seconds").value = "";
-    $("#agg-name").focus();
-  });
-  $("#quiz-publish").addEventListener("click", publishQuizTop3);
-  $("#award-close").addEventListener("click", function(){ $("#award-overlay").hidden = true; });
-
-  /* ---------- 菜色票選設定（編輯改名/新增/刪除/排序） ---------- */
-  function dishAdminMsg(text, isErr){
-    var el = $("#admin-dish-msg");
-    if (!el) return;
-    el.textContent = text || "";
-    el.classList.toggle("err", !!isErr);
-  }
-  function renderAdminDishes(){
-    var box = $("#admin-dishes");
-    if (!box) return;
-    var counts = dishCounts();
-    box.innerHTML = dishes.map(function(d,i){
-      var aliasNote = (d.aliases && d.aliases.length)
-        ? '<p class="alias-note">曾用名：' + d.aliases.map(esc).join("、") + '（投給舊菜名的票數與留言已保留到這道菜）</p>' : "";
-      return '<div class="dish-admin-row" data-di="' + i + '">' +
-        '<div><label for="dish-name-' + i + '">菜色名稱（可直接改）</label>' +
-        '<input type="text" id="dish-name-' + i + '" data-dname value="' + esc(d.name) + '" maxlength="30" aria-label="菜色名稱，可直接修改"></div>' +
-        '<div><label for="dish-chef-' + i + '">提供者（可直接改）</label>' +
-        '<input type="text" id="dish-chef-' + i + '" data-dchef value="' + esc(d.chef) + '" maxlength="20" aria-label="提供者，可直接修改" placeholder="提供者姓名"></div>' +
-        '<div class="ops"><span class="count-note">' + (counts[i]||0) + ' 票</span>' +
-        '<button class="small-btn" data-dsave="' + i + '">儲存修改</button>' +
-        '<button class="small-btn" data-dup="' + i + '" aria-label="上移">↑</button>' +
-        '<button class="small-btn" data-ddown="' + i + '" aria-label="下移">↓</button>' +
-        '<button class="small-btn danger" data-ddel="' + i + '">刪除</button></div>' +
-        aliasNote + '</div>';
-    }).join("");
-    function saveDish(i, btn){
-      var row = box.querySelector('.dish-admin-row[data-di="' + i + '"]');
-      if (!row || !dishes[i]) return;
-      var oldName = dishes[i].name, oldChef = dishes[i].chef;
-      var name = row.querySelector("[data-dname]").value.trim();
-      var chef = row.querySelector("[data-dchef]").value.trim();
-      if (!name){
-        dishAdminMsg("菜色名稱不能空白，請填好再按「儲存修改」。", true);
-        row.querySelector("[data-dname]").focus();
-        return;
-      }
-      var dup = dishes.some(function(d, j){ return j !== i && dishNames(d).indexOf(name) >= 0; });
-      if (dup){
-        dishAdminMsg("「" + name + "」已經有另一道菜用這個名字了，換個名字才不會把票數混在一起。", true);
-        row.querySelector("[data-dname]").focus();
-        return;
-      }
-      if (name === oldName && chef === oldChef){
-        dishAdminMsg("「" + name + "」沒有改動，不用儲存。想改名直接改欄位裡的字，再按「儲存修改」。");
-        return;
-      }
-      var aliases = (dishes[i].aliases || []).slice();
-      if (name !== oldName && aliases.indexOf(oldName) < 0) aliases.push(oldName);
-      aliases = aliases.filter(function(x){ return x !== name; });
-      var updated = {name:name, chef:chef};
-      if (aliases.length) updated.aliases = aliases.slice(-10);
-      dishes[i] = updated;
-      /* 本機已投標記與同步中票跟著改名，票數與留言不遺失 */
-      if (name !== oldName){
-        myVotes.forEach(function(v){ if (v.dish === oldName) v.dish = name; });
-        Object.keys(votePending).forEach(function(k){
-          if (votePending[k] === oldName){
-            var nk = k.slice(0, k.length - oldName.length) + name;
-            votePending[nk] = name;
-            if (votePendingAt[k]) votePendingAt[nk] = votePendingAt[k];
-            if (nk !== k){ delete votePending[k]; delete votePendingAt[k]; }
-          }
-        });
-      }
-      saveState(); renderDishes(); renderAdminDishes();
-      var newRow = box.querySelector('.dish-admin-row[data-di="' + i + '"]');
-      if (newRow){
-        newRow.classList.add("saved-flash");
-        var nb = newRow.querySelector("[data-dsave]");
-        if (nb){ nb.textContent = "已儲存 ✓"; setTimeout(function(){ nb.textContent = "儲存修改"; }, 2000); }
-      }
-      var what = name !== oldName
-        ? "已儲存：「" + oldName + "」改名為「" + name + "」" + (chef !== oldChef ? "，提供者改為「" + (chef || "待確認") + "」" : "") + "。原本的票數與打氣留言都保留。"
-        : "已儲存：「" + name + "」的提供者改為「" + (chef || "待確認") + "」。";
-      dishAdminMsg(what + "同步到來賓手機中…");
-      syncDishesToCloud(function(ok){
-        dishAdminMsg(what + (ok ? "已同步到來賓手機 ✓" : "（目前先存在這台裝置，雲端同步未連上，請看下方規則說明）"), !ok);
-      });
-    }
-    $$("#admin-dishes .dish-admin-row").forEach(function(row){
-      var i = Number(row.dataset.di);
-      var btn = row.querySelector("[data-dsave]");
-      row.querySelectorAll("input").forEach(function(inp){
-        inp.addEventListener("input", function(){
-          var changed = row.querySelector("[data-dname]").value.trim() !== dishes[i].name ||
-            row.querySelector("[data-dchef]").value.trim() !== dishes[i].chef;
-          row.classList.toggle("dirty", changed);
-          row.classList.remove("saved-flash");
-          if (btn) btn.textContent = changed ? "儲存修改（尚未儲存）" : "儲存修改";
-        });
-        inp.addEventListener("keydown", function(e){
-          if (e.key === "Enter"){ e.preventDefault(); saveDish(i, btn); }
-        });
-      });
-      if (btn) btn.addEventListener("click", function(){ saveDish(i, btn); });
-    });
-    $$("#admin-dishes [data-ddel]").forEach(function(btn){
-      btn.addEventListener("click", function(){
-        var i = Number(btn.dataset.ddel), removed = dishes[i] ? dishes[i].name : "";
-        dishes.splice(i,1); votes.splice(i,1);
-        saveState(); renderDishes(); renderAdminDishes();
-        dishAdminMsg("已刪除「" + removed + "」，同步到來賓手機中…");
-        syncDishesToCloud(function(ok){
-          dishAdminMsg("已刪除「" + removed + "」。" + (ok ? "已同步到來賓手機 ✓" : "（目前先存在這台裝置，雲端同步未連上）"), !ok);
-        });
-      });
-    });
-    function moveDish(i, dir){
-      var j = i + dir;
-      if (j < 0 || j >= dishes.length) return;
-      var td = dishes[i]; dishes[i] = dishes[j]; dishes[j] = td;
-      var tv = votes[i]; votes[i] = votes[j]; votes[j] = tv;
-      saveState(); renderDishes(); renderAdminDishes();
-      syncDishesToCloud();
-    }
-    $$("#admin-dishes [data-dup]").forEach(function(btn){
-      btn.addEventListener("click", function(){ moveDish(Number(btn.dataset.dup), -1); });
-    });
-    $$("#admin-dishes [data-ddown]").forEach(function(btn){
-      btn.addEventListener("click", function(){ moveDish(Number(btn.dataset.ddown), 1); });
-    });
-  }
-  $("#admin-add-dish").addEventListener("click", function(){
-    var name = $("#new-dish-name").value.trim();
-    if (!name){ $("#new-dish-name").focus(); $("#new-dish-name").placeholder = "先填菜色名稱"; return; }
-    if (dishes.some(function(d){ return dishNames(d).indexOf(name) >= 0; })){
-      dishAdminMsg("「" + name + "」已經在清單裡了；想改名請直接改上面那一列，再按「儲存修改」。", true);
-      $("#new-dish-name").focus();
-      return;
-    }
-    dishes.push({name:name, chef:$("#new-dish-chef").value.trim()});
-    votes.push(0);
-    saveState(); renderDishes(); renderAdminDishes();
-    $("#new-dish-name").value = ""; $("#new-dish-chef").value = "";
-    this.textContent = "已新增「" + name + "」✓";
-    var b = this; setTimeout(function(){ b.textContent = "新增菜色"; }, 1800);
-    dishAdminMsg("已新增「" + name + "」，同步到來賓手機中…");
-    syncDishesToCloud(function(ok){
-      dishAdminMsg("已新增「" + name + "」。" + (ok ? "已同步到來賓手機 ✓" : "（目前先存在這台裝置，雲端同步未連上）"), !ok);
-    });
-  });
-  $("#admin-publish-dish").addEventListener("click", publishDishTop3);
-  $("#admin-vote-toggle").addEventListener("click", function(){
-    if (role !== "admin") return;
-    votingOpen = !votingOpen;
-    voteNotice = "";
-    saveState(); renderDishes();
-    dishAdminMsg(votingOpen
-      ? "投票開放了！來賓現在可以投票；之後當場新增的菜色也投得到。"
-      : "投票已暫停，來賓先看菜色清單；整理好再按「開放投票」，已投的票不會消失。");
-    setVoteSyncStatus("投票開放狀態同步到雲端中…");
-    syncVotingToCloud();
-  });
-
-  /* ---------- 測試資料清除 Reset（二次確認） ---------- */
-  function doReset(kind){
-    if (kind === "quiz" || kind === "all"){ quizResults = []; quizPlayed = []; lastScoreRecord = null; quizState = "start"; }
-    if (kind === "blessings" || kind === "all"){ blessings = []; myBlessIds = []; if (editingBless) cancelEditBlessing(); }
-    if (kind === "votes" || kind === "all"){ votes = dishes.map(function(){ return 0; }); myVotes = []; votePending = {}; votePendingAt = {}; voteNotice = ""; pendingVoteIdx = -1; pendingComment = ""; }
-    if (kind === "lotto" || kind === "all"){
-      winners = []; lastWinner = null;
-      $("#winner").classList.remove("show"); $("#remove-winner-btn").hidden = true;
-    }
-    if (kind === "login" || kind === "all"){
-      try { localStorage.removeItem(LOGIN_KEY); } catch(e){}
-    }
-    if (kind === "all"){ tongueRecords = []; renderTongueRecords(); votingOpen = false; syncVotingToCloud(); }
-    saveState();
-    renderQuizStart();
-    renderQuizLeaderboard(); renderWall(); renderDishes(); renderAdminDishes();
-    renderWinners(); renderLoginRecords(); syncNamesUI(); drawWheel();
-  }
-  $$(".reset-btn").forEach(function(btn){
-    var origText = btn.textContent, armTimer = null;
-    btn.addEventListener("click", function(){
-      if (role !== "admin") return;
-      if (!btn.classList.contains("armed")){
-        btn.classList.add("armed");
-        btn.textContent = "確定要清除？再按一次";
-        armTimer = setTimeout(function(){
-          btn.classList.remove("armed"); btn.textContent = origText;
-        }, 4000);
-        return;
-      }
-      clearTimeout(armTimer);
-      btn.classList.remove("armed");
-      doReset(btn.dataset.reset);
-      btn.textContent = "已清除 ✓";
-      $("#reset-done").textContent = "本機清除完成（" + origText + "）。題庫、菜色設定與抽獎名單設定都保留著；雲端測試資料請到 Firebase 主控台刪除。";
-      setTimeout(function(){ btn.textContent = origText; }, 2200);
-    });
-  });
-
-  $("#clear-login-records").addEventListener("click", function(){
-    try { localStorage.removeItem(LOGIN_KEY); } catch(e){}
-    renderLoginRecords();
-    this.textContent = "登入紀錄已清除 ✓";
-    var b = this; setTimeout(function(){ b.textContent = "清除登入紀錄"; }, 1800);
-  });
-  $("#restore-defaults").addEventListener("click", function(){
-    try { localStorage.removeItem(STORAGE_KEY); } catch(e){}
-    QUESTIONS = deepCopy(DEFAULT_QUESTIONS);
-    quizDrawCount = DEFAULT_DRAW_COUNT; quizSet = [];
-    names = DEMO.slice(); winners = []; lastWinner = null;
-    autoRemove = true;
-    $("#auto-remove").setAttribute("aria-checked", "true");
-    blessings = deepCopy(DEFAULT_BLESSINGS);
-    myBlessIds = []; if (editingBless) cancelEditBlessing();
-    dishes = deepCopy(DEFAULT_DISHES);
-    votes = dishes.map(function(){ return 0; }); myVotes = []; votePending = {}; votePendingAt = {}; voteNotice = ""; pendingVoteIdx = -1; pendingComment = "";
-    quizResults = []; tongueRecords = []; quizPlayed = []; lastScoreRecord = null; quizState = "start";
-    $("#winner").classList.remove("show"); $("#remove-winner-btn").hidden = true;
-    renderQuizStart(); renderQuizLeaderboard(); renderTongueRecords();
-    renderWinners(); syncNamesUI(); drawWheel();
-    votingOpen = false;
-    renderWall(); renderDishes(); renderAdminQuestions(); renderAdminDishes();
-    syncDishesToCloud(); syncVotingToCloud();
-    this.textContent = "已恢復預設，本機設定已清除 ✓";
-    var b = this;
-    setTimeout(function(){ b.textContent = "恢復預設（清除本機設定，回到原始題庫與名單）"; }, 2200);
-  });
-
-})();
-</script>
-<script>
-(function(){
-const themes=[
-[{e:'🤸',n:'單槓',f:392},{e:'🤖',n:'鋼彈',f:523},{e:'🚉',n:'南港',f:659}],
-[{e:'🔴',n:'紅',f:392},{e:'🟠',n:'橘',f:523},{e:'🟡',n:'黃',f:659}],
-[{e:'🐱',n:'貓',f:392},{e:'🐶',n:'狗',f:523},{e:'🐑',n:'羊',f:659}],
-[{e:'🍡',n:'湯圓',f:392},{e:'🍲',n:'佛跳牆',f:523},{e:'🥞',n:'大阪燒',f:659}],
-[{e:'🌅',n:'淡水',f:392},{e:'🌉',n:'關渡',f:523},{e:'🎡',n:'林口',f:659}],
-[{e:'4️⃣',n:'四',f:392},{e:'🔟',n:'十',f:523},{e:'1️⃣4️⃣',n:'十四',f:659}]];
-let items=themes[0];
-
-const levels=[[0,0,0,0,0,0,0,0],[1,1,1,1,1,1,1,1],[0,1,0,1,0,1,0,1],[0,1,0,2,0,1,2,1],[2,0,1,0,2,1,0,2],[0,1,2,1,0,2,1,2]];
-let ctx,playing=false;
-const grid=document.getElementById('rhythm-grid'),say=document.getElementById('rhythm-say'),btn=document.getElementById('rhythm-start');
-if(!grid)return;
-function tone(f,t,d,g,type){const o=ctx.createOscillator(),gn=ctx.createGain();o.type=type||'triangle';o.frequency.value=f;gn.gain.setValueAtTime(g||.18,t);gn.gain.exponentialRampToValueAtTime(.001,t+(d||.16));o.connect(gn).connect(ctx.destination);o.start(t);o.stop(t+(d||.16))}
-function kick(t){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(50,t+.12);g.gain.setValueAtTime(.6,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.16)}
-function hat(t){const b=ctx.createBuffer(1,ctx.sampleRate*.05,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=b;f.type='highpass';f.frequency.value=6000;g.gain.value=.12;src.connect(f).connect(g).connect(ctx.destination);src.start(t)}
-const bass=[131,131,165,196,131,131,220,196];
-function draw(lv,a){grid.innerHTML='';levels[lv].forEach(function(v,i){const d=document.createElement('div');d.style.cssText='aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;font-size:34px;background:'+(i===a?'#ffe08a':'#f3ead8')+';border:3px solid '+(i===a?'#e67e22':'transparent')+';transform:scale('+(i===a?1.1:1)+');transition:all .08s';d.innerHTML=items[v].e+'<span style="font-size:13px;font-weight:700">'+items[v].n+'</span>';grid.appendChild(d)})}
-draw(0,-1);document.getElementById('rhythm-theme').onchange=function(){items=themes[+this.value];draw(0,-1)};
-btn.onclick=async function(){if(playing)return;playing=true;ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();await ctx.resume();for(let lv=0;lv<6;lv++){const beat=Math.max(.26,.34-lv*.015);draw(lv,-1);say.textContent='第 '+(lv+1)+' 關';for(let c=0;c<4;c++){kick(ctx.currentTime);hat(ctx.currentTime+beat/2);await new Promise(r=>setTimeout(r,beat*1000))}for(let i=0;i<8;i++){draw(lv,i);say.textContent=items[levels[lv][i]].n;const t=ctx.currentTime;kick(t);hat(t+beat/2);tone([1568,1760,1568,1319,1568,1760,2093,1760][i],t,.24,.16);await new Promise(r=>setTimeout(r,beat*1000))}}say.textContent='🎉 過關！太厲害了';[523,659,784,1046].forEach(function(f,i){tone(f,ctx.currentTime+i*.13,.3,.25)});playing=false};
-})();
-</script>
-<script>
-(function(){var open=false,phase='wait',drawn=[],round=0,card=JSON.parse(localStorage.getItem('bingoCard')||'null')||Array(25).fill(''),marked=JSON.parse(localStorage.getItem('bingoMarked')||'[]');
-var grid=document.getElementById('bingo-grid');if(!grid)return;
-var attendees=[],bingoRecords=[],hostNote='',wasFull=false;
-//PURE-START
-function isFullCard(c){var seen={};if(!c||c.length!==25)return false;for(var i=0;i<25;i++){var v=+c[i];if(!c[i]||v<1||v>25||seen[v])return false;seen[v]=1}return true}
-function filledCount(c){var seen={},n=0;(c||[]).forEach(function(x){var v=+x;if(x&&v>=1&&v<=25&&!seen[v]){seen[v]=1;n++}});return n}
-function nextNumber(c){var seen={};(c||[]).forEach(function(x){if(x)seen[+x]=1});for(var i=1;i<=25;i++)if(!seen[i])return i;return 0}
-function fillRestCard(c,rand){rand=rand||Math.random;var out=(c||[]).slice(0,25);while(out.length<25)out.push('');var seen={};out.forEach(function(x,i){var v=+x;if(x&&v>=1&&v<=25&&!seen[v]){seen[v]=1;out[i]=v}else out[i]=''});var left=[];for(var i=1;i<=25;i++)if(!seen[i])left.push(i);left.sort(function(){return rand()-.5});var k=0;out=out.map(function(x){return x?x:left[k++]});return out}
-function serializeCard(c){var out=[];for(var i=0;i<25;i++)out.push(c&&+c[i]>=1&&+c[i]<=25?+c[i]:0);return out.join('-')}
-function bingoComment(state,rnd,c){return 'bingo:'+state+':'+rnd+':'+serializeCard(c)}
-function parseBingoComment(comment){var m=String(comment||'').match(/^bingo:(done|part|undone):(\d+)(?::([0-9-]+))?$/);if(!m)return null;var card=null;if(m[3]){var parts=m[3].split('-');if(parts.length===25){var seen={},ok=true;card=parts.map(function(x){var v=+x;if(v===0)return '';if(v<1||v>25||seen[v])ok=false;seen[v]=1;return v});if(!ok)card=null}}return{state:m[1],round:+m[2],card:card}}
-function computeUnfilled(att,records,rnd){var latest={};(records||[]).forEach(function(r){var m=parseBingoComment(r.comment);if(!m||m.round!==+rnd||!r.name)return;var ms=(r.ms===null||r.ms===undefined)?Infinity:r.ms;if(!latest[r.name]||ms>=latest[r.name].ms)latest[r.name]={state:m.state,ms:ms}});return (att||[]).filter(function(a){return !latest[a]||latest[a].state!=='done'})}
-//PURE-END
-function lines(){var L=[];for(var r=0;r<5;r++)L.push([0,1,2,3,4].map(function(c){return r*5+c}));for(var c=0;c<5;c++)L.push([0,1,2,3,4].map(function(r){return r*5+c}));L.push([0,6,12,18,24]);L.push([4,8,12,16,20]);return L.filter(function(l){return l.every(function(i){return marked.indexOf(i)>=0})}).length}
-function winCells(){var L=[];for(var r=0;r<5;r++)L.push([0,1,2,3,4].map(function(c){return r*5+c}));for(var c=0;c<5;c++)L.push([0,1,2,3,4].map(function(r){return r*5+c}));L.push([0,6,12,18,24]);L.push([4,8,12,16,20]);var set={};L.forEach(function(l){if(l.every(function(i){return marked.indexOf(i)>=0}))l.forEach(function(i){set[i]=1})});return set}
-function won(){return localStorage.getItem('bingoWon')==='1'}
-function save(){localStorage.setItem('bingoCard',JSON.stringify(card));localStorage.setItem('bingoCardAt',String(Date.now()))}
-function myName(){var who=document.getElementById('id-who'),t=localStorage.getItem('ticketNo');if(!who||!t||who.textContent.indexOf('No.'+t)<0)return '';return who.textContent.replace(/^歡迎回來，|^歡迎，/,'').trim()}
-var reportTimer=null;
-var winSeen={},winFirstSnap=true,marqueeQueue=[],marqueeBusy=false,winRecords=[];
-function showMarquee(text){marqueeQueue.push(text);if(marqueeBusy)return;marqueeBusy=true;var box=document.getElementById('bingo-marquee'),tx=document.getElementById('bingo-marquee-text');function next(){var t=marqueeQueue.shift();if(!t){box.style.display='none';box.classList.remove('flash');marqueeBusy=false;return}tx.textContent=t+'　　'+t;box.style.display='block';box.classList.add('flash');setTimeout(next,10000)}next()}
-function renderWinners(){var el=document.getElementById('bingo-winners');if(!el)return;var seen={},list=[];winRecords.slice().sort(function(a,b){return (a.ms||0)-(b.ms||0)}).forEach(function(w){if(w.round!==round)return;if(seen[w.name])return;seen[w.name]=1;list.push(w)});if(!list.length){el.innerHTML='';return}var medals=['🥇','🥈','🥉'];el.innerHTML='<div style="background:linear-gradient(160deg,#fffaf0,#fdf3d8);border:2.5px solid #c9a24b;border-radius:18px;padding:14px 16px"><div style="font-weight:900;font-size:21px;color:#8a6d24;margin-bottom:8px">🏆 賓果連線名次（依按下時間先後）</div>'+list.map(function(w,i){var t=w.ms?new Date(w.ms):null;var ts=t?('　'+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+':'+String(t.getSeconds()).padStart(2,'0')):'';return '<div style="font-size:20px;font-weight:800;padding:6px 0;border-top:1px dashed #e3d5ae">'+(medals[i]||('第'+(i+1)+'位'))+' '+w.name+'<span style="color:#8a6d24;font-size:16px">'+ts+'</span></div>'}).join('')+'</div>'}
-function broadcastWin(n){var name=myName()||'一位道親';showMarquee('🎉 賓果！'+name+' 三條連線成功!!! 🎉');var key='bingoWinSent',val=name+'|'+round;if(localStorage.getItem(key)===val)return;localStorage.setItem(key,val);try{if(window.firebase&&firebase.firestore)firebase.firestore().collection('votes').add({dish:'__bingo_win__',name:name,comment:'win:'+round+':'+n,createdAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(function(){localStorage.removeItem(key)})}catch(e){}}
+  function renderWinners(){updateMarquee(false);var el=document.getElementById('bingo-winners');if(!el)return;var list=rankedWinners();if(!list.length){el.innerHTML='';return}var medals=['🥇','🥈','🥉'];el.innerHTML='<div style="background:linear-gradient(160deg,#fffaf0,#fdf3d8);border:2.5px solid #c9a24b;border-radius:18px;padding:14px 16px"><div style="font-weight:900;font-size:21px;color:#8a6d24;margin-bottom:8px">🏆 賓果連線名次（依按下時間先後）</div>'+list.map(function(w,i){var t=w.ms?new Date(w.ms):null;var ts=t?('　'+String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0')+':'+String(t.getSeconds()).padStart(2,'0')):'';return '<div style="font-size:20px;font-weight:800;padding:6px 0;border-top:1px dashed #e3d5ae">'+(medals[i]||('第'+(i+1)+'位'))+' '+w.name+'<span style="color:#8a6d24;font-size:16px">'+ts+'</span></div>'}).join('')+'</div>'}
+function broadcastWin(n){var name=myName()||'一位道親';var key='bingoWinSent',val=name+'|'+round;if(localStorage.getItem(key)===val)return;localStorage.setItem(key,val);try{if(window.firebase&&firebase.firestore)firebase.firestore().collection('votes').add({dish:'__bingo_win__',name:name,comment:'win:'+round+':'+n,createdAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(function(){localStorage.removeItem(key);showMarquee('🎉 賓果！'+name+' 三條連線成功!!! 🎉')})}catch(e){showMarquee('🎉 賓果！'+name+' 三條連線成功!!! 🎉')}}
 function reportState(full){var name=myName();if(!name)return;var state=full?'done':(filledCount(card)?'part':'undone');var comment=bingoComment(state,round,card);var key='bingoStateSent',val=name+'|'+comment;if(localStorage.getItem(key)===val)return;function send(){if(localStorage.getItem(key)===val)return;try{if(window.firebase&&firebase.firestore){localStorage.setItem(key,val);localStorage.setItem('bingoLastComment',comment);firebase.firestore().collection('votes').add({dish:'__bingo__',name:name,comment:comment,createdAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(function(){localStorage.removeItem(key)})}}catch(e){}}if(full){clearTimeout(reportTimer);send()}else{clearTimeout(reportTimer);reportTimer=setTimeout(send,800)}}
 function afterChange(){save();var full=isFullCard(card);wasFull=full;reportState(full);auto()}
 function unfilled(){return computeUnfilled(attendees,bingoRecords,round)}
@@ -4523,7 +1972,7 @@ var lk=document.getElementById('bingo-lock');if(lk)lk.onclick=function(){if(phas
 var dr=document.getElementById('bingo-draw');if(dr)dr.onclick=function(){if(phase==='fill'&&!lockCheck())return;phase='draw';open=true;var left=[];for(var i=1;i<=25;i++)if(drawn.indexOf(i)<0)left.push(i);if(!left.length)return;var n=left[Math.floor(Math.random()*left.length)];drawn.push(n);sync({bingoOpen:true,bingoPhase:'draw',bingoDrawn:drawn,bingoRound:round});auto();document.getElementById('bingo-msg').textContent='抽到 '+n+' 號！'};
 var rs=document.getElementById('bingo-reset');if(rs)rs.onclick=function(){drawn=[];open=false;phase='wait';hostNote='';card=Array(25).fill('');save();wasFull=false;localStorage.removeItem('bingoStateSent');reportState(false);sync({bingoOpen:false,bingoPhase:'wait',bingoDrawn:[],bingoRound:round});auto()};
 function listen(){try{if(window.firebase&&firebase.firestore){var db=firebase.firestore();db.collection('config').doc('voting').onSnapshot(function(doc){var v=doc.exists?doc.data():{};if(typeof v.bingoOpen==='boolean')open=v.bingoOpen;if(v.bingoPhase)phase=v.bingoPhase;if(Array.isArray(v.bingoDrawn))drawn=v.bingoDrawn;if(typeof v.bingoRound==='number'&&v.bingoRound!==round){var seen=localStorage.getItem('bingoRoundSeen');round=v.bingoRound;if(seen!==null&&+seen!==round){card=Array(25).fill('');save();wasFull=false;localStorage.removeItem('bingoStateSent')}localStorage.setItem('bingoRoundSeen',String(round))}if(phase==='fill'&&isFullCard(card)&&!wasFull){wasFull=true;reportState(true)}auto()});
-db.collection('votes').onSnapshot(function(snap){var byTicket={},noTicket={};bingoRecords=[];winRecords=[];var newWins=[];snap.docs.forEach(function(doc){var v=doc.data();var ms=v.createdAt&&v.createdAt.toMillis?v.createdAt.toMillis():null;if(v.dish==='__bingo_win__'&&v.name){var wm=String(v.comment||'').match(/^win:(\d+):(\d+)$/);winRecords.push({name:v.name,round:wm?+wm[1]:round,ms:ms});if(!winFirstSnap&&!winSeen[doc.id]&&v.name!==myName())newWins.push(v.name);winSeen[doc.id]=1;return}if(v.dish==='__bingo__'&&v.name){bingoRecords.push({name:v.name,comment:v.comment,ms:ms});return}if(v.dish!=='__attendee__'||!v.name)return;var m=String(v.comment||'').match(/^ticket:(\d+)$/)||String(v.name).match(/^No\.(\d+)\s/);if(!m){noTicket[v.name]=1;return}var t=m[1];if(!byTicket[t]||(ms!==null&&(byTicket[t].ms===null||ms<byTicket[t].ms)))byTicket[t]={name:v.name,ms:ms}});var set={};Object.keys(byTicket).forEach(function(t){set[byTicket[t].name]=1});Object.keys(noTicket).forEach(function(n){set[n]=1});winFirstSnap=false;renderWinners();newWins.forEach(function(nm){var seen2={},rank=0;winRecords.slice().sort(function(a,b){return (a.ms||0)-(b.ms||0)}).forEach(function(w){if(w.round!==round||seen2[w.name])return;seen2[w.name]=1;rank++;if(w.name===nm)showMarquee('🎉 賓果第'+rank+'位！'+nm+' 三條連線成功!!! 🎉')})});attendees=Object.keys(set).sort(function(a,b){var ma=a.match(/^No\.(\d+)\s/),mb=b.match(/^No\.(\d+)\s/);if(ma&&mb)return ma[1]-mb[1];return a<b?-1:1});render()});return}}catch(e){}setTimeout(listen,1000)}
+db.collection('votes').onSnapshot(function(snap){var byTicket={},noTicket={};bingoRecords=[];winRecords=[];var newWins=[];snap.docs.forEach(function(doc){var v=doc.data();var ms=v.createdAt&&v.createdAt.toMillis?v.createdAt.toMillis():null;if(v.dish==='__bingo_win__'&&v.name){var wm=String(v.comment||'').match(/^win:(\d+):(\d+)$/);winRecords.push({name:v.name,round:wm?+wm[1]:round,ms:ms});if(!winFirstSnap&&!winSeen[doc.id])newWins.push(v.name);winSeen[doc.id]=1;return}if(v.dish==='__bingo__'&&v.name){bingoRecords.push({name:v.name,comment:v.comment,ms:ms});return}if(v.dish!=='__attendee__'||!v.name)return;var m=String(v.comment||'').match(/^ticket:(\d+)$/)||String(v.name).match(/^No\.(\d+)\s/);if(!m){noTicket[v.name]=1;return}var t=m[1];if(!byTicket[t]||(ms!==null&&(byTicket[t].ms===null||ms<byTicket[t].ms)))byTicket[t]={name:v.name,ms:ms}});var set={};Object.keys(byTicket).forEach(function(t){set[byTicket[t].name]=1});Object.keys(noTicket).forEach(function(n){set[n]=1});winFirstSnap=false;renderWinners();if(newWins.length)updateMarquee(true);attendees=Object.keys(set).sort(function(a,b){var ma=a.match(/^No\.(\d+)\s/),mb=b.match(/^No\.(\d+)\s/);if(ma&&mb)return ma[1]-mb[1];return a<b?-1:1});render()});return}}catch(e){}setTimeout(listen,1000)}
 var cw=document.getElementById('bingo-clearwon');if(cw)cw.onclick=function(){localStorage.removeItem('bingoWon');render()};var pj=document.getElementById('bingo-project');if(pj)pj.onclick=function(){document.getElementById('bingo-screen').style.display='block';big()};
 document.getElementById('bingo-close').onclick=function(){document.getElementById('bingo-screen').style.display='none'};
 document.getElementById('bingo-draw2').onclick=function(){document.getElementById('bingo-draw').click()};
@@ -4549,11 +1998,217 @@ var ex=document.getElementById('att-exclude-add');if(ex)ex.onclick=function(){va
 setInterval(function(){document.querySelectorAll('.winner-chips li').forEach(function(li){var n=li.textContent.replace(/^\d+/,'').trim();if(n&&excluded.indexOf(n)<0){excluded.push(n);localStorage.setItem('attExcluded',JSON.stringify(excluded));render()}})},2000);
 listen();render();})();
 </script>
-<script>document.getElementById('goto-happy-draw').addEventListener('click',function(){var b=document.querySelector('[data-goto="tongue"]');if(b)b.click();setTimeout(function(){var t=document.getElementById('att-draw');if(t)t.scrollIntoView({behavior:'smooth',block:'center'})},350)});var w=document.getElementById('winner');if(w){w.title='點一下關閉中獎畫面';w.addEventListener('click',function(){w.classList.remove('show')})}</script>
+<script>document.getElementById('goto-happy-draw').addEventListener('click',function(){setTimeout(function(){var t=document.getElementById('att-draw');if(t)t.scrollIntoView({behavior:'smooth',block:'center'})},100)});var w=document.getElementById('winner');if(w){w.title='點一下關閉中獎畫面';w.addEventListener('click',function(){w.classList.remove('show')})}</script>
 <script>
 function twoTap(id,label,fn){var b=document.getElementById(id);if(!b)return;var armed=false;b.addEventListener('click',function(){if(!armed){armed=true;b.textContent='再按一次確認'+label;setTimeout(function(){armed=false;b.textContent=label},4000);return}armed=false;b.textContent=label;fn();var d=document.getElementById('reset-done');if(d)d.textContent='本機清除完成（'+label+'）。雲端測試資料請到 Firebase 主控台刪除 scores／blessings／votes。'})}
 twoTap('reset-bingo','清除賓果測試資料',function(){['bingoCard','bingoMarked','bingoWon','bingoStateSent','bingoLastComment','bingoCardAt','bingoWinSent'].forEach(function(k){localStorage.removeItem(k)});try{if(window.firebase&&firebase.firestore)firebase.firestore().collection('config').doc('voting').set({bingoOpen:false,bingoPhase:'wait',bingoDrawn:[]},{merge:true})}catch(e){}setTimeout(function(){location.reload()},600)});
 twoTap('reset-happy','清除第二場歡樂抽獎紀錄',function(){['attWon','attExcluded'].forEach(function(k){localStorage.removeItem(k)});setTimeout(function(){location.reload()},600)});
+</script>
+<script>
+/* ===== 遊戲專區：主持人開關＋繞口令/節奏出題與玩法（雲端 config/voting 同步） ===== */
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  window.__gameState={bingo:true,tongue:false,rhythm:false};
+  var DEFAULT_TONGUE=["四十四隻石獅子","黑化肥發灰，灰化肥發黑","吃葡萄不吐葡萄皮，不吃葡萄倒吐葡萄皮"];
+  var DEFAULT_RHYTHM=[
+    {name:"拗口版",items:["單槓","鋼彈","南港"]},
+    {name:"顏色版",items:["紅","橘","黃"]},
+    {name:"動物版",items:["貓","狗","羊"]},
+    {name:"蔬食版",items:["湯圓","佛跳牆","大阪燒"]},
+    {name:"台灣版",items:["淡水","關渡","林口"]},
+    {name:"數字版",items:["四","十","十四"]}
+  ];
+  var tonguePhrases=DEFAULT_TONGUE.slice(), rhythmSets=JSON.parse(JSON.stringify(DEFAULT_RHYTHM));
+  var tongueIdx=0, tongueStartAt=0, tongueTimer=null, tongueBest={};
+  function db(){try{return (window.firebase&&firebase.firestore)?firebase.firestore():null}catch(e){return null}}
+  function applyState(){
+    var g=window.__gameState;
+    document.body.classList.toggle("game-bingo-on",!!g.bingo);
+    document.body.classList.toggle("game-tongue-on",!!g.tongue);
+    document.body.classList.toggle("game-rhythm-on",!!g.rhythm);
+    document.body.classList.toggle("game-any-on",!!(g.bingo||g.tongue||g.rhythm));
+    [["bingo","🎱 賓果"],["tongue","🗣 繞口令"],["rhythm","🎵 節奏"]].forEach(function(pair){
+      var b=$("game-toggle-"+pair[0]);
+      if(b)b.textContent=pair[1]+"："+(g[pair[0]]?"已開啟（來賓看得到）":"已關閉（來賓看不到）");
+    });
+    var ge=$("games-empty");
+    if(ge)ge.style.display=(g.bingo||g.tongue||g.rhythm)?"none":"block";
+    var active=document.querySelector(".view.active");
+    if(active&&!document.body.classList.contains("is-admin")){
+      var cur=active.id.replace("view-","");
+      if((cur==="bingo"||cur==="tongue"||cur==="rhythm")&&!g[cur]){
+        var home=document.querySelector('nav.tabs button[data-view="games"]');
+        if(home)home.click();
+      }
+    }
+  }
+  function saveCloud(data,msg){
+    var st=$("game-questions-status")||$("game-toggle-status");
+    var d=db();
+    if(!d){if(st)st.textContent="雲端未連上，這台裝置已先套用。";return}
+    d.collection("config").doc("voting").set(data,{merge:true}).then(function(){
+      if(st)st.textContent=msg||"已同步雲端，來賓手機即時生效。";
+    }).catch(function(){
+      if(st)st.textContent="雲端同步失敗，請確認 Firebase config 規則已發布；這台裝置已先套用。";
+    });
+  }
+  ["bingo","tongue","rhythm"].forEach(function(key){
+    var b=$("game-toggle-"+key);
+    if(!b)return;
+    b.addEventListener("click",function(){
+      if(!document.body.classList.contains("is-admin"))return;
+      window.__gameState[key]=!window.__gameState[key];
+      applyState();
+      var data={};data["game"+key.charAt(0).toUpperCase()+key.slice(1)]=window.__gameState[key];
+      saveCloud(data);
+    });
+  });
+  /* 繞口令 */
+  function renderTongue(){
+    var chips=$("phrase-chips");if(!chips)return;
+    chips.innerHTML="";
+    tonguePhrases.forEach(function(ph,i){
+      var b=document.createElement("button");
+      b.type="button";b.textContent="第 "+(i+1)+" 題";
+      b.setAttribute("aria-pressed",i===tongueIdx?"true":"false");
+      b.addEventListener("click",function(){tongueIdx=i;renderTongue()});
+      chips.appendChild(b);
+    });
+    var el=$("tongue-phrase");
+    if(el)el.textContent=tonguePhrases[tongueIdx]||"主持人尚未出題";
+    var ta=$("admin-tongue-phrases");
+    if(ta&&document.activeElement!==ta)ta.value=tonguePhrases.join("\n");
+  }
+  var ts=$("tongue-start"),tf=$("tongue-finish");
+  if(ts)ts.addEventListener("click",function(){
+    tongueStartAt=Date.now();ts.disabled=true;if(tf)tf.disabled=false;
+    clearInterval(tongueTimer);
+    tongueTimer=setInterval(function(){
+      var el=$("tongue-timer");
+      if(el)el.textContent=((Date.now()-tongueStartAt)/1000).toFixed(1)+" 秒";
+    },100);
+    var r=$("tongue-result");if(r)r.textContent="開始唸！唸完馬上按「唸完了」";
+  });
+  if(tf)tf.addEventListener("click",function(){
+    clearInterval(tongueTimer);
+    var sec=(Date.now()-tongueStartAt)/1000;
+    ts.disabled=false;tf.disabled=true;
+    var el=$("tongue-timer");if(el)el.textContent=sec.toFixed(1)+" 秒";
+    var key=tonguePhrases[tongueIdx];
+    if(!tongueBest[key]||sec<tongueBest[key])tongueBest[key]=sec;
+    var r=$("tongue-result");
+    if(r)r.textContent="🎉 唸完了！用了 "+sec.toFixed(1)+" 秒（本題最佳 "+tongueBest[key].toFixed(1)+" 秒）";
+  });
+  var tSave=$("admin-tongue-save");
+  if(tSave)tSave.addEventListener("click",function(){
+    if(!document.body.classList.contains("is-admin"))return;
+    var lines=($("admin-tongue-phrases").value||"").split("\n").map(function(x){return x.trim()}).filter(Boolean).slice(0,20);
+    if(!lines.length){$("game-questions-status").textContent="請至少輸入一題繞口令。";return}
+    tonguePhrases=lines;tongueIdx=0;renderTongue();
+    saveCloud({tonguePhrases:lines},"繞口令題目已儲存並同步，來賓即時看到新題目。");
+  });
+  /* 節奏挑戰 */
+  function renderRhythm(){
+    var sel=$("rhythm-theme");if(!sel)return;
+    var cur=sel.value;
+    sel.innerHTML="";
+    rhythmSets.forEach(function(set,i){
+      var o=document.createElement("option");
+      o.value=String(i);o.textContent=set.name+"："+set.items.join("・");
+      sel.appendChild(o);
+    });
+    if(cur&&rhythmSets[+cur])sel.value=cur;
+    var ta=$("admin-rhythm-sets");
+    if(ta&&document.activeElement!==ta)
+      ta.value=rhythmSets.map(function(x){return x.name+"："+x.items.join("、")}).join("\n");
+    drawRhythmGrid(-1);
+  }
+  function rhythmItems(){
+    var sel=$("rhythm-theme");
+    var set=rhythmSets[sel?+sel.value:0]||rhythmSets[0];
+    return set?set.items:["單槓","鋼彈","南港"];
+  }
+  var rhythmCells=[];
+  function drawRhythmGrid(activeIdx){
+    var grid=$("rhythm-grid");if(!grid)return;
+    if(activeIdx<0||!rhythmCells.length){
+      var items=rhythmItems();rhythmCells=[];
+      for(var i=0;i<12;i++)rhythmCells.push(items[Math.floor(Math.random()*items.length)]);
+    }
+    grid.innerHTML="";
+    rhythmCells.forEach(function(word,i){
+      var d=document.createElement("div");
+      d.textContent=word;
+      d.style.cssText="border:2.5px solid "+(i===activeIdx?"#c0392b":"#e3d5ae")+";border-radius:14px;padding:16px 4px;text-align:center;font-size:clamp(19px,5vw,26px);font-weight:900;background:"+(i===activeIdx?"#c0392b":"#fffaf0")+";color:"+(i===activeIdx?"#fff":"#1a1a1a")+";transition:all .15s";
+      grid.appendChild(d);
+    });
+  }
+  var rSel=$("rhythm-theme");
+  if(rSel)rSel.addEventListener("change",function(){rhythmCells=[];drawRhythmGrid(-1)});
+  var rhythmPlaying=false;
+  var rStart=$("rhythm-start");
+  if(rStart)rStart.addEventListener("click",function(){
+    if(rhythmPlaying)return;
+    rhythmPlaying=true;rStart.disabled=true;rStart.textContent="🎵 節奏進行中，跟著唸！";
+    rhythmCells=[];drawRhythmGrid(-1);
+    var beat=0,total=24,ac=null;
+    try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+    function tick(){
+      if(beat>=total){
+        rhythmPlaying=false;rStart.disabled=false;rStart.textContent="開始節奏挑戰（配音樂）";
+        drawRhythmGrid(-1);
+        var say=$("rhythm-say");if(say)say.textContent="🎉 完成！唸錯沒關係，笑一笑再來一次！";
+        return;
+      }
+      var idx=beat%12;
+      drawRhythmGrid(idx);
+      var say=$("rhythm-say");if(say)say.textContent="唸："+rhythmCells[idx];
+      if(ac){try{var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=beat%4===0?880:587;g.gain.setValueAtTime(.22,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.18);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.2)}catch(e){}}
+      beat++;
+      setTimeout(tick,Math.max(380,650-beat*12));
+    }
+    tick();
+  });
+  var rSave=$("admin-rhythm-save");
+  if(rSave)rSave.addEventListener("click",function(){
+    if(!document.body.classList.contains("is-admin"))return;
+    var lines=($("admin-rhythm-sets").value||"").split("\n").map(function(x){return x.trim()}).filter(Boolean).slice(0,20);
+    var sets=[];
+    lines.forEach(function(line){
+      var m=line.split(/[:：]/);
+      var name=m.length>1?m[0].trim():"自訂版";
+      var rest=m.length>1?m.slice(1).join("："):line;
+      var items=rest.split(/[、,，・\s]+/).map(function(x){return x.trim()}).filter(Boolean).slice(0,6);
+      if(items.length>=2)sets.push({name:name,items:items});
+    });
+    if(!sets.length){$("game-questions-status").textContent="節奏題目格式：一行一組「主題：詞1、詞2、詞3」，至少兩個詞。";return}
+    rhythmSets=sets;renderRhythm();
+    saveCloud({rhythmSets:sets},"節奏題目已儲存並同步，來賓即時看到新題目。");
+  });
+  /* 雲端同步開關與題目 */
+  function listen(){
+    var d=db();
+    if(!d){setTimeout(listen,1000);return}
+    d.collection("config").doc("voting").onSnapshot(function(doc){
+      var v=doc&&doc.exists?(doc.data()||{}):{};
+      if(typeof v.gameBingo==="boolean")window.__gameState.bingo=v.gameBingo;
+      if(typeof v.gameTongue==="boolean")window.__gameState.tongue=v.gameTongue;
+      if(typeof v.gameRhythm==="boolean")window.__gameState.rhythm=v.gameRhythm;
+      applyState();
+      if(Array.isArray(v.tonguePhrases)&&v.tonguePhrases.length){
+        tonguePhrases=v.tonguePhrases.filter(function(x){return typeof x==="string"&&x.trim()}).slice(0,20);
+        if(tongueIdx>=tonguePhrases.length)tongueIdx=0;
+        renderTongue();
+      }
+      if(Array.isArray(v.rhythmSets)&&v.rhythmSets.length){
+        var sets=v.rhythmSets.filter(function(x){return x&&Array.isArray(x.items)&&x.items.length>=2})
+          .map(function(x){return{name:String(x.name||"自訂版"),items:x.items.map(String).slice(0,6)}}).slice(0,20);
+        if(sets.length){rhythmSets=sets;renderRhythm()}
+      }
+    },function(){});
+  }
+  applyState();renderTongue();renderRhythm();listen();
+})();
 </script>
 </body>
 </html>
