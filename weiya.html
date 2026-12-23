@@ -2344,6 +2344,39 @@
     }
     return items;
   }
+  /* 祝福卡自動縮字：一句（一個換行）盡量一行顯示，不被卡片寬度切到下一行。
+     依最長一行的實際寬度縮小字級；下限 15px，真的很長的一句才自然換行。 */
+  var blessFitCtx = null;
+  function fitBlessMessages(){
+    if (!blessFitCtx){
+      var c = document.createElement("canvas");
+      blessFitCtx = c.getContext("2d");
+    }
+    if (!blessFitCtx) return;
+    blessFitCtx.font = '700 100px "Noto Serif TC", serif';
+    $$("#wall-grid .bless .msg").forEach(function(el){
+      var cs = window.getComputedStyle(el);
+      var avail = el.clientWidth - parseFloat(cs.paddingLeft || 0) - parseFloat(cs.paddingRight || 0);
+      if (!avail || avail < 80) return;
+      var lines = String(el.textContent || "").split("\n");
+      var maxEm = 0;
+      lines.forEach(function(line){
+        var t = line.trim();
+        if (t) maxEm = Math.max(maxEm, blessFitCtx.measureText(t).width / 100);
+      });
+      if (!maxEm) return;
+      var base = window.innerWidth <= 640 ? 20 : 24;
+      if (el.classList.contains("msg-long")) base = Math.min(base, window.innerWidth <= 640 ? 17.5 : 19.5);
+      var size = Math.min(base, avail / maxEm);
+      size = Math.max(15, Math.floor(size * 10) / 10);
+      el.style.fontSize = size + "px";
+    });
+  }
+  var blessFitTimer = null;
+  window.addEventListener("resize", function(){
+    clearTimeout(blessFitTimer);
+    blessFitTimer = setTimeout(fitBlessMessages, 150);
+  });
   function renderWall(){
     var items = blessItems();
     lastWallItems = items;
@@ -2399,6 +2432,7 @@
         deleteOwnBlessing(item, btn);
       });
     });
+    fitBlessMessages();
     renderAdminBlessings();
   }
   function applyBlessDeadline(){
