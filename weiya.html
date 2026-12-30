@@ -979,9 +979,9 @@
   <section class="view" id="view-tongue">
     <button class="back-home" data-goto="games">‹ 回遊戲專區</button>
     <h2 class="sec">繞口令挑戰</h2>
-    <p class="sec-note">選一句繞口令，按「開始」後大聲唸出來，唸完馬上按「唸完了」。唸得又快又順就贏！</p>
+    <p class="sec-note">抽一句繞口令計時賽：按「抽一句」，再按「開始唸」，唸完馬上按「唸完了」，會算每秒唸幾個字。</p>
     <div class="panel">
-      <div class="phrase-chips" id="phrase-chips"></div>
+      <div class="btn-row" style="justify-content:center"><button class="big-btn red" id="tongue-draw">🎲 抽一句</button></div><div class="phrase-chips" id="phrase-chips"></div>
       <p class="tongue-phrase" id="tongue-phrase"></p>
       <p class="tongue-timer" id="tongue-timer">0.0 秒</p>
       <div class="btn-row" style="justify-content:center">
@@ -1070,8 +1070,8 @@
       </div>
       <h4 style="margin:18px 0 6px">🧧 紅包雨時間（主持人控制）</h4><p class="note">選好即同步，來賓只看到本次可玩時間，不能自己改。</p><div class="btn-row"><select id="admin-rain-duration" style="font-size:20px;padding:12px;border-radius:10px;flex:1"><option value="60">1 分鐘</option><option value="90">1 分 30 秒</option><option value="120">2 分鐘</option><option value="150">2 分 30 秒</option></select><button class="big-btn" id="admin-rain-duration-save" style="flex:1">儲存時間</button></div><p class="note" id="rain-duration-status"></p><h4 style="margin:18px 0 6px">🧧 紅包雨點數統計（管理者）</h4><p class="note">來賓玩完自動送成績到這裡，依分數高到低排名，方便換小禮物。</p><div class="btn-row"><button class="big-btn" id="rain-stats-refresh" style="flex:1">重新整理紅包雨排名</button></div><div id="rain-stats" class="note">尚未載入</div>
       <h4 style="margin:18px 0 6px">🗣 繞口令出題（管理端設定）</h4>
-      <p class="note">一行一題，儲存後即時同步到來賓手機。</p>
-      <textarea id="admin-tongue-phrases" style="min-height:110px" placeholder="一行一題繞口令"></textarea>
+      <p class="note">用井字號 # 區隔每一段繞口令，一段可以很多字、換行寫。例：第一段… # 第二段… # 第三段…，儲存後即時同步到來賓手機。</p>
+      <textarea id="admin-tongue-phrases" style="min-height:110px" placeholder="第一段繞口令… # 第二段繞口令… # 第三段…"></textarea>
       <div class="btn-row"><button class="big-btn" id="admin-tongue-save" style="flex:1">儲存繞口令題目</button></div>
       <h4 style="margin:18px 0 6px">🎵 節奏挑戰出題（管理端設定）</h4>
       <p class="note">一行一組，格式：主題：詞1、詞2、詞3（例如「蔬食版：湯圓、佛跳牆、大阪燒」），儲存後即時同步。</p>
@@ -4508,7 +4508,7 @@ twoTap('reset-happy','清除第二場歡樂抽獎紀錄',function(){['attWon','a
     var el=$("tongue-phrase");
     if(el)el.textContent=tonguePhrases[tongueIdx]||"主持人尚未出題";
     var ta=$("admin-tongue-phrases");
-    if(ta&&document.activeElement!==ta)ta.value=tonguePhrases.join("\n");
+    if(ta&&document.activeElement!==ta)ta.value=tonguePhrases.join("\n#\n");
   }
   var ts=$("tongue-start"),tf=$("tongue-finish");
   if(ts)ts.addEventListener("click",function(){
@@ -4528,12 +4528,12 @@ twoTap('reset-happy','清除第二場歡樂抽獎紀錄',function(){['attWon','a
     var key=tonguePhrases[tongueIdx];
     if(!tongueBest[key]||sec<tongueBest[key])tongueBest[key]=sec;
     var r=$("tongue-result");
-    if(r)r.textContent="🎉 唸完了！用了 "+sec.toFixed(1)+" 秒（本題最佳 "+tongueBest[key].toFixed(1)+" 秒）";
+    var chars=(key||"").replace(/[^\u4e00-\u9fffA-Za-z0-9]/g,"").length;var speed=sec>0?(chars/sec).toFixed(1):0;if(r)r.textContent="🎉 唸完了！用了 "+sec.toFixed(1)+" 秒，每秒 "+speed+" 字（本題最佳 "+tongueBest[key].toFixed(1)+" 秒）";
   });
   var tSave=$("admin-tongue-save");
   if(tSave)tSave.addEventListener("click",function(){
     if(!document.body.classList.contains("is-admin"))return;
-    var lines=($("admin-tongue-phrases").value||"").split("\n").map(function(x){return x.trim()}).filter(Boolean).slice(0,20);
+    var raw=($("admin-tongue-phrases").value||"");var lines=(raw.indexOf("#")>=0||raw.indexOf("＃")>=0)?raw.split(/[#＃]/).map(function(x){return x.trim()}).filter(Boolean).slice(0,30):raw.split("\n").map(function(x){return x.trim()}).filter(Boolean).slice(0,30);
     if(!lines.length){$("game-questions-status").textContent="請至少輸入一題繞口令。";return}
     tonguePhrases=lines;tongueIdx=0;renderTongue();
     saveCloud({tonguePhrases:lines},"繞口令題目已儲存並同步，來賓即時看到新題目。");
@@ -4627,7 +4627,7 @@ twoTap('reset-happy','清除第二場歡樂抽獎紀錄',function(){['attWon','a
       if(typeof v.gameRhythm==="boolean")window.__gameState.rhythm=v.gameRhythm;
       applyState();
       if(Array.isArray(v.tonguePhrases)&&v.tonguePhrases.length){
-        tonguePhrases=v.tonguePhrases.filter(function(x){return typeof x==="string"&&x.trim()}).slice(0,20);
+        tonguePhrases=v.tonguePhrases.filter(function(x){return typeof x==="string"&&x.trim()}).slice(0,30);
         if(tongueIdx>=tonguePhrases.length)tongueIdx=0;
         renderTongue();
       }
@@ -4723,6 +4723,9 @@ document.addEventListener('click',function(e){if(e.target.id==='admin-rain-durat
 </script>
 <script>
 document.addEventListener('click',function(e){if(e.target.id!=='wheel-download')return;var r=localStorage.getItem('wheelResult')||document.getElementById('wheel-result').textContent;var c=document.createElement('canvas');c.width=800;c.height=1000;var x=c.getContext('2d');x.fillStyle='#fff3d6';x.fillRect(0,0,800,1000);x.strokeStyle='#b8860b';x.lineWidth=12;x.strokeRect(30,30,740,940);x.textAlign='center';x.font='120px sans-serif';x.fillText('🎡',400,260);x.fillStyle='#8b0000';x.font='bold 64px sans-serif';x.fillText('每日好運',400,400);x.font='90px sans-serif';x.fillText('🐑 🧧 🍀',400,540);x.fillStyle='#333';x.font='44px sans-serif';var parts=r.split('：');x.fillText(parts[0]||r,400,680);if(parts[1])x.fillText(parts.slice(1).join('：'),400,760);x.font='36px sans-serif';x.fillText(new Date().toLocaleDateString('zh-TW'),400,900);var a=document.createElement('a');a.download='每日好運小卡.jpg';a.href=c.toDataURL('image/jpeg',0.92);a.click()});
+</script>
+<script>
+document.addEventListener('click',function(e){if(e.target.id!=='tongue-draw')return;var chips=document.querySelectorAll('#phrase-chips button');if(!chips.length)return;chips[Math.floor(Math.random()*chips.length)].click();var tm=document.getElementById('tongue-timer');if(tm)tm.textContent='0.0 秒';var r=document.getElementById('tongue-result');if(r)r.textContent='抽好了！按「開始唸」計時'});
 </script>
 </body>
 </html>
