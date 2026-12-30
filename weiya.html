@@ -675,7 +675,7 @@
   body.game-any-on nav.tabs button[data-game="any"],body.is-admin nav.tabs button[data-game="any"]{display:block!important}
   body.game-any-on .card[data-game="any"],body.is-admin .card[data-game="any"]{display:flex!important}
   .game-hero{border:3px solid var(--gold);background:linear-gradient(160deg,#fffaf0,#fdf3d8)}
-</style>
+.fortune-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}@media(max-width:640px){.fortune-grid{grid-template-columns:1fr}}.fortune-card{background:linear-gradient(160deg,#fff8e7,#ffe9c9);border:2px solid #d4a017;border-radius:18px;padding:18px}.fortune-card h3{margin:0 0 8px;color:#8b0000}.fortune-form{display:grid;gap:12px}.fortune-form label{font-weight:700}.fortune-form input,.fortune-form select{width:100%;padding:14px;font-size:18px;border-radius:12px;border:1px solid #ccc;box-sizing:border-box}</style>
 <!-- Google tag (gtag.js) GA4 流量 -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-E34396W06G"></script>
 <script>
@@ -745,6 +745,7 @@
     <button role="tab" data-view="lotto" aria-selected="false">抽獎轉盤</button>
     <button role="tab" data-view="wall" aria-selected="false">祝福牆</button>
     <button role="tab" data-view="vote" aria-selected="false">菜色票選</button>
+    <button role="tab" data-view="fortune" aria-selected="false">🐑 羊年運勢</button>
     <button role="tab" data-view="games" data-game="any" aria-selected="false">🎮 遊戲專區</button>
     <button role="tab" data-view="admin" aria-selected="false" class="admin-only">管理</button>
   </nav>
@@ -772,6 +773,7 @@
         <span><h3>菜色人氣票選</h3><p>一人三票，投給你最愛的三道菜！<br><span class="prize">★ 菜色人氣前三名，我們會頒獎給提供菜色的人喔！</span><br>同一道只能投 1 票，投票時還可以留言鼓勵、幫提供菜色的人打氣加油！<br><span class="card-note" id="home-vote-status">先品嚐再投票！主持人開放後就可以投票囉，慢慢品嚐～</span></p></span>
         <span class="go">›</span>
       </button>
+      <button class="card" data-goto="fortune"><span class="badge b-gold">羊</span><span><h3>🐑 2027 羊年運勢</h3><p>輸入生日，看看工作、錢、感情、健康四格提醒。好玩就好！</p></span><span class="go">›</span></button>
       <button class="card game-hero" data-goto="games" data-game="any">
         <span class="badge b-red">遊</span>
         <span><h3>🎮 遊戲專區</h3><p>賓果遊戲與主持人開啟的小遊戲都在這裡，進來看看今天玩什麼！</p></span>
@@ -780,6 +782,20 @@
     </div>
     <div class="host-tip">
       <b>主持人小提醒：</b>投影 QR Code，大家掃碼輸入暱稱＋號碼牌號碼就能玩，號碼就是抽獎號碼。
+    </div>
+  </section>
+
+  <!-- 羊年運勢 -->
+  <section class="view" id="view-fortune">
+    <button class="back-home" data-goto="home">‹ 回首頁</button>
+    <h2 class="sec">🐑 2027 羊年運勢</h2>
+    <p class="sec-note">🧧 輸入你的生日，看看羊年四格提醒。好玩就好，不用太認真喔！資料只在你的手機計算，不會上傳。</p>
+    <div class="panel fortune-form">
+      <label>出生年月日<input type="date" id="fortune-date"></label>
+      <label>出生時間（不知道可留空）<input type="time" id="fortune-time"></label>
+      <label>出生地<input type="text" id="fortune-place" placeholder="例如：新北市"></label>
+      <button class="big-btn red" id="fortune-btn">看我的羊年運勢 🧧</button>
+      <div id="fortune-result"></div>
     </div>
   </section>
 
@@ -4604,6 +4620,31 @@ twoTap('reset-happy','清除第二場歡樂抽獎紀錄',function(){['attWon','a
     },function(){});
   }
   applyState();renderTongue();renderRhythm();listen();
+})();
+</script>
+<script>
+(function(){
+ var data={
+  work:[["羊年穩穩耕耘，貴人藏在日常合作裡。","今天整理桌面十分鐘，順手寫下今年最想完成的一件事。"],["先把手邊事做完，新機會自然會來敲門。","今天主動跟一位同事說謝謝。"],["適合學新技能，慢慢來反而走得遠。","今天看十分鐘教學影片或文章。"],["團隊運旺，多聽一句話少走冤枉路。","今天開會前先寫三個重點。"]],
+  money:[["錢財宜守不宜衝，存小錢成大福。","今天把零錢存進存錢筒或轉一百元到儲蓄。"],["正財穩定，偏財隨緣不強求。","今天檢查一筆訂閱是否還需要。"],["花錢前停三秒，荷包會感謝你。","今天記下一筆花費。"],["適合規劃大目標，分段存最安心。","今天設定一個每月固定存款金額。"]],
+  love:[["感情重在陪伴，一句關心勝千言。","今天傳訊息關心家人或朋友。"],["羊年桃花在熟人圈，笑容是最好的名片。","今天對身邊的人多笑一次。"],["多聽少辯，家和萬事興。","今天陪家人吃一餐不看手機。"],["適合表達感謝，關係會更暖。","今天寫一句感謝的話給重要的人。"]],
+  health:[["身體要顧，睡眠是最好的補藥。","今晚提早半小時放下手機準備睡覺。"],["適合散步健走，動一動精神好。","今天飯後走十分鐘。"],["飲食清淡多蔬果，腸胃輕鬆。","今天多吃一份蔬菜、多喝一杯水。"],["放鬆肩頸，別把壓力都扛著。","現在做三次深呼吸、轉轉肩膀。"]]
+ };
+ function hash(s){var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))>>>0}return h}
+ document.addEventListener('click',function(e){
+  if(e.target.id!=='fortune-btn')return;
+  var d=document.getElementById('fortune-date').value;
+  var tm=document.getElementById('fortune-time').value;
+  var pl=document.getElementById('fortune-place').value.trim();
+  var box=document.getElementById('fortune-result');
+  if(!d){box.innerHTML='<p>請先選出生年月日喔 🐑</p>';return}
+  var seed=hash(d+'|'+tm+'|'+pl);
+  var cats=[['💼 工作','work'],['💰 錢','money'],['❤️ 感情','love'],['🌿 健康','health']];
+  var html='<div class="fortune-grid">';
+  cats.forEach(function(c,i){var arr=data[c[1]];var item=arr[(seed+i*7)%arr.length];html+='<div class="fortune-card"><h3>'+c[0]+'</h3><p>'+item[0]+'</p><p><b>今天就能做：</b>'+item[1]+'</p></div>'});
+  html+='</div><p style="text-align:center;margin-top:14px">🧧 好玩就好，祝羊年平安健康、福氣滿滿！</p>';
+  box.innerHTML=html;
+ });
 })();
 </script>
 </body>
