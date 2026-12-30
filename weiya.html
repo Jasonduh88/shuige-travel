@@ -746,6 +746,9 @@
     <button role="tab" data-view="wall" aria-selected="false">祝福牆</button>
     <button role="tab" data-view="vote" aria-selected="false">菜色票選</button>
     <button role="tab" data-view="fortune" aria-selected="false">🐑 羊年運勢</button>
+    <button role="tab" data-view="sign" aria-selected="false">🐑 羊年籤詩</button>
+    <button role="tab" data-view="wheel" aria-selected="false">🎡 每日好運</button>
+    <button role="tab" data-view="rain" aria-selected="false">🧧 紅包雨</button>
     <button role="tab" data-view="games" data-game="any" aria-selected="false">🎮 遊戲專區</button>
     <button role="tab" data-view="admin" aria-selected="false" class="admin-only">管理</button>
   </nav>
@@ -774,6 +777,9 @@
         <span class="go">›</span>
       </button>
       <button class="card" data-goto="fortune"><span class="badge b-gold">羊</span><span><h3>🐑 2027 羊年運勢</h3><p>輸入生日，看看工作、錢、感情、健康四格提醒。好玩就好！</p></span><span class="go">›</span></button>
+      <button class="card" data-goto="sign"><span class="badge b-gold">籤</span><span><h3>🐑 羊年籤詩</h3><p>抽一支籤＋一句祝福，可下載小卡留念。</p></span><span class="go">›</span></button>
+      <button class="card" data-goto="wheel"><span class="badge b-red">運</span><span><h3>🎡 每日好運轉盤</h3><p>每天轉一次，看看今天的好運提醒。</p></span><span class="go">›</span></button>
+      <button class="card" data-goto="rain"><span class="badge b-red">包</span><span><h3>🧧 紅包雨小遊戲</h3><p>限時點紅包計分，點數越多越有機會換小禮物！</p></span><span class="go">›</span></button>
       <button class="card game-hero" data-goto="games" data-game="any">
         <span class="badge b-red">遊</span>
         <span><h3>🎮 遊戲專區</h3><p>賓果遊戲與主持人開啟的小遊戲都在這裡，進來看看今天玩什麼！</p></span>
@@ -799,6 +805,9 @@
     </div>
   </section>
 
+  <section class="view" id="view-sign"><button class="back-home" data-goto="home">‹ 回首頁</button><h2 class="sec">🐑 羊年籤詩</h2><p class="sec-note">誠心默念，抽一支羊年籤。好玩就好 🧧</p><div class="panel" style="text-align:center"><button class="big-btn red" id="sign-btn">抽籤</button><div id="sign-result" style="margin-top:18px;font-size:20px;line-height:1.8"></div><button class="big-btn" id="sign-download" hidden>下載祝福小卡</button></div></section>
+  <section class="view" id="view-wheel"><button class="back-home" data-goto="home">‹ 回首頁</button><h2 class="sec">🎡 每日好運轉盤</h2><p class="sec-note">每天一次，想到就來轉。好玩就好 🧧</p><div class="panel" style="text-align:center"><div id="wheel-face" style="font-size:90px">🎡</div><button class="big-btn red" id="wheel-btn">轉一次</button><div id="wheel-result" style="margin-top:18px;font-size:20px;line-height:1.8"></div></div></section>
+  <section class="view" id="view-rain"><button class="back-home" data-goto="home">‹ 回首頁</button><h2 class="sec">🧧 紅包雨小遊戲</h2><p class="sec-note">限時點掉落的紅包計分，點數越多越有機會換小禮物！手機也能玩，成績會送到主持人統計。</p><div class="panel" style="text-align:center"><div style="font-size:24px;font-weight:800">分數：<span id="rain-score">0</span>　時間：<span id="rain-time">60</span> 秒</div><label style="display:block;margin:10px;font-weight:700">限時 <select id="rain-duration" style="font-size:20px;padding:10px;border-radius:10px"><option value="60">1 分鐘</option><option value="90">1 分鐘半</option></select></label><button class="big-btn red" id="rain-start">開始搶紅包</button><div id="rain-area" style="position:relative;height:420px;overflow:hidden;background:linear-gradient(#fff3d6,#ffe0b2);border-radius:18px;margin-top:14px;touch-action:manipulation"></div><div id="rain-result" style="font-size:20px;margin-top:12px"></div></div></section>
   <!-- 搶答 -->
   <section class="view" id="view-quiz">
     <button class="back-home" data-goto="home">‹ 回首頁</button>
@@ -1050,6 +1059,15 @@
         <button class="big-btn" id="game-toggle-rhythm" style="flex:1">🎵 節奏：載入中</button>
       </div>
       <p class="note" id="game-toggle-status" aria-live="polite"></p>
+      <h4 style="margin:18px 0 6px">🧧 新功能開關（主持人控制）</h4>
+      <p class="note">祝福牆延續、羊年籤詩、每日好運轉盤。關閉時來賓看不到選單與首頁卡片，你開啟後即時出現。</p>
+      <div class="btn-row">
+        <button class="big-btn" id="feature-toggle-wall" style="flex:1">📸 祝福牆：載入中</button>
+        <button class="big-btn" id="feature-toggle-sign" style="flex:1">🐑 羊年籤詩：載入中</button>
+        <button class="big-btn" id="feature-toggle-wheel" style="flex:1">🎡 每日轉盤：載入中</button>
+        <button class="big-btn" id="feature-toggle-rain" style="flex:1">🧧 紅包雨：載入中</button>
+      </div>
+      <h4 style="margin:18px 0 6px">🧧 紅包雨點數統計（管理者）</h4><p class="note">來賓玩完自動送成績到這裡，依分數高到低排名，方便換小禮物。</p><div class="btn-row"><button class="big-btn" id="rain-stats-refresh" style="flex:1">重新整理紅包雨排名</button></div><div id="rain-stats" class="note">尚未載入</div>
       <h4 style="margin:18px 0 6px">🗣 繞口令出題（管理端設定）</h4>
       <p class="note">一行一題，儲存後即時同步到來賓手機。</p>
       <textarea id="admin-tongue-phrases" style="min-height:110px" placeholder="一行一題繞口令"></textarea>
@@ -4646,6 +4664,42 @@ twoTap('reset-happy','清除第二場歡樂抽獎紀錄',function(){['attWon','a
   box.innerHTML=html;
  });
 })();
+</script>
+<script>
+(function(){
+ var state={wall:true,sign:true,wheel:true,rain:true};
+ function db(){try{return firebase.firestore()}catch(e){return null}}
+ function apply(){
+   document.querySelectorAll('[data-view="wall"],[data-goto="wall"]').forEach(function(e){e.style.display=state.wall?'':'none'});
+   document.querySelectorAll('[data-view="sign"],[data-goto="sign"]').forEach(function(e){e.style.display=state.sign?'':'none'});
+   document.querySelectorAll('[data-view="wheel"],[data-goto="wheel"]').forEach(function(e){e.style.display=state.wheel?'':'none'});
+   document.querySelectorAll('[data-view="rain"],[data-goto="rain"]').forEach(function(e){e.style.display=state.rain?'':'none'});
+   [['wall','📸 祝福牆'],['sign','🐑 羊年籤詩'],['wheel','🎡 每日轉盤'],['rain','🧧 紅包雨']].forEach(function(p){var b=document.getElementById('feature-toggle-'+p[0]);if(b)b.textContent=p[1]+'：'+(state[p[0]]?'已開啟':'已關閉')});
+   var active=document.querySelector('.view.active');
+   if(active&&!document.body.classList.contains('is-admin')){var cur=active.id.replace('view-','');if(state[cur]===false){var h=document.querySelector('[data-view="home"]');if(h)h.click()}}
+ }
+ function save(){var d=db();if(!d)return;var data={featureWall:state.wall,featureSign:state.sign,featureWheel:state.wheel,featureRain:state.rain};d.collection('config').doc('voting').set(data,{merge:true}).catch(function(){})}
+ ['wall','sign','wheel','rain'].forEach(function(k){var b=document.getElementById('feature-toggle-'+k);if(b)b.addEventListener('click',function(){if(!document.body.classList.contains('is-admin'))return;state[k]=!state[k];apply();save()})});
+ function listen(){var d=db();if(!d){apply();return}d.collection('config').doc('voting').onSnapshot(function(s){var v=s.data()||{};if(typeof v.featureWall==='boolean')state.wall=v.featureWall;if(typeof v.featureSign==='boolean')state.sign=v.featureSign;if(typeof v.featureWheel==='boolean')state.wheel=v.featureWheel;if(typeof v.featureRain==='boolean')state.rain=v.featureRain;apply()},function(){apply()})}
+ setTimeout(listen,1500);apply();
+ var signs=[['上上籤','羊年福星高照，平安喜樂常相伴。'],['上籤','穩步前行，貴人相助，事事順心。'],['中上籤','心寬福自來，健康就是最大的財富。'],['吉籤','家人和樂，笑口常開，好運連連。'],['福籤','積善之家必有餘慶，福氣滿堂。'],['喜籤','新年新氣象，心想事成樂陶陶。']];
+ var curSign=null;
+ document.addEventListener('click',function(e){
+  if(e.target.id==='sign-btn'){curSign=signs[Math.floor(Math.random()*signs.length)];document.getElementById('sign-result').innerHTML='🧧 <b>'+curSign[0]+'</b><br>'+curSign[1];document.getElementById('sign-download').hidden=false}
+  if(e.target.id==='sign-download'&&curSign){var c=document.createElement('canvas');c.width=800;c.height=1000;var x=c.getContext('2d');x.fillStyle='#fff3d6';x.fillRect(0,0,800,1000);x.strokeStyle='#b8860b';x.lineWidth=12;x.strokeRect(30,30,740,940);x.fillStyle='#8b0000';x.textAlign='center';x.font='bold 72px sans-serif';x.fillText('🐑 羊年籤詩',400,180);x.font='bold 64px sans-serif';x.fillText(curSign[0],400,340);x.fillStyle='#333';x.font='44px sans-serif';var words=curSign[1];for(var i=0;i<words.length;i+=12)x.fillText(words.slice(i,i+12),400,480+i/12*70);x.font='36px sans-serif';x.fillText('好玩就好・平安健康',400,900);var a=document.createElement('a');a.download='羊年籤詩小卡.jpg';a.href=c.toDataURL('image/jpeg',0.92);a.click()}
+  if(e.target.id==='wheel-btn'){var today=new Date().toISOString().slice(0,10);var last=localStorage.getItem('wheelDate');var box=document.getElementById('wheel-result');if(last===today){box.innerHTML='今天已經轉過囉，明天再來 🧧<br>'+(localStorage.getItem('wheelResult')||'');return}var prizes=['🍀 小幸運：今天適合微笑待人','🧧 福氣到：記得關心家人','🌿 健康運：飯後散步十分鐘','💰 財運穩：存一點小錢','❤️ 人緣旺：主動打招呼','🐑 羊年大吉：心想事成'];var r=prizes[Math.floor(Math.random()*prizes.length)];localStorage.setItem('wheelDate',today);localStorage.setItem('wheelResult',r);document.getElementById('wheel-face').style.transition='transform 1.2s';document.getElementById('wheel-face').style.transform='rotate(720deg)';box.textContent=r}
+ });
+})();
+</script>
+<script>
+(function(){var score=0,time=30,timer=null,spawner=null;
+function spawn(){var area=document.getElementById('rain-area');if(!area)return;var b=document.createElement('button');b.textContent='🧧';b.style.cssText='position:absolute;font-size:54px;background:none;border:none;cursor:pointer;left:'+(Math.random()*82)+'%;top:-70px;transition:top 2.2s linear;padding:6px';b.onclick=function(){score+=10;document.getElementById('rain-score').textContent=score;b.remove()};area.appendChild(b);requestAnimationFrame(function(){b.style.top='430px'});setTimeout(function(){b.remove()},2300)}
+document.addEventListener('click',function(e){if(e.target.id!=='rain-start')return;score=0;time=parseInt(document.getElementById('rain-duration').value,10)||60;document.getElementById('rain-score').textContent=0;document.getElementById('rain-time').textContent=time;document.getElementById('rain-result').textContent='';document.getElementById('rain-area').innerHTML='';clearInterval(timer);clearInterval(spawner);spawner=setInterval(spawn,450);spawn();timer=setInterval(function(){time--;document.getElementById('rain-time').textContent=time;if(time<=0){clearInterval(timer);clearInterval(spawner);document.getElementById('rain-area').innerHTML='';document.getElementById('rain-result').innerHTML='🎉 結束！你的分數 <b>'+score+'</b> 分，已送主持人統計，點數越多越有機會換小禮物！';try{var name=(document.getElementById('id-who')||{}).textContent||'來賓';firebase.firestore().collection('rainScores').add({name:name,score:score,duration:parseInt(document.getElementById('rain-duration').value,10)||60,createdAt:firebase.firestore.FieldValue.serverTimestamp()})}catch(err){}}},1000)});
+})();
+</script>
+<script>
+(function(){function load(){var box=document.getElementById('rain-stats');if(!box)return;try{firebase.firestore().collection('rainScores').orderBy('score','desc').limit(50).get().then(function(s){if(s.empty){box.textContent='目前還沒有成績';return}var html='<ol style="font-size:18px;line-height:1.8">';s.forEach(function(d){var v=d.data();html+='<li>'+(v.name||'來賓')+'：<b>'+v.score+'</b> 分（'+(v.duration||60)+' 秒）</li>'});box.innerHTML=html+'</ol>'}).catch(function(){box.textContent='讀取失敗，請確認 Firebase 規則允許 rainScores 讀寫'})}catch(e){box.textContent='雲端未連上'}}
+document.addEventListener('click',function(e){if(e.target.id==='rain-stats-refresh')load()});setTimeout(load,2500)})();
 </script>
 </body>
 </html>
